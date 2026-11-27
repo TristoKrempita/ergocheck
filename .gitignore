@@ -1,0 +1,28 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Models (downloaded, not committed)
+models/*.task
+
+# Raw videos and output (privacy + size)
+data/raw/
+out/
+*.mp4
+*.mov
+*.avi
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+Thumbs.db
+.DS_Store
