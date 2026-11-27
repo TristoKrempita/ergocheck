@@ -145,7 +145,7 @@ def interpolate_gaps(
             if run_start is not None:
                 interpolated.iloc[run_start:] = np.nan
 
-            df.loc[idx, col] = interpolated.values
+            df.loc[idx, col] = interpolated.values.astype(df[col].dtype)
 
     if filled_count > 0:
         logger.info(
@@ -188,7 +188,8 @@ def smooth_savgol(
                 seg_len = e - s
                 if seg_len >= window:
                     series[s:e] = savgol_filter(series[s:e], window, polyorder)
-            df.loc[idx, col] = series
+            # Cast back to match DataFrame dtype (float32)
+            df.loc[idx, col] = series.astype(df[col].dtype)
 
     return df
 
@@ -221,7 +222,7 @@ def smooth_one_euro(
                     result[i] = np.nan
                 else:
                     result[i] = filt(val, t)
-            df.loc[idx, col] = result
+            df.loc[idx, col] = result.astype(df[col].dtype)
 
     return df
 
