@@ -1,4 +1,4 @@
-"""FormCheck CLI — Typer-based command-line interface."""
+"""FormCheck CLI -- Typer-based command-line interface."""
 
 from __future__ import annotations
 
@@ -9,6 +9,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Annotated
 
+import numpy as np
 import typer
 
 app = typer.Typer(
@@ -49,20 +50,33 @@ def analyze(
     rpe: Annotated[float | None, typer.Option(help="RPE (1-10)")] = None,
     view: Annotated[str, typer.Option(help="Camera view")] = "side",
     out: Annotated[Path, typer.Option(help="Output directory")] = Path("out"),
+    smoother: Annotated[str, typer.Option(help="Smoother: savgol or one_euro")] = "savgol",
     verbose: Annotated[bool, typer.Option("--verbose", "-v")] = False,
 ) -> None:
-    """Analyse a gym lift video — extract pose, count reps, flag form issues."""
+    """Analyse a gym lift video -- extract pose, count reps, flag form issues."""
     _setup_logging(verbose)
     logger = logging.getLogger("formcheck")
 
     from formcheck.annotate import render_annotated_video
+    from formcheck.clean import clean_landmarks
+    from formcheck.features import extract_all_features
     from formcheck.ingest import prepare_video, read_frames
+    from formcheck.lifts import get_plugin
     from formcheck.pose import estimate_poses, save_landmarks
+    from formcheck.report import generate_report, save_reps_csv
+    from formcheck.segment import detect_reps
 
     # Resolve paths
     video = Path(video).resolve()
     if not video.exists():
         typer.echo(f"Error: video not found: {video}", err=True)
+        raise typer.Exit(1)
+
+    # Look up lift plugin
+    try:
+        plugin = get_plugin(lift)
+    except ValueError as e:
+        typer.echo(f"Error: {e}", err=True)
         raise typer.Exit(1)
 
     # Create output folder: out/<date>_<lift>_<hash>/
@@ -73,30 +87,82 @@ def analyze(
     logger.info("Output -> %s", run_dir)
 
     # 1. Ingest
-    logger.info("Step 1/3: Ingesting video...")
+    logger.info("Step 1/6: Ingesting video...")
     usable_path, meta = prepare_video(video, run_dir)
 
     # 2. Read frames
-    logger.info("Step 2/3: Reading frames...")
+    logger.info("Step 2/6: Reading frames...")
     frames_rgb, timestamps = read_frames(usable_path, meta)
     if not frames_rgb:
         typer.echo("Error: no frames read from video", err=True)
         raise typer.Exit(1)
+    timestamps_arr = np.array(timestamps)
 
     # 3. Pose estimation
-    logger.info("Step 3/3: Running pose estimation (this may take a moment)...")
+    logger.info("Step 3/6: Running pose estimation...")
     landmarks_df = estimate_poses(frames_rgb, timestamps)
 
-    # Save landmarks
+    # Save raw landmarks
     landmarks_path = run_dir / "landmarks.parquet"
     save_landmarks(landmarks_df, landmarks_path)
 
-    # 4. Annotated video
-    logger.info("Rendering annotated skeleton video...")
-    annotated_path = run_dir / "annotated.mp4"
-    render_annotated_video(frames_rgb, landmarks_df, annotated_path, meta.fps)
+    # 4. Clean landmarks
+    logger.info("Step 4/6: Cleaning landmarks...")
+    cleaned_df = clean_landmarks(landmarks_df, smoother=smoother)
 
-    # 5. Summary metadata
+    # 5. Segment reps
+    logger.info("Step 5/6: Detecting reps...")
+    driver = plugin.driver_signal(cleaned_df, timestamps_arr)
+    # driver has one value per unique frame
+    frame_ts = (
+        cleaned_df.groupby("frame_idx")["timestamp_s"]
+        .first()
+        .sort_index()
+        .values
+    )
+    reps = detect_reps(
+        driver, frame_ts,
+        signal_direction=plugin.signal_direction,
+        fps_hint=meta.fps,
+    )
+
+    # 6. Features + flags
+    logger.info("Step 6/6: Extracting features and flags...")
+    per_rep, set_feats, all_flags = extract_all_features(
+        reps, cleaned_df, timestamps_arr, plugin
+    )
+
+    # Annotated video (with rep counter + live angles)
+    logger.info("Rendering annotated video...")
+    annotated_path = run_dir / "annotated.mp4"
+    render_annotated_video(
+        frames_rgb, cleaned_df, annotated_path, meta.fps,
+        reps=reps, side=set_feats.get("side", "left"),
+    )
+
+    # Report
+    report_meta = {
+        "date": date_str,
+        "lift": lift,
+        "load_kg": load,
+        "rpe": rpe,
+        "view": view,
+        "fps": meta.fps,
+        "duration_s": round(meta.duration_s, 2),
+        "resolution": f"{meta.width}x{meta.height}",
+    }
+    report_path = run_dir / "report.html"
+    generate_report(
+        per_rep, set_feats, all_flags,
+        driver, timestamps_arr, reps,
+        report_meta, report_path,
+    )
+
+    # Reps CSV
+    reps_csv_path = run_dir / "reps.csv"
+    save_reps_csv(per_rep, reps_csv_path)
+
+    # Summary JSON
     summary = {
         "video": str(video),
         "video_hash": video_h,
@@ -111,13 +177,26 @@ def analyze(
         "resolution": f"{meta.width}x{meta.height}",
         "codec": meta.codec,
         "rotation": meta.rotation,
-        "landmarks_file": str(landmarks_path.name),
-        "annotated_video": str(annotated_path.name),
+        "rep_count": set_feats.get("rep_count", 0),
+        "flags": all_flags,
+        "sheet_row": "\t".join([
+            date_str, lift, str(load or ""),
+            str(set_feats.get("rep_count", "")),
+            str(set_feats.get("avg_depth_diff_m", "")),
+            str(set_feats.get("avg_concentric_time_s", "")),
+            "; ".join(all_flags) if all_flags else "clean",
+        ]),
     }
     summary_path = run_dir / "summary.json"
     summary_path.write_text(json.dumps(summary, indent=2))
 
+    # Print results
     typer.echo(f"\nDone! Output -> {run_dir}")
-    typer.echo(f"  landmarks.parquet  ({landmarks_path.stat().st_size / 1e6:.1f} MB)")
-    typer.echo(f"  annotated.mp4      ({annotated_path.stat().st_size / 1e6:.1f} MB)")
-    typer.echo("  summary.json")
+    typer.echo(f"  {set_feats.get('rep_count', 0)} reps detected")
+    if all_flags:
+        typer.echo(f"  {len(all_flags)} flag(s):")
+        for f in all_flags:
+            typer.echo(f"    - {f}")
+    else:
+        typer.echo("  No form flags -- looking good!")
+    typer.echo("  report.html, reps.csv, annotated.mp4, landmarks.parquet")
