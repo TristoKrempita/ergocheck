@@ -162,14 +162,16 @@ class TestScoreAllFrames:
         frames = []
         for i in range(3):
             frames.append(_make_frame(_upright_landmarks(), frame_idx=i))
-        # Frame 3: missing key landmark -> should be skipped
+        # Frame 3: missing hip on both sides -> can't score, gets interpolated
         lm = _upright_landmarks()
         del lm["right_hip"]
+        del lm["left_hip"]
         frames.append(_make_frame(lm, frame_idx=3))
         frames.append(_make_frame(_upright_landmarks(), frame_idx=4))
         df = pd.concat(frames, ignore_index=True)
         result = score_all_frames(df)
-        assert len(result) == 4  # frame 3 skipped
+        assert len(result) == 5  # frame 3 interpolated from nearest
+        assert bool(result[result["frame_idx"] == 3]["interpolated"].iloc[0]) is True
 
     def test_empty_df(self):
         df = pd.DataFrame(columns=["frame_idx", "landmark_name", "img_x", "img_y", "img_visibility"])

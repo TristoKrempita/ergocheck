@@ -57,60 +57,62 @@ def extract_angles_for_frame(
     """Extract REBA-relevant angles from one frame's landmarks.
 
     Returns dict with keys: trunk_deg, neck_deg, knee_deg, upper_arm_deg,
-    lower_arm_deg, wrist_deg. Returns None if key landmarks are missing.
+    lower_arm_deg, wrist_deg. Returns None only if shoulder+hip are both missing.
+    Uses neutral defaults for missing limb segments.
     """
     lm = SIDE_LANDMARKS[side]
     pts = {}
     for key, name in lm.items():
-        coord = _get_coords(frame_df, name)
-        if coord is None and key in ("shoulder", "hip", "knee", "elbow", "wrist"):
-            return None
-        pts[key] = coord
+        pts[key] = _get_coords(frame_df, name)
 
-    # Also need ear and nose for neck (ear may be missing)
     nose = _get_coords(frame_df, "nose")
 
-    shoulder = pts["shoulder"]
-    hip = pts["hip"]
-    knee = pts["knee"]
-    elbow = pts["elbow"]
-    wrist = pts["wrist"]
+    shoulder = pts.get("shoulder")
+    hip = pts.get("hip")
+
+    # Minimum requirement: shoulder + hip for trunk angle
+    if shoulder is None or hip is None:
+        return None
+
+    knee = pts.get("knee")
+    elbow = pts.get("elbow")
+    wrist = pts.get("wrist")
     ankle = pts.get("ankle")
     ear = pts.get("ear")
     index_finger = pts.get("index")
 
-    # Trunk flexion: angle of shoulder-hip segment vs vertical
-    # In image coords (y-down), vertical = (0, 1)
-    # 0 deg = upright, positive = forward flexion
+    # Trunk flexion: shoulder-hip segment vs vertical
     trunk_deg = float(segment_angle_vs_vertical(shoulder, hip))
 
-    # Neck flexion: angle of ear-shoulder segment vs trunk line
-    # Approximate: angle of ear/nose to shoulder vs vertical
+    # Neck flexion: ear/nose to shoulder vs trunk
     neck_deg = 0.0
     neck_ref = ear if ear is not None else nose
     if neck_ref is not None:
         neck_deg = float(segment_angle_vs_vertical(neck_ref, shoulder))
-        # Relative to trunk -- subtract trunk angle for flexion relative to trunk
         neck_deg = neck_deg - trunk_deg
 
-    # Knee flexion: hip-knee-ankle angle (180 = straight)
+    # Knee flexion (needs hip+knee+ankle, default 0 = straight)
     knee_deg = 0.0
-    if ankle is not None:
+    if hip is not None and knee is not None and ankle is not None:
         raw_knee = float(joint_angle(hip, knee, ankle))
-        knee_deg = 180.0 - raw_knee  # Convert from interior angle to flexion
+        knee_deg = 180.0 - raw_knee
 
-    # Upper arm flexion: angle of shoulder-elbow vs trunk
-    upper_arm_deg = float(segment_angle_vs_vertical(shoulder, elbow))
-    upper_arm_deg = upper_arm_deg - trunk_deg  # Relative to trunk
+    # Upper arm flexion (needs shoulder+elbow, default 0 = neutral)
+    upper_arm_deg = 0.0
+    if elbow is not None:
+        upper_arm_deg = float(segment_angle_vs_vertical(shoulder, elbow))
+        upper_arm_deg = upper_arm_deg - trunk_deg
 
-    # Lower arm (elbow angle): shoulder-elbow-wrist
-    lower_arm_deg = float(joint_angle(shoulder, elbow, wrist))
+    # Lower arm / elbow angle (needs shoulder+elbow+wrist, default 80 = neutral)
+    lower_arm_deg = 80.0
+    if elbow is not None and wrist is not None:
+        lower_arm_deg = float(joint_angle(shoulder, elbow, wrist))
 
-    # Wrist flexion: elbow-wrist-finger angle (if available)
+    # Wrist flexion (needs elbow+wrist+index, default 0 = neutral)
     wrist_deg = 0.0
-    if index_finger is not None:
+    if elbow is not None and wrist is not None and index_finger is not None:
         raw_wrist = float(joint_angle(elbow, wrist, index_finger))
-        wrist_deg = 180.0 - raw_wrist  # Deviation from straight
+        wrist_deg = 180.0 - raw_wrist
 
     return {
         "trunk_deg": trunk_deg,
@@ -154,19 +156,27 @@ def score_all_frames(
     Returns a DataFrame with columns: frame_idx, reba_final, risk_level,
     neck, trunk, legs, upper_arm, lower_arm, wrist, plus the raw angles.
     """
-    side = pick_visible_side(
+    primary_side = pick_visible_side(
         landmarks_df,
         left_landmarks=["left_shoulder", "left_hip", "left_knee", "left_elbow"],
         right_landmarks=["right_shoulder", "right_hip", "right_knee", "right_elbow"],
     )
-    logger.info("Using %s side for REBA scoring", side)
+    fallback_side = "left" if primary_side == "right" else "right"
+    logger.info("Primary side: %s, fallback: %s", primary_side, fallback_side)
 
     frames = sorted(landmarks_df["frame_idx"].unique())
     records = []
+    fallback_count = 0
 
     for fidx in frames:
         frame_df = landmarks_df[landmarks_df["frame_idx"] == fidx]
-        angles = extract_angles_for_frame(frame_df, side)
+        angles = extract_angles_for_frame(frame_df, primary_side)
+        used_side = primary_side
+        if angles is None:
+            angles = extract_angles_for_frame(frame_df, fallback_side)
+            used_side = fallback_side
+            if angles is not None:
+                fallback_count += 1
         if angles is None:
             continue
         reba = compute_reba(
@@ -194,6 +204,7 @@ def score_all_frames(
             "table_b": reba.table_b,
             "score_a": reba.score_a,
             "score_b": reba.score_b,
+            "side_used": used_side,
             **{f"angle_{k}": v for k, v in angles.items()},
         })
 
@@ -202,9 +213,31 @@ def score_all_frames(
         return pd.DataFrame()
 
     result = pd.DataFrame(records)
+    if fallback_count:
+        logger.info("Used fallback side for %d frames", fallback_count)
+
+    # Interpolate gaps: fill missing frames via nearest scored neighbor
+    scored_frames = set(result["frame_idx"])
+    missing = [f for f in frames if f not in scored_frames]
+    if missing and len(result) >= 2:
+        scored_arr = result["frame_idx"].values
+        interp_records = []
+        for mf in missing:
+            nearest_idx = int(np.argmin(np.abs(scored_arr - mf)))
+            nearest_row = result.iloc[nearest_idx].to_dict()
+            nearest_row["frame_idx"] = mf
+            nearest_row["interpolated"] = True
+            interp_records.append(nearest_row)
+        if interp_records:
+            interp_df = pd.DataFrame(interp_records)
+            result["interpolated"] = False
+            result = pd.concat([result, interp_df], ignore_index=True)
+            result = result.sort_values("frame_idx").reset_index(drop=True)
+            logger.info("Interpolated %d gap frames from nearest scored neighbor", len(interp_records))
+
     logger.info(
-        "Scored %d/%d frames, REBA range %d-%d, mean %.1f",
-        len(result), len(frames),
+        "Scored %d/%d frames (+ %d interpolated), REBA range %d-%d, mean %.1f",
+        len(result) - len(missing), len(frames), min(len(missing), len(result)),
         result["reba_final"].min(), result["reba_final"].max(),
         result["reba_final"].mean(),
     )
