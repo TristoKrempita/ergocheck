@@ -201,6 +201,143 @@ def _write_video_ffmpeg(
     return output_path
 
 
+RISK_COLORS_BGR = {
+    "NEGLIGIBLE": (0, 180, 0),
+    "LOW": (0, 200, 100),
+    "MEDIUM": (0, 160, 255),
+    "HIGH": (0, 70, 220),
+    "VERY_HIGH": (180, 0, 180),
+}
+
+
+def _risk_skeleton_color(risk_level: str) -> tuple[int, int, int]:
+    return RISK_COLORS_BGR.get(risk_level, BONE_COLOR)
+
+
+def _draw_ergo_hud(
+    frame_bgr: np.ndarray,
+    reba_score: int,
+    risk_level: str,
+    risk_label: str,
+    segments: dict[str, int],
+    frame_num: int,
+    total_frames: int,
+) -> None:
+    """Draw REBA score HUD on a frame."""
+    color = _risk_skeleton_color(risk_level)
+
+    # Main score - top left
+    _draw_text_with_bg(frame_bgr, f"REBA: {reba_score}", (10, 30), scale=0.9)
+
+    # Risk badge
+    h, w = frame_bgr.shape[:2]
+    badge_text = risk_label
+    font = cv2.FONT_HERSHEY_SIMPLEX
+    (tw, th), baseline = cv2.getTextSize(badge_text, font, 0.7, 1)
+    bx, by = 10, 60
+    cv2.rectangle(frame_bgr, (bx - 2, by - th - 4), (bx + tw + 6, by + baseline + 2), color, -1)
+    cv2.putText(frame_bgr, badge_text, (bx, by), font, 0.7, (255, 255, 255), 1, cv2.LINE_AA)
+
+    # Segment scores - left side
+    y = 90
+    for name, score in segments.items():
+        _draw_text_with_bg(frame_bgr, f"{name}: {score}", (10, y), scale=0.5)
+        y += 20
+
+    # Progress bar - bottom
+    bar_y = h - 10
+    bar_w = int(w * frame_num / max(total_frames, 1))
+    cv2.rectangle(frame_bgr, (0, bar_y - 3), (bar_w, bar_y), color, -1)
+
+
+def draw_risk_skeleton(
+    frame_bgr: np.ndarray,
+    landmarks_for_frame: pd.DataFrame,
+    risk_level: str,
+) -> np.ndarray:
+    """Draw skeleton colored by risk level."""
+    h, w = frame_bgr.shape[:2]
+    color = _risk_skeleton_color(risk_level)
+
+    pts: dict[int, tuple[int, int, float]] = {}
+    for _, row in landmarks_for_frame.iterrows():
+        lm_id = int(row["landmark_id"])
+        vis = float(row["img_visibility"])
+        if np.isnan(row["img_x"]):
+            continue
+        px = int(row["img_x"] * w)
+        py = int(row["img_y"] * h)
+        pts[lm_id] = (px, py, vis)
+
+    for a, b in POSE_CONNECTIONS:
+        if a not in pts or b not in pts:
+            continue
+        ax, ay, a_vis = pts[a]
+        bx, by, b_vis = pts[b]
+        c = color if min(a_vis, b_vis) >= VIS_THRESHOLD else LOW_VIS_COLOR
+        cv2.line(frame_bgr, (ax, ay), (bx, by), c, 2, cv2.LINE_AA)
+
+    for lm_id, (px, py, vis) in pts.items():
+        c = color if vis >= VIS_THRESHOLD else LOW_VIS_COLOR
+        radius = 4 if lm_id >= 11 else 2
+        cv2.circle(frame_bgr, (px, py), radius, c, -1, cv2.LINE_AA)
+
+    return frame_bgr
+
+
+def render_ergo_video(
+    frames_rgb: list[np.ndarray],
+    landmarks_df: pd.DataFrame,
+    scores_df: pd.DataFrame,
+    output_path: Path,
+    fps: float,
+) -> Path:
+    """Render annotated video with risk-colored skeleton and REBA HUD."""
+    if not frames_rgb:
+        raise ValueError("No frames to render")
+
+    total = len(frames_rgb)
+    frame_groups = landmarks_df.groupby("frame_idx")
+    score_lookup = {int(r["frame_idx"]): r for _, r in scores_df.iterrows()} if not scores_df.empty else {}
+
+    logger.info("Annotating %d frames with REBA overlay...", total)
+    annotated: list[np.ndarray] = []
+    for idx, frame_rgb in enumerate(frames_rgb):
+        frame_bgr = cv2.cvtColor(frame_rgb, cv2.COLOR_RGB2BGR)
+
+        score_row = score_lookup.get(idx)
+        risk_level = score_row["risk_level"] if score_row is not None else "NEGLIGIBLE"
+
+        if idx in frame_groups.groups:
+            frame_lms = frame_groups.get_group(idx)
+            draw_risk_skeleton(frame_bgr, frame_lms, risk_level)
+
+        if score_row is not None:
+            segments = {
+                "Trunk": int(score_row["trunk_score"]),
+                "Neck": int(score_row["neck_score"]),
+                "Legs": int(score_row["legs_score"]),
+                "U.Arm": int(score_row["upper_arm_score"]),
+                "L.Arm": int(score_row["lower_arm_score"]),
+                "Wrist": int(score_row["wrist_score"]),
+            }
+            _draw_ergo_hud(
+                frame_bgr,
+                reba_score=int(score_row["reba_final"]),
+                risk_level=risk_level,
+                risk_label=score_row["risk_label"],
+                segments=segments,
+                frame_num=idx,
+                total_frames=total,
+            )
+
+        annotated.append(frame_bgr)
+        if (idx + 1) % 200 == 0:
+            logger.info("Annotated %d / %d frames", idx + 1, total)
+
+    return _write_video_ffmpeg(annotated, output_path, fps)
+
+
 def render_annotated_video(
     frames_rgb: list[np.ndarray],
     landmarks_df: pd.DataFrame,

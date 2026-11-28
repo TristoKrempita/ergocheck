@@ -220,6 +220,7 @@ def ergo(
         typer.echo(f"Error: unknown assessment '{assessment}'. Available: reba", err=True)
         raise typer.Exit(1)
 
+    from ergocheck.annotate import render_ergo_video
     from ergocheck.clean import clean_landmarks
     from ergocheck.ergo import score_all_frames
     from ergocheck.ingest import prepare_video, read_frames
@@ -238,11 +239,11 @@ def ergo(
     logger.info("Output -> %s", run_dir)
 
     # 1. Ingest
-    logger.info("Step 1/4: Ingesting video...")
+    logger.info("Step 1/5: Ingesting video...")
     usable_path, meta = prepare_video(video, run_dir)
 
     # 2. Pose estimation
-    logger.info("Step 2/4: Reading frames + pose estimation...")
+    logger.info("Step 2/5: Reading frames + pose estimation...")
     frames_rgb, timestamps = read_frames(usable_path, meta)
     if not frames_rgb:
         typer.echo("Error: no frames read from video", err=True)
@@ -251,11 +252,11 @@ def ergo(
     save_landmarks(landmarks_df, run_dir / "landmarks.parquet")
 
     # 3. Clean landmarks
-    logger.info("Step 3/4: Cleaning landmarks...")
+    logger.info("Step 3/5: Cleaning landmarks...")
     cleaned_df = clean_landmarks(landmarks_df, smoother=smoother)
 
     # 4. REBA scoring
-    logger.info("Step 4/4: Computing REBA scores...")
+    logger.info("Step 4/5: Computing REBA scores...")
     scores_df = score_all_frames(cleaned_df, load_kg=load_kg, grip=grip)
 
     if scores_df.empty:
@@ -280,6 +281,11 @@ def ergo(
     }
     report_path = run_dir / "report.html"
     generate_ergo_report(scores_df, report_meta, report_path)
+
+    # 5. Annotated video
+    logger.info("Step 5/5: Rendering annotated video...")
+    annotated_path = run_dir / "annotated.mp4"
+    render_ergo_video(frames_rgb, cleaned_df, scores_df, annotated_path, meta.fps)
 
     # Summary JSON
     summary = {
@@ -309,4 +315,4 @@ def ergo(
     typer.echo(f"  Frames scored: {len(scores_df)}/{len(frames_rgb)}")
     typer.echo(f"  REBA mean: {summary['reba_mean']}  max: {summary['reba_max']}  p95: {summary['reba_p95']}")
     typer.echo(f"  Risk at p95: {summary['risk_level_at_p95']}")
-    typer.echo("  report.html, reba_scores.csv, landmarks.parquet")
+    typer.echo("  report.html, annotated.mp4, reba_scores.csv, landmarks.parquet")
