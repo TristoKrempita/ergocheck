@@ -1,4 +1,4 @@
-"""FormCheck CLI -- Typer-based command-line interface."""
+"""FormCheck / ErgoCheck CLI -- Typer-based command-line interface."""
 
 from __future__ import annotations
 
@@ -14,14 +14,14 @@ import typer
 
 app = typer.Typer(
     name="formcheck",
-    help="Gym lift form analysis from phone video.",
+    help="Pose-based movement analysis: gym lifts and ergonomic assessments.",
     no_args_is_help=True,
 )
 
 
 @app.callback()
 def _main() -> None:
-    """Gym lift form analysis from phone video."""
+    """Pose-based movement analysis: gym lifts and ergonomic assessments."""
 
 
 def _setup_logging(verbose: bool = False) -> None:
@@ -200,3 +200,113 @@ def analyze(
     else:
         typer.echo("  No form flags -- looking good!")
     typer.echo("  report.html, reps.csv, annotated.mp4, landmarks.parquet")
+
+
+@app.command("ergo")
+def ergo(
+    video: Annotated[Path, typer.Argument(help="Path to the video file")],
+    assessment: Annotated[str, typer.Option(help="Assessment type: reba")] = "reba",
+    load_kg: Annotated[float, typer.Option("--load", help="Load held by worker (kg)")] = 0.0,
+    grip: Annotated[str, typer.Option(help="Grip quality: good, fair, poor, unacceptable")] = "good",
+    out: Annotated[Path, typer.Option(help="Output directory")] = Path("out"),
+    smoother: Annotated[str, typer.Option(help="Smoother: savgol or one_euro")] = "savgol",
+    verbose: Annotated[bool, typer.Option("--verbose", "-v")] = False,
+) -> None:
+    """Run an ergonomic assessment (REBA) on a workplace task video."""
+    _setup_logging(verbose)
+    logger = logging.getLogger("formcheck")
+
+    if assessment != "reba":
+        typer.echo(f"Error: unknown assessment '{assessment}'. Available: reba", err=True)
+        raise typer.Exit(1)
+
+    from formcheck.clean import clean_landmarks
+    from formcheck.ergo import score_all_frames
+    from formcheck.ingest import prepare_video, read_frames
+    from formcheck.pose import estimate_poses, save_landmarks
+    from formcheck.report import generate_ergo_report
+
+    video = Path(video).resolve()
+    if not video.exists():
+        typer.echo(f"Error: video not found: {video}", err=True)
+        raise typer.Exit(1)
+
+    video_h = _video_hash(video)
+    date_str = datetime.now().strftime("%Y%m%d")
+    run_dir = out / f"{date_str}_ergo_{assessment}_{video_h}"
+    run_dir.mkdir(parents=True, exist_ok=True)
+    logger.info("Output -> %s", run_dir)
+
+    # 1. Ingest
+    logger.info("Step 1/4: Ingesting video...")
+    usable_path, meta = prepare_video(video, run_dir)
+
+    # 2. Pose estimation
+    logger.info("Step 2/4: Reading frames + pose estimation...")
+    frames_rgb, timestamps = read_frames(usable_path, meta)
+    if not frames_rgb:
+        typer.echo("Error: no frames read from video", err=True)
+        raise typer.Exit(1)
+    landmarks_df = estimate_poses(frames_rgb, timestamps)
+    save_landmarks(landmarks_df, run_dir / "landmarks.parquet")
+
+    # 3. Clean landmarks
+    logger.info("Step 3/4: Cleaning landmarks...")
+    cleaned_df = clean_landmarks(landmarks_df, smoother=smoother)
+
+    # 4. REBA scoring
+    logger.info("Step 4/4: Computing REBA scores...")
+    scores_df = score_all_frames(cleaned_df, load_kg=load_kg, grip=grip)
+
+    if scores_df.empty:
+        typer.echo("Error: could not score any frames (landmark visibility too low?)", err=True)
+        raise typer.Exit(1)
+
+    # Save scores
+    scores_path = run_dir / "reba_scores.csv"
+    scores_df.to_csv(scores_path, index=False)
+
+    # Report
+    report_meta = {
+        "date": date_str,
+        "assessment": assessment.upper(),
+        "load_kg": load_kg,
+        "grip": grip,
+        "fps": meta.fps,
+        "duration_s": round(meta.duration_s, 2),
+        "resolution": f"{meta.width}x{meta.height}",
+        "frames_total": len(frames_rgb),
+        "frames_scored": len(scores_df),
+    }
+    report_path = run_dir / "report.html"
+    generate_ergo_report(scores_df, report_meta, report_path)
+
+    # Summary JSON
+    summary = {
+        "video": str(video),
+        "video_hash": video_h,
+        "assessment": assessment,
+        "date": date_str,
+        "load_kg": load_kg,
+        "grip": grip,
+        "fps": meta.fps,
+        "duration_s": round(meta.duration_s, 2),
+        "resolution": f"{meta.width}x{meta.height}",
+        "frames_total": len(frames_rgb),
+        "frames_scored": len(scores_df),
+        "reba_mean": round(float(scores_df["reba_final"].mean()), 1),
+        "reba_max": int(scores_df["reba_final"].max()),
+        "reba_p95": int(np.percentile(scores_df["reba_final"], 95)),
+        "risk_level_at_p95": scores_df.loc[
+            scores_df["reba_final"] >= np.percentile(scores_df["reba_final"], 95),
+            "risk_label",
+        ].iloc[0],
+    }
+    (run_dir / "summary.json").write_text(json.dumps(summary, indent=2))
+
+    # Print results
+    typer.echo(f"\nDone! Output -> {run_dir}")
+    typer.echo(f"  Frames scored: {len(scores_df)}/{len(frames_rgb)}")
+    typer.echo(f"  REBA mean: {summary['reba_mean']}  max: {summary['reba_max']}  p95: {summary['reba_p95']}")
+    typer.echo(f"  Risk at p95: {summary['risk_level_at_p95']}")
+    typer.echo("  report.html, reba_scores.csv, landmarks.parquet")
