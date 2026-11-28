@@ -3,7 +3,7 @@
 import numpy as np
 import pandas as pd
 
-from formcheck.annotate import POSE_CONNECTIONS, draw_skeleton_on_frame
+from ergocheck.annotate import POSE_CONNECTIONS, draw_skeleton_on_frame
 
 
 class TestDrawSkeleton:

@@ -11,8 +11,8 @@ import logging
 import numpy as np
 import pandas as pd
 
-from formcheck.geometry import joint_angle, pick_visible_side, segment_angle_vs_vertical
-from formcheck.reba import RebaScores, compute_reba
+from ergocheck.geometry import joint_angle, pick_visible_side, segment_angle_vs_vertical
+from ergocheck.reba import RebaScores, compute_reba
 
 logger = logging.getLogger(__name__)
 

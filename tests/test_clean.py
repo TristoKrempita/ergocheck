@@ -3,7 +3,7 @@
 import numpy as np
 import pandas as pd
 
-from formcheck.clean import (
+from ergocheck.clean import (
     OneEuroFilter,
     filter_low_visibility,
     interpolate_gaps,

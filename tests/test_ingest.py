@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from formcheck.ingest import VideoMeta
+from ergocheck.ingest import VideoMeta
 
 
 class TestVideoMeta:

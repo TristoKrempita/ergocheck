@@ -1,7 +1,7 @@
 [project]
-name = "formcheck"
+name = "ergocheck"
 version = "0.1.0"
-description = "Gym lift form analysis from phone video — pose estimation, rep detection, and form feedback"
+description = "AI-powered workplace ergonomic assessment (REBA/RULA) from phone video"
 readme = "README.md"
 authors = [
     { name = "TristoKrempita", email = "tristan.vujovic@gmail.com" }
@@ -27,7 +27,7 @@ dev = [
 ]
 
 [project.scripts]
-formcheck = "formcheck.cli:app"
+ergocheck = "ergocheck.cli:app"
 
 [build-system]
 requires = ["uv_build>=0.13.10,<0.14.0"]
@@ -42,7 +42,7 @@ select = ["E", "F", "I", "W", "UP"]
 
 [tool.ruff.lint.per-file-ignores]
 # HTML template strings legitimately exceed line length
-"src/formcheck/report.py" = ["E501"]
+"src/ergocheck/report.py" = ["E501"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

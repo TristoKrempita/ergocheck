@@ -12,14 +12,14 @@ from typing import TYPE_CHECKING
 import numpy as np
 import pandas as pd
 
-from formcheck.geometry import (
+from ergocheck.geometry import (
     joint_angle,
     segment_angle_vs_vertical,
     velocity_from_timestamps,
 )
 
 if TYPE_CHECKING:
-    from formcheck.segment import Rep
+    from ergocheck.segment import Rep
 
 # --- Thresholds (would live in config.toml in production) ---
 # Depth: hip crease vs top of knee. We approximate with hip_y vs knee_y in world coords.

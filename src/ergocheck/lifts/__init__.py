@@ -8,7 +8,7 @@ import numpy as np
 import pandas as pd
 
 if TYPE_CHECKING:
-    from formcheck.segment import Rep
+    from ergocheck.segment import Rep
 
 
 class LiftPlugin(Protocol):
@@ -48,7 +48,7 @@ class LiftPlugin(Protocol):
 
 def get_plugin(lift_name: str) -> LiftPlugin:
     """Look up a lift plugin by name."""
-    from formcheck.lifts.squat import SquatPlugin
+    from ergocheck.lifts.squat import SquatPlugin
 
     plugins: dict[str, type] = {
         "squat": SquatPlugin,

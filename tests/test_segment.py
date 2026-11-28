@@ -2,7 +2,7 @@
 
 import numpy as np
 
-from formcheck.segment import detect_reps
+from ergocheck.segment import detect_reps
 
 
 class TestDetectReps:

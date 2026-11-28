@@ -7,9 +7,9 @@ import logging
 import numpy as np
 import pandas as pd
 
-from formcheck.geometry import pick_visible_side
-from formcheck.lifts import LiftPlugin
-from formcheck.segment import Rep
+from ergocheck.geometry import pick_visible_side
+from ergocheck.lifts import LiftPlugin
+from ergocheck.segment import Rep
 
 logger = logging.getLogger(__name__)
 

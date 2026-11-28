@@ -10,8 +10,8 @@ import cv2
 import numpy as np
 import pandas as pd
 
-from formcheck.geometry import joint_angle
-from formcheck.segment import Rep
+from ergocheck.geometry import joint_angle
+from ergocheck.segment import Rep
 
 logger = logging.getLogger(__name__)
 

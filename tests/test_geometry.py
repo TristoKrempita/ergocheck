@@ -3,7 +3,7 @@
 import numpy as np
 import pandas as pd
 
-from formcheck.geometry import (
+from ergocheck.geometry import (
     acceleration_from_timestamps,
     joint_angle,
     pick_visible_side,

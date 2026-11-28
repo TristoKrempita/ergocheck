@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from formcheck.ergo import extract_angles_for_frame, score_all_frames, score_frame
+from ergocheck.ergo import extract_angles_for_frame, score_all_frames, score_frame
 
 
 def _make_frame(

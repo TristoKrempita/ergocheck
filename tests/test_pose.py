@@ -1,6 +1,6 @@
 """Tests for pose estimation module."""
 
-from formcheck.pose import LANDMARK_NAMES
+from ergocheck.pose import LANDMARK_NAMES
 
 
 class TestLandmarks:

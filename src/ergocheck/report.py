@@ -15,7 +15,7 @@ import numpy as np
 import pandas as pd
 from jinja2 import Template
 
-from formcheck.segment import Rep
+from ergocheck.segment import Rep
 
 logger = logging.getLogger(__name__)
 
@@ -393,7 +393,7 @@ def generate_ergo_report(
     output_path: Path,
 ) -> Path:
     """Generate an ergonomic assessment HTML report."""
-    from formcheck.reba import RiskLevel, compute_reba
+    from ergocheck.reba import RiskLevel, compute_reba
 
     reba_vals = scores_df["reba_final"]
     p95 = int(np.percentile(reba_vals, 95))

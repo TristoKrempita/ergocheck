@@ -1,6 +1,6 @@
 """Tests for REBA scoring engine against known examples."""
 
-from formcheck.reba import (
+from ergocheck.reba import (
     RiskLevel,
     activity_score,
     compute_reba,

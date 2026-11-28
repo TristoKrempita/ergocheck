@@ -13,7 +13,7 @@ import numpy as np
 import typer
 
 app = typer.Typer(
-    name="formcheck",
+    name="ergocheck",
     help="Pose-based movement analysis: gym lifts and ergonomic assessments.",
     no_args_is_help=True,
 )
@@ -55,16 +55,16 @@ def analyze(
 ) -> None:
     """Analyse a gym lift video -- extract pose, count reps, flag form issues."""
     _setup_logging(verbose)
-    logger = logging.getLogger("formcheck")
+    logger = logging.getLogger("ergocheck")
 
-    from formcheck.annotate import render_annotated_video
-    from formcheck.clean import clean_landmarks
-    from formcheck.features import extract_all_features
-    from formcheck.ingest import prepare_video, read_frames
-    from formcheck.lifts import get_plugin
-    from formcheck.pose import estimate_poses, save_landmarks
-    from formcheck.report import generate_report, save_reps_csv
-    from formcheck.segment import detect_reps
+    from ergocheck.annotate import render_annotated_video
+    from ergocheck.clean import clean_landmarks
+    from ergocheck.features import extract_all_features
+    from ergocheck.ingest import prepare_video, read_frames
+    from ergocheck.lifts import get_plugin
+    from ergocheck.pose import estimate_poses, save_landmarks
+    from ergocheck.report import generate_report, save_reps_csv
+    from ergocheck.segment import detect_reps
 
     # Resolve paths
     video = Path(video).resolve()
@@ -214,17 +214,17 @@ def ergo(
 ) -> None:
     """Run an ergonomic assessment (REBA) on a workplace task video."""
     _setup_logging(verbose)
-    logger = logging.getLogger("formcheck")
+    logger = logging.getLogger("ergocheck")
 
     if assessment != "reba":
         typer.echo(f"Error: unknown assessment '{assessment}'. Available: reba", err=True)
         raise typer.Exit(1)
 
-    from formcheck.clean import clean_landmarks
-    from formcheck.ergo import score_all_frames
-    from formcheck.ingest import prepare_video, read_frames
-    from formcheck.pose import estimate_poses, save_landmarks
-    from formcheck.report import generate_ergo_report
+    from ergocheck.clean import clean_landmarks
+    from ergocheck.ergo import score_all_frames
+    from ergocheck.ingest import prepare_video, read_frames
+    from ergocheck.pose import estimate_poses, save_landmarks
+    from ergocheck.report import generate_ergo_report
 
     video = Path(video).resolve()
     if not video.exists():
