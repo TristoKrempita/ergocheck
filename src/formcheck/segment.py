@@ -75,14 +75,34 @@ def detect_reps(
         logger.warning("Driver signal is all NaN, no reps detected")
         return []
 
+    # Interpolate NaN gaps so find_peaks can operate on a continuous signal.
+    # We use linear interpolation for interior gaps and forward/back-fill for
+    # leading/trailing NaN values.  The original signal (with NaN) is kept
+    # for range calculation so thresholds match real motion amplitude.
+    nan_mask = np.isnan(signal)
+    nan_count = int(nan_mask.sum())
+    if nan_count > 0:
+        logger.info(
+            "Driver signal has %d/%d NaN frames (%.0f%%), interpolating for peak detection",
+            nan_count, len(signal), 100 * nan_count / len(signal),
+        )
+        valid = np.where(~nan_mask)[0]
+        signal_clean = np.interp(
+            np.arange(len(signal)),
+            valid,
+            signal[valid],
+        )
+    else:
+        signal_clean = signal
+
     # For "down" direction (squat), we look for valleys (negate to find peaks)
     # For "up" direction (pull-up), we look for peaks directly
     if signal_direction == "down":
-        search_signal = -signal  # valleys become peaks
+        search_signal = -signal_clean  # valleys become peaks
     else:
-        search_signal = signal.copy()
+        search_signal = signal_clean.copy()
 
-    # Prominence threshold based on total range of motion
+    # Prominence threshold based on total range of motion (use original signal)
     signal_range = np.nanmax(signal) - np.nanmin(signal)
     if signal_range < 1e-6:
         logger.warning("Signal has near-zero range, no reps detected")
@@ -105,9 +125,9 @@ def detect_reps(
     # Find the tops (start/end of each rep): peaks in the original signal for "down",
     # valleys in the original signal for "up"
     if signal_direction == "down":
-        top_search = signal.copy()
+        top_search = signal_clean.copy()
     else:
-        top_search = -signal
+        top_search = -signal_clean
 
     top_indices, _ = find_peaks(
         top_search,
@@ -126,9 +146,9 @@ def detect_reps(
         else:
             # No top found before first bottom -- use signal start or find the
             # actual local max between start and first bottom
-            segment = signal[:bottom_idx] if signal_direction == "down" else -signal[:bottom_idx]
-            if len(segment) > 0:
-                start_idx = int(np.argmax(segment))
+            seg = signal_clean[:bottom_idx] if signal_direction == "down" else -signal_clean[:bottom_idx]
+            if len(seg) > 0:
+                start_idx = int(np.argmax(seg))
             else:
                 start_idx = 0
 
@@ -138,9 +158,9 @@ def detect_reps(
             end_idx = tops_after[0]
         else:
             # No top found after last bottom -- use signal end or find local max
-            segment = signal[bottom_idx:] if signal_direction == "down" else -signal[bottom_idx:]
-            if len(segment) > 0:
-                end_idx = bottom_idx + int(np.argmax(segment))
+            seg = signal_clean[bottom_idx:] if signal_direction == "down" else -signal_clean[bottom_idx:]
+            if len(seg) > 0:
+                end_idx = bottom_idx + int(np.argmax(seg))
             else:
                 end_idx = len(signal) - 1
 

@@ -170,7 +170,7 @@ def _plot_driver_signal(
         )
 
     ax.set_xlabel("Time (s)", fontsize=9)
-    ax.set_ylabel("Hip Height (world y)", fontsize=9)
+    ax.set_ylabel("Hip Height (image, inverted)", fontsize=9)
     ax.tick_params(labelsize=8)
     ax.grid(True, alpha=0.3)
     return _fig_to_base64(fig)

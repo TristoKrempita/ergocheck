@@ -80,3 +80,31 @@ class TestDetectReps:
         signal = -signal + 1.0
         reps = detect_reps(signal, ts, signal_direction="up", fps_hint=fps)
         assert len(reps) == n_reps
+
+    def test_nan_gaps_interpolated(self):
+        """Signal with scattered NaN gaps should still detect reps."""
+        signal, ts = self._make_sine_signal(n_reps=5)
+        # Knock out ~30% of frames as NaN (similar to real low-visibility gaps)
+        np.random.seed(123)
+        nan_indices = np.random.choice(len(signal), size=int(0.3 * len(signal)), replace=False)
+        signal[nan_indices] = np.nan
+        reps = detect_reps(signal, ts, signal_direction="down", fps_hint=30.0)
+        assert len(reps) == 5
+
+    def test_all_nan_signal(self):
+        """All-NaN signal should return zero reps."""
+        signal = np.full(100, np.nan)
+        ts = np.linspace(0, 3, 100)
+        reps = detect_reps(signal, ts, signal_direction="down", fps_hint=30.0)
+        assert len(reps) == 0
+
+    def test_leading_trailing_nan(self):
+        """NaN at start and end of signal (walkout/rerack) should not break detection."""
+        signal, ts = self._make_sine_signal(n_reps=5)
+        # NaN the first and last 15% of frames (simulating walkout/rerack)
+        n = len(signal)
+        signal[:int(0.15 * n)] = np.nan
+        signal[int(0.85 * n):] = np.nan
+        reps = detect_reps(signal, ts, signal_direction="down", fps_hint=30.0)
+        # Middle reps are intact; edge reps may lose prominence
+        assert len(reps) >= 3

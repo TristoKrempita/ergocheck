@@ -48,12 +48,20 @@ class SquatPlugin:
     def driver_signal(
         self, landmarks_df: pd.DataFrame, timestamps: np.ndarray
     ) -> np.ndarray:
-        """Hip height (world_y) per frame. Uses the visible side's hip."""
-        # Average left and right hip world_y per frame
+        """Hip height per frame via image-space y coordinate (proxy).
+
+        Uses img_y (normalised, 0=top 1=bottom) rather than world_y because
+        MediaPipe world landmarks are hip-centred, making world hip_y nearly
+        constant. Image y tracks actual vertical position in the frame.
+
+        Signal direction is "down" because img_y INCREASES when the person
+        squats (hip moves lower in frame = higher img_y), so we negate to
+        get a signal that dips each rep (compatible with signal_direction="down").
+        """
         hips = landmarks_df[landmarks_df["landmark_name"].isin(["left_hip", "right_hip"])]
-        # Group by frame, take mean of world_y across both hips
-        per_frame = hips.groupby("frame_idx")["world_y"].mean().sort_index()
-        return per_frame.values
+        per_frame = hips.groupby("frame_idx")["img_y"].mean().sort_index()
+        # Negate so that squatting = dip (lower value), standing = peak
+        return -per_frame.values
 
     def rep_features(
         self,
