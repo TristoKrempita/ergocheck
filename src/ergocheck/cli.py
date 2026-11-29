@@ -298,7 +298,7 @@ def ergo(
     from ergocheck.annotate import render_ergo_video
     from ergocheck.faces import read_faces
     from ergocheck.clean import clean_landmarks
-    from ergocheck.ergo import count_scored_frames, score_all_frames
+    from ergocheck.ergo import ANGLE_METHOD_VERSION, count_scored_frames, score_all_frames
     from ergocheck.ingest import prepare_video
     from ergocheck.pose import estimate_subject_poses, save_landmarks, write_subjects
     from ergocheck.report import generate_ergo_report
@@ -339,7 +339,7 @@ def ergo(
 
     # 4. REBA scoring
     logger.info("Step 4/5: Computing REBA scores...")
-    scores_df = score_all_frames(cleaned_df, load_kg=load_kg, grip=grip)
+    scores_df = score_all_frames(cleaned_df, load_kg=load_kg, grip=grip, aspect=meta.aspect)
 
     if scores_df.empty:
         typer.echo("Error: could not score any frames (landmark visibility too low?)", err=True)
@@ -390,6 +390,8 @@ def ergo(
         "resolution": f"{meta.width}x{meta.height}",
         "frames_total": frames_total,
         "frames_scored": frames_scored,
+        "aspect": round(meta.aspect, 6),
+        "angle_method": ANGLE_METHOD_VERSION,
         "subject": {"id": selection.chosen_id, "method": selection.method, "reason": selection.reason},
         "reba_mean": round(float(scores_df["reba_final"].mean()), 1),
         "reba_max": int(scores_df["reba_final"].max()),

@@ -129,7 +129,8 @@ def _draw_hud(
         if row.empty or np.isnan(row.iloc[0]["img_x"]):
             return None
         r = row.iloc[0]
-        return np.array([r["img_x"], r["img_y"]])
+        # x scaled by the aspect so angles are measured in pixel-proportional space
+        return np.array([r["img_x"] * w / h, r["img_y"]])
 
     hip_pt = _get_img_pt(hip_id)
     knee_pt = _get_img_pt(knee_id)
