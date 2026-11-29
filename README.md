@@ -64,11 +64,15 @@ uv run ergocheck ergo path\to\task_video.mp4
 
 ### Multi-person clips
 
-Up to 4 people are detected per frame and tracked across frames (box IoU plus centroid
-distance, gaps up to 0.5 s tolerated, tracks under 0.5 s dropped). One person is analysed:
+Up to 4 people are detected per frame and tracked across frames (torso-box IoU plus centroid
+distance, gaps up to 0.5 s tolerated, tracks under 0.5 s dropped). Duplicate detections are
+merged, skeletons stitched from two people are split or rejected, tracks do not continue
+across shot cuts, and fragments of one person are stitched back together (gaps up to 2 s,
+including zoom changes within one scene). One person is analysed:
 
-- `--subject auto` (default): the person with the most movement (keypoint displacement
-  normalised by torso length, weighted by coverage and visibility; tiny background people are ignored)
+- `--subject auto` (default): the person with the most movement (trunk/leg displacement over
+  0.5 s windows normalised by torso length, sway ignored; weighted by coverage, visibility and
+  whether the legs are visible; tiny background people are ignored)
 - `--subject largest`: biggest person in frame
 - `--subject 2`: a track id from `subjects.json` of a previous run
 - `--subject-point 0.4,0.6 [--subject-time 3.5]`: the person at that point (tap the worker)
