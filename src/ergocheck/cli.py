@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Annotated
 
 import numpy as np
+import pandas as pd
 import typer
 
 app = typer.Typer(
@@ -280,6 +281,7 @@ def ergo(
     num_poses: Annotated[int, typer.Option(min=1, max=4, help="Max people detected per frame (1-4)")] = 4,
     detector: Annotated[str, typer.Option(help="Multi-person detection: topdown (person detector + pose per crop) or multipose")] = "topdown",
     max_duration: Annotated[float, typer.Option(help="Reject videos longer than this many seconds")] = DEFAULT_MAX_DURATION_S,
+    plausibility: Annotated[bool, typer.Option("--plausibility/--no-plausibility", help="Temporal plausibility layer: outlier rejection, Kalman smoother, suspicious.json (replaces --smoother)")] = True,
     verbose: Annotated[bool, typer.Option("--verbose", "-v")] = False,
 ) -> None:
     """Run an ergonomic assessment (REBA) on a workplace task video."""
@@ -335,7 +337,17 @@ def ergo(
 
     # 3. Clean landmarks
     logger.info("Step 3/5: Cleaning landmarks...")
-    cleaned_df = clean_landmarks(landmarks_df, smoother=smoother)
+    plaus = None
+    if plausibility:
+        from ergocheck.plausibility import apply_plausibility, suspicious_frames_json
+        plaus = apply_plausibility(landmarks_df, meta.width / meta.height)
+        cleaned_df = plaus.df
+        # landmarks.parquet stays raw (face blur reads it); scoring and export use the corrected file
+        cleaned_df.to_parquet(run_dir / "landmarks_corrected.parquet", index=False)
+        suspicious = suspicious_frames_json(plaus, meta.fps, len(timestamps))
+        (run_dir / "suspicious.json").write_text(json.dumps(suspicious, separators=(",", ":")))
+    else:
+        cleaned_df = clean_landmarks(landmarks_df, smoother=smoother)
 
     # 4. REBA scoring
     logger.info("Step 4/5: Computing REBA scores...")
@@ -378,6 +390,8 @@ def ergo(
     )
 
     # Summary JSON
+    _interp = (scores_df["interpolated"].astype(bool) if "interpolated" in scores_df.columns
+               else pd.Series(False, index=scores_df.index))
     summary = {
         "video": video.name,
         "video_hash": video_h,
@@ -393,6 +407,17 @@ def ergo(
         "aspect": round(meta.aspect, 6),
         "angle_method": ANGLE_METHOD_VERSION,
         "subject": {"id": selection.chosen_id, "method": selection.method, "reason": selection.reason},
+        "side_scored": {
+            "primary": str(scores_df["side_used"].mode().iloc[0]),
+            "frames_by_side": {k: int(v) for k, v in scores_df.loc[~_interp, "side_used"].value_counts().items()},
+        },
+        "angles_not_measured_frames": {
+            k: int(scores_df.loc[~_interp, "angles_not_measured"].fillna("").str.split(",").apply(lambda x, k=k: k in x).sum())
+            for k in ("neck", "knee", "upper_arm", "lower_arm", "wrist")
+        },
+        "plausibility": (
+            {"enabled": True, **suspicious["summary"]} if plaus is not None else {"enabled": False}
+        ),
         "reba_mean": round(float(scores_df["reba_final"].mean()), 1),
         "reba_max": int(scores_df["reba_final"].max()),
         "reba_p95": int(np.percentile(scores_df["reba_final"], 95)),
@@ -409,4 +434,5 @@ def ergo(
     typer.echo(f"  Frames scored: {frames_scored}/{frames_total}")
     typer.echo(f"  REBA mean: {summary['reba_mean']}  max: {summary['reba_max']}  p95: {summary['reba_p95']}")
     typer.echo(f"  Risk at p95: {summary['risk_level_at_p95']}")
-    typer.echo("  report.html, annotated.mp4, reba_scores.csv, landmarks.parquet, subjects.json, faces.json")
+    typer.echo("  report.html, annotated.mp4, reba_scores.csv, landmarks.parquet, subjects.json, faces.json"
+               + (", landmarks_corrected.parquet, suspicious.json" if plaus is not None else ""))

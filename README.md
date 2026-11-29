@@ -14,7 +14,9 @@ Output:
 - `report.html` -- REBA score timeline, risk distribution, segment breakdown
 - `reba_scores.csv` -- per-frame scores for further analysis. One NaN-free row per frame; frames where the subject was not detected are filled from the nearest scored frame and flagged `interpolated=True` (the `interpolated` column is present only when there are such frames)
 - `summary.json` -- `frames_total` is every frame; `frames_scored` counts only frames with a real score (not interpolated)
-- `landmarks.parquet` -- raw pose landmarks
+- `landmarks.parquet` -- raw pose landmarks (face blur always reads this file)
+- `landmarks_corrected.parquet` -- landmarks after the plausibility layer (same columns plus `conf`, `corrected`); scoring and the annotated video use it
+- `suspicious.json` -- frames where the tracker glitched (see below)
 
 ## Setup (Windows)
 
@@ -57,7 +59,8 @@ uv run ergocheck ergo path\to\task_video.mp4
 --load FLOAT      Load held by worker in kg (default: 0)
 --grip TEXT        Grip quality: good, fair, poor, unacceptable (default: good)
 --out PATH        Output directory (default: out/)
---smoother TEXT    Landmark smoother: savgol or one_euro (default: savgol)
+--smoother TEXT    Landmark smoother: savgol or one_euro (default: savgol; only used with --no-plausibility)
+--plausibility/--no-plausibility  Temporal plausibility layer (default: on)
 --subject TEXT    Person to analyse: auto, largest, or a track id (default: auto)
 --subject-point X,Y  Pick the person at normalised image coords (0-1), e.g. 0.4,0.6
 --subject-time SEC   Time for --subject-point (default: each person's first visible frame)
@@ -65,6 +68,34 @@ uv run ergocheck ergo path\to\task_video.mp4
 --num-poses INT   Max people detected per frame, 1-4 (default: 4)
 -v/--verbose      Debug logging
 ```
+
+### Temporal plausibility layer and `suspicious.json`
+
+Pose models sometimes attach a limb to a background object for a few frames (high visibility, so a visibility filter cannot see it). The plausibility layer (`src/ergocheck/plausibility.py`) rejects such samples (Hampel median filter, 3D bone-length rule that fires only when the violation starts or ends with a jump, wrist without elbow, short isolated islands), then smooths with a constant-velocity Kalman + RTS smoother whose noise depends on visibility and bridges gaps up to 8 frames. Left/right swaps are detected and flagged but not corrected. `--no-plausibility` restores the old Savitzky-Golay path.
+
+`reba_scores.csv` new columns (existing ones unchanged): `angles_not_measured` and `angles_held` are comma-separated lists of angles (`neck`, `knee`, `upper_arm`, `lower_arm`, `wrist`). A held angle was interpolated or held from measured neighbouring frames (gaps up to 10 frames). A not-measured angle had no landmarks for longer and was scored with its neutral default (upper arm 0, lower arm 80, others 0) -- treat the REBA contribution of that segment as unknown. `side_used` is the body side scored on that frame. `summary.json` gains `side_scored`, `angles_not_measured_frames` and `plausibility` (event counts).
+
+`suspicious.json` (version 1):
+
+```json
+{
+  "version": 1, "fps": 30.0, "frames_total": 703,
+  "method": {"name": "plausibility-v1", "bone_tol": 0.3, "hampel_half": 5, "hampel_sigma": 3.0,
+             "smoother": "rts-cv", "swap_correction": false},
+  "frame_cols": ["frame_idx", "confidence", "flags"],
+  "frames": [[125, 61, 1], [126, 63, 1]],
+  "events": [
+    {"start_frame": 125, "end_frame": 126, "t_start": 4.167, "t_end": 4.2,
+     "part": "left_arm", "kind": "outlier", "severity": "warn", "corrected": true,
+     "landmarks": ["left_elbow", "left_wrist"],
+     "reason": "left arm jumped to an implausible position for 2 frame(s), corrected"}
+  ],
+  "summary": {"warn_events": 25, "info_events": 42, "warn_frames": 34}
+}
+```
+
+- `frames`: sparse, only flagged frames. `confidence` 0-100 is the mean landmark confidence over shoulders, elbows, wrists, hips, knees, ankles. `flags` is a bitmask: 1 landmark corrected, 2 possible L/R swap, 4 weak tracking, 8 uncorrected impossible speed.
+- `events`: consecutive flagged frames merged per body part and kind. `part` is e.g. `left_arm`, `right_leg`, `head`, `torso`. `kind`: `outlier`, `bone_length`, `lr_swap`, `impossible_speed` (all `severity: "warn"`; `corrected` is false for the last two) and `unsupported`, `isolated` (`severity: "info"`, samples dropped because tracking was weak or lost; show as a dim band, not a list). `reason` is human readable.
 
 ### Multi-person clips
 
