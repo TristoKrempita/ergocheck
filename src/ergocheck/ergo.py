@@ -146,6 +146,15 @@ def score_frame(
     )
 
 
+def count_scored_frames(scores_df: pd.DataFrame) -> int:
+    """Number of frames with a real (not gap-filled) score."""
+    if scores_df.empty:
+        return 0
+    if "interpolated" not in scores_df.columns:
+        return len(scores_df)
+    return int((~scores_df["interpolated"].astype(bool)).sum())
+
+
 def score_all_frames(
     landmarks_df: pd.DataFrame,
     load_kg: float = 0.0,
@@ -155,6 +164,11 @@ def score_all_frames(
 
     Returns a DataFrame with columns: frame_idx, reba_final, risk_level,
     neck, trunk, legs, upper_arm, lower_arm, wrist, plus the raw angles.
+
+    Contract: the result has one NaN-free row per frame. Frames where the subject has
+    no usable landmarks are filled from the nearest scored frame and marked
+    interpolated=True (the `interpolated` column exists only when there are such gaps).
+    Use count_scored_frames() for the number of frames with a real score.
     """
     primary_side = pick_visible_side(
         landmarks_df,

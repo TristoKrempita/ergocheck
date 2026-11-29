@@ -299,3 +299,16 @@ def test_detect_cuts():
     c[:, :40] = 0  # reframing inside one scene: big pixel change, similar colours
     cuts, hard = detect_cuts([a, a, c, c])
     assert cuts == {2}
+
+
+def test_cut_detector_matches_detect_cuts():
+    from ergocheck.tracking import CutDetector
+
+    a = np.zeros((72, 128, 3), np.uint8)
+    b = np.full((72, 128, 3), 255, np.uint8)
+    frames = [a, a, b, b, a]
+    det = CutDetector()
+    for f in frames:
+        det.update(f)
+    assert (det.cuts, det.hard) == detect_cuts(iter(frames))
+    assert det.cuts == {2, 4}

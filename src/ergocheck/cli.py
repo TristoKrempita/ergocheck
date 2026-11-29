@@ -24,6 +24,21 @@ def _main() -> None:
     """Pose-based movement analysis: gym lifts and ergonomic assessments."""
 
 
+DEFAULT_MAX_DURATION_S = 600.0
+
+
+def _check_duration(meta, max_duration: float) -> None:
+    """Exit with a clear error if the video is longer than max_duration seconds."""
+    dur = meta.duration_s or (meta.nb_frames / meta.fps if meta.fps else 0.0)
+    if max_duration > 0 and dur > max_duration:
+        typer.echo(
+            f"Error: video is {dur:.0f} s long, over the {max_duration:.0f} s limit. "
+            "Trim it (e.g. ffmpeg -t) or raise --max-duration.",
+            err=True,
+        )
+        raise typer.Exit(1)
+
+
 def _setup_logging(verbose: bool = False) -> None:
     level = logging.DEBUG if verbose else logging.INFO
     logging.basicConfig(
@@ -75,6 +90,7 @@ def analyze(
     subject_point: Annotated[str | None, typer.Option(help="Pick the person at X,Y (normalised 0-1 image coords)")] = None,
     subject_time: Annotated[float | None, typer.Option(help="Time (s) for --subject-point; default first visible frame")] = None,
     num_poses: Annotated[int, typer.Option(min=1, max=4, help="Max people detected per frame (1-4)")] = 4,
+    max_duration: Annotated[float, typer.Option(help="Reject videos longer than this many seconds")] = DEFAULT_MAX_DURATION_S,
     verbose: Annotated[bool, typer.Option("--verbose", "-v")] = False,
 ) -> None:
     """Analyse a gym lift video -- extract pose, count reps, flag form issues."""
@@ -85,7 +101,7 @@ def analyze(
     from ergocheck.annotate import render_annotated_video
     from ergocheck.clean import clean_landmarks
     from ergocheck.features import extract_all_features
-    from ergocheck.ingest import prepare_video, read_frames
+    from ergocheck.ingest import prepare_video
     from ergocheck.lifts import get_plugin
     from ergocheck.pose import estimate_subject_poses, save_landmarks, write_subjects
     from ergocheck.report import generate_report, save_reps_csv
@@ -116,19 +132,19 @@ def analyze(
     usable_path, meta = prepare_video(video, run_dir)
 
     # 2. Read frames
-    logger.info("Step 2/6: Reading frames...")
-    frames_rgb, timestamps = read_frames(usable_path, meta)
-    if not frames_rgb:
-        typer.echo("Error: no frames read from video", err=True)
+    _check_duration(meta, max_duration)
+
+    # 2-3. Stream frames through pose estimation (frames are never held in memory)
+    logger.info("Step 2-3/6: Reading frames + pose estimation...")
+    try:
+        landmarks_df, selection, timestamps = estimate_subject_poses(
+            usable_path, meta, num_poses=num_poses,
+            subject=subject, subject_point=subject_pt, subject_time=subject_time,
+        )
+    except RuntimeError as e:
+        typer.echo(f"Error: {e}", err=True)
         raise typer.Exit(1)
     timestamps_arr = np.array(timestamps)
-
-    # 3. Pose estimation
-    logger.info("Step 3/6: Running pose estimation...")
-    landmarks_df, selection = estimate_subject_poses(
-        frames_rgb, timestamps, num_poses=num_poses,
-        subject=subject, subject_point=subject_pt, subject_time=subject_time,
-    )
     write_subjects(selection, timestamps, run_dir / "subjects.json")
 
     # Save raw landmarks
@@ -165,7 +181,7 @@ def analyze(
     logger.info("Rendering annotated video...")
     annotated_path = run_dir / "annotated.mp4"
     render_annotated_video(
-        frames_rgb, cleaned_df, annotated_path, meta.fps,
+        usable_path, meta, cleaned_df, annotated_path, meta.fps,
         reps=reps, side=set_feats.get("side", "left"),
     )
 
@@ -202,7 +218,7 @@ def analyze(
         "view": view,
         "date": date_str,
         "fps": meta.fps,
-        "frames": len(frames_rgb),
+        "frames": len(timestamps),
         "duration_s": round(meta.duration_s, 2),
         "resolution": f"{meta.width}x{meta.height}",
         "subject": {"id": selection.chosen_id, "method": selection.method, "reason": selection.reason},
@@ -246,6 +262,7 @@ def ergo(
     subject_point: Annotated[str | None, typer.Option(help="Pick the person at X,Y (normalised 0-1 image coords)")] = None,
     subject_time: Annotated[float | None, typer.Option(help="Time (s) for --subject-point; default first visible frame")] = None,
     num_poses: Annotated[int, typer.Option(min=1, max=4, help="Max people detected per frame (1-4)")] = 4,
+    max_duration: Annotated[float, typer.Option(help="Reject videos longer than this many seconds")] = DEFAULT_MAX_DURATION_S,
     verbose: Annotated[bool, typer.Option("--verbose", "-v")] = False,
 ) -> None:
     """Run an ergonomic assessment (REBA) on a workplace task video."""
@@ -259,8 +276,8 @@ def ergo(
 
     from ergocheck.annotate import render_ergo_video
     from ergocheck.clean import clean_landmarks
-    from ergocheck.ergo import score_all_frames
-    from ergocheck.ingest import prepare_video, read_frames
+    from ergocheck.ergo import count_scored_frames, score_all_frames
+    from ergocheck.ingest import prepare_video
     from ergocheck.pose import estimate_subject_poses, save_landmarks, write_subjects
     from ergocheck.report import generate_ergo_report
 
@@ -280,15 +297,16 @@ def ergo(
     usable_path, meta = prepare_video(video, run_dir)
 
     # 2. Pose estimation
+    _check_duration(meta, max_duration)
     logger.info("Step 2/5: Reading frames + pose estimation...")
-    frames_rgb, timestamps = read_frames(usable_path, meta)
-    if not frames_rgb:
-        typer.echo("Error: no frames read from video", err=True)
+    try:
+        landmarks_df, selection, timestamps = estimate_subject_poses(
+            usable_path, meta, num_poses=num_poses,
+            subject=subject, subject_point=subject_pt, subject_time=subject_time,
+        )
+    except RuntimeError as e:
+        typer.echo(f"Error: {e}", err=True)
         raise typer.Exit(1)
-    landmarks_df, selection = estimate_subject_poses(
-        frames_rgb, timestamps, num_poses=num_poses,
-        subject=subject, subject_point=subject_pt, subject_time=subject_time,
-    )
     write_subjects(selection, timestamps, run_dir / "subjects.json")
     save_landmarks(landmarks_df, run_dir / "landmarks.parquet")
 
@@ -304,7 +322,11 @@ def ergo(
         typer.echo("Error: could not score any frames (landmark visibility too low?)", err=True)
         raise typer.Exit(1)
 
-    # Save scores
+    frames_total = len(timestamps)
+    frames_scored = count_scored_frames(scores_df)
+
+    # Save scores (every frame has a row; gap frames are filled from the nearest scored
+    # frame and flagged interpolated=True -- see README)
     scores_path = run_dir / "reba_scores.csv"
     scores_df.to_csv(scores_path, index=False)
 
@@ -317,8 +339,8 @@ def ergo(
         "fps": meta.fps,
         "duration_s": round(meta.duration_s, 2),
         "resolution": f"{meta.width}x{meta.height}",
-        "frames_total": len(frames_rgb),
-        "frames_scored": len(scores_df),
+        "frames_total": frames_total,
+        "frames_scored": frames_scored,
         "subject_note": selection.note(),
     }
     report_path = run_dir / "report.html"
@@ -327,7 +349,9 @@ def ergo(
     # 5. Annotated video
     logger.info("Step 5/5: Rendering annotated video...")
     annotated_path = run_dir / "annotated.mp4"
-    render_ergo_video(frames_rgb, cleaned_df, scores_df, annotated_path, meta.fps)
+    render_ergo_video(
+        usable_path, meta, cleaned_df, scores_df, annotated_path, meta.fps, total=frames_total
+    )
 
     # Summary JSON
     summary = {
@@ -340,8 +364,8 @@ def ergo(
         "fps": meta.fps,
         "duration_s": round(meta.duration_s, 2),
         "resolution": f"{meta.width}x{meta.height}",
-        "frames_total": len(frames_rgb),
-        "frames_scored": len(scores_df),
+        "frames_total": frames_total,
+        "frames_scored": frames_scored,
         "subject": {"id": selection.chosen_id, "method": selection.method, "reason": selection.reason},
         "reba_mean": round(float(scores_df["reba_final"].mean()), 1),
         "reba_max": int(scores_df["reba_final"].max()),
@@ -356,7 +380,7 @@ def ergo(
     # Print results
     typer.echo(f"\nDone! Output -> {run_dir}")
     typer.echo(f"  {selection.note()}")
-    typer.echo(f"  Frames scored: {len(scores_df)}/{len(frames_rgb)}")
+    typer.echo(f"  Frames scored: {frames_scored}/{frames_total}")
     typer.echo(f"  REBA mean: {summary['reba_mean']}  max: {summary['reba_max']}  p95: {summary['reba_p95']}")
     typer.echo(f"  Risk at p95: {summary['risk_level_at_p95']}")
     typer.echo("  report.html, annotated.mp4, reba_scores.csv, landmarks.parquet, subjects.json")

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 import subprocess
+from collections.abc import Callable, Iterator
 from pathlib import Path
 
 import cv2
@@ -11,6 +12,7 @@ import numpy as np
 import pandas as pd
 
 from ergocheck.geometry import joint_angle
+from ergocheck.ingest import VideoMeta, iter_frames
 from ergocheck.segment import Rep
 
 logger = logging.getLogger(__name__)
@@ -157,10 +159,15 @@ def _draw_text_with_bg(
 
 
 def _write_video_ffmpeg(
-    frames: list[np.ndarray], output_path: Path, fps: float
+    make_frames: Callable[[], Iterator[np.ndarray]], size: tuple[int, int],
+    output_path: Path, fps: float,
 ) -> Path:
-    """Write frames to MP4 via ffmpeg pipe. Tries NVENC then libx264."""
-    h, w = frames[0].shape[:2]
+    """Stream BGR frames to MP4 via an ffmpeg pipe. Tries NVENC then libx264.
+
+    make_frames is called once per encoder attempt and returns a fresh frame iterator,
+    so nothing is buffered; size is (width, height).
+    """
+    w, h = size
     output_path.parent.mkdir(parents=True, exist_ok=True)
 
     for encoder in ["h264_nvenc", "libx264"]:
@@ -180,7 +187,7 @@ def _write_video_ffmpeg(
 
         try:
             proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stderr=subprocess.PIPE)
-            for frame in frames:
+            for frame in make_frames():
                 proc.stdin.write(frame.tobytes())
             proc.stdin.close()
             _, stderr = proc.communicate()
@@ -286,86 +293,86 @@ def draw_risk_skeleton(
 
 
 def render_ergo_video(
-    frames_rgb: list[np.ndarray],
+    path: Path,
+    meta: VideoMeta,
     landmarks_df: pd.DataFrame,
     scores_df: pd.DataFrame,
     output_path: Path,
     fps: float,
+    total: int | None = None,
 ) -> Path:
-    """Render annotated video with risk-colored skeleton and REBA HUD."""
-    if not frames_rgb:
-        raise ValueError("No frames to render")
+    """Render annotated video with risk-colored skeleton and REBA HUD.
 
-    total = len(frames_rgb)
+    Re-opens the source video and streams frames, so memory is independent of length.
+    """
+    total = total or int(landmarks_df["frame_idx"].max()) + 1
     frame_groups = landmarks_df.groupby("frame_idx")
     score_lookup = {int(r["frame_idx"]): r for _, r in scores_df.iterrows()} if not scores_df.empty else {}
 
-    logger.info("Annotating %d frames with REBA overlay...", total)
-    annotated: list[np.ndarray] = []
-    for idx, frame_rgb in enumerate(frames_rgb):
-        frame_bgr = cv2.cvtColor(frame_rgb, cv2.COLOR_RGB2BGR)
+    def frames() -> Iterator[np.ndarray]:
+        logger.info("Annotating %d frames with REBA overlay...", total)
+        for idx, (frame_bgr, _ts) in enumerate(iter_frames(path, meta, bgr=True)):
+            score_row = score_lookup.get(idx)
+            risk_level = score_row["risk_level"] if score_row is not None else "NEGLIGIBLE"
 
-        score_row = score_lookup.get(idx)
-        risk_level = score_row["risk_level"] if score_row is not None else "NEGLIGIBLE"
+            if idx in frame_groups.groups:
+                frame_lms = frame_groups.get_group(idx)
+                draw_risk_skeleton(frame_bgr, frame_lms, risk_level)
 
-        if idx in frame_groups.groups:
-            frame_lms = frame_groups.get_group(idx)
-            draw_risk_skeleton(frame_bgr, frame_lms, risk_level)
+            if score_row is not None:
+                segments = {
+                    "Trunk": int(score_row["trunk_score"]),
+                    "Neck": int(score_row["neck_score"]),
+                    "Legs": int(score_row["legs_score"]),
+                    "U.Arm": int(score_row["upper_arm_score"]),
+                    "L.Arm": int(score_row["lower_arm_score"]),
+                    "Wrist": int(score_row["wrist_score"]),
+                }
+                _draw_ergo_hud(
+                    frame_bgr,
+                    reba_score=int(score_row["reba_final"]),
+                    risk_level=risk_level,
+                    risk_label=score_row["risk_label"],
+                    segments=segments,
+                    frame_num=idx,
+                    total_frames=total,
+                )
 
-        if score_row is not None:
-            segments = {
-                "Trunk": int(score_row["trunk_score"]),
-                "Neck": int(score_row["neck_score"]),
-                "Legs": int(score_row["legs_score"]),
-                "U.Arm": int(score_row["upper_arm_score"]),
-                "L.Arm": int(score_row["lower_arm_score"]),
-                "Wrist": int(score_row["wrist_score"]),
-            }
-            _draw_ergo_hud(
-                frame_bgr,
-                reba_score=int(score_row["reba_final"]),
-                risk_level=risk_level,
-                risk_label=score_row["risk_label"],
-                segments=segments,
-                frame_num=idx,
-                total_frames=total,
-            )
+            yield frame_bgr
+            if (idx + 1) % 200 == 0:
+                logger.info("Annotated %d / %d frames", idx + 1, total)
 
-        annotated.append(frame_bgr)
-        if (idx + 1) % 200 == 0:
-            logger.info("Annotated %d / %d frames", idx + 1, total)
-
-    return _write_video_ffmpeg(annotated, output_path, fps)
+    return _write_video_ffmpeg(frames, _frame_size(path, meta), output_path, fps)
 
 
 def render_annotated_video(
-    frames_rgb: list[np.ndarray],
+    path: Path,
+    meta: VideoMeta,
     landmarks_df: pd.DataFrame,
     output_path: Path,
     fps: float,
     reps: list[Rep] | None = None,
     side: str = "left",
 ) -> Path:
-    """Render all frames with skeleton overlay, rep counter, and live angles."""
-    if not frames_rgb:
-        raise ValueError("No frames to render")
-
-    total = len(frames_rgb)
+    """Render all frames with skeleton overlay, rep counter, and live angles (streamed)."""
     frame_groups = landmarks_df.groupby("frame_idx")
 
-    logger.info("Annotating %d frames...", total)
-    annotated: list[np.ndarray] = []
-    for idx, frame_rgb in enumerate(frames_rgb):
-        frame_bgr = cv2.cvtColor(frame_rgb, cv2.COLOR_RGB2BGR)
+    def frames() -> Iterator[np.ndarray]:
+        for idx, (frame_bgr, _ts) in enumerate(iter_frames(path, meta, bgr=True)):
+            if idx in frame_groups.groups:
+                frame_lms = frame_groups.get_group(idx)
+                draw_skeleton_on_frame(frame_bgr, frame_lms)
+                if reps:
+                    _draw_hud(frame_bgr, idx, reps, frame_lms, side)
+            yield frame_bgr
+            if (idx + 1) % 200 == 0:
+                logger.info("Annotated %d frames", idx + 1)
 
-        if idx in frame_groups.groups:
-            frame_lms = frame_groups.get_group(idx)
-            draw_skeleton_on_frame(frame_bgr, frame_lms)
-            if reps:
-                _draw_hud(frame_bgr, idx, reps, frame_lms, side)
+    return _write_video_ffmpeg(frames, _frame_size(path, meta), output_path, fps)
 
-        annotated.append(frame_bgr)
-        if (idx + 1) % 200 == 0:
-            logger.info("Annotated %d / %d frames", idx + 1, total)
 
-    return _write_video_ffmpeg(annotated, output_path, fps)
+def _frame_size(path: Path, meta: VideoMeta) -> tuple[int, int]:
+    """(width, height) of the upright frames, read from the first decoded frame."""
+    for frame, _ts in iter_frames(path, meta, bgr=True):
+        return frame.shape[1], frame.shape[0]
+    raise ValueError("No frames to render")
