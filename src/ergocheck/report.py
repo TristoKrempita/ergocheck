@@ -60,6 +60,7 @@ HTML_TEMPLATE = """\
 {% if load_kg %} | {{ load_kg }}kg{% endif %}
 {% if rpe %} | RPE {{ rpe }}{% endif %}
  | {{ resolution }} @ {{ fps }}fps</p>
+{% if subject_note %}<p class="meta">{{ subject_note }}</p>{% endif %}
 
 <div class="camera-note">
   <strong>Camera protocol:</strong> phone on tripod, landscape, side view perpendicular to movement,
@@ -237,6 +238,7 @@ def generate_report(
         rpe=meta.get("rpe"),
         resolution=meta.get("resolution", ""),
         fps=meta.get("fps", 30),
+        subject_note=meta.get("subject_note", ""),
         flags=all_flags,
         per_rep=per_rep,
         set_feats=set_feats,
@@ -287,6 +289,7 @@ ERGO_HTML_TEMPLATE = """\
 <p class="meta">{{ date }} | {{ duration_s }}s | {{ resolution }} @ {{ fps }}fps
 {% if load_kg > 0 %} | Load: {{ load_kg }}kg{% endif %}
  | Grip: {{ grip }} | Scored {{ frames_scored }}/{{ frames_total }} frames</p>
+{% if subject_note %}<p class="meta">{{ subject_note }}</p>{% endif %}
 
 <div class="risk-banner risk-{{ risk_class }}">
   {{ assessment }} Score (p95): {{ reba_p95 }} -- {{ risk_label }}
@@ -459,6 +462,7 @@ def generate_ergo_report(
         grip=meta.get("grip", "good"),
         frames_total=meta.get("frames_total", 0),
         frames_scored=meta.get("frames_scored", 0),
+        subject_note=meta.get("subject_note", ""),
         reba_mean=reba_mean,
         reba_median=reba_median,
         reba_p95=p95,
