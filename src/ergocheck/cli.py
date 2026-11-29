@@ -270,6 +270,7 @@ def ergo(
     num_poses: Annotated[int, typer.Option(min=1, max=4, help="Max people detected per frame (1-4)")] = 4,
     detector: Annotated[str, typer.Option(help="Multi-person detection: topdown (person detector + pose per crop) or multipose")] = "topdown",
     max_duration: Annotated[float, typer.Option(help="Reject videos longer than this many seconds")] = DEFAULT_MAX_DURATION_S,
+    plausibility: Annotated[bool, typer.Option("--plausibility/--no-plausibility", help="Temporal plausibility layer (outlier/swap fix, Kalman smoother, suspicious.json)")] = False,
     verbose: Annotated[bool, typer.Option("--verbose", "-v")] = False,
 ) -> None:
     """Run an ergonomic assessment (REBA) on a workplace task video."""
@@ -323,7 +324,15 @@ def ergo(
 
     # 3. Clean landmarks
     logger.info("Step 3/5: Cleaning landmarks...")
-    cleaned_df = clean_landmarks(landmarks_df, smoother=smoother)
+    if plausibility:
+        from ergocheck.plausibility import apply_plausibility, suspicious_frames_json
+        plaus = apply_plausibility(landmarks_df, meta.width / meta.height)
+        cleaned_df = plaus.df
+        cleaned_df.to_parquet(run_dir / "landmarks_corrected.parquet", index=False)
+        (run_dir / "suspicious.json").write_text(json.dumps(
+            suspicious_frames_json(plaus, meta.fps, len(timestamps)), separators=(",", ":")))
+    else:
+        cleaned_df = clean_landmarks(landmarks_df, smoother=smoother)
 
     # 4. REBA scoring
     logger.info("Step 4/5: Computing REBA scores...")
