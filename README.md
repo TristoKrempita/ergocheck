@@ -55,8 +55,27 @@ uv run ergocheck ergo path\to\task_video.mp4
 --grip TEXT        Grip quality: good, fair, poor, unacceptable (default: good)
 --out PATH        Output directory (default: out/)
 --smoother TEXT    Landmark smoother: savgol or one_euro (default: savgol)
+--subject TEXT    Person to analyse: auto, largest, or a track id (default: auto)
+--subject-point X,Y  Pick the person at normalised image coords (0-1), e.g. 0.4,0.6
+--subject-time SEC   Time for --subject-point (default: each person's first visible frame)
+--num-poses INT   Max people detected per frame, 1-4 (default: 4)
 -v/--verbose      Debug logging
 ```
+
+### Multi-person clips
+
+Up to 4 people are detected per frame and tracked across frames (box IoU plus centroid
+distance, gaps up to 0.5 s tolerated, tracks under 0.5 s dropped). One person is analysed:
+
+- `--subject auto` (default): the person with the most movement (keypoint displacement
+  normalised by torso length, weighted by coverage and visibility; tiny background people are ignored)
+- `--subject largest`: biggest person in frame
+- `--subject 2`: a track id from `subjects.json` of a previous run
+- `--subject-point 0.4,0.6 [--subject-time 3.5]`: the person at that point (tap the worker)
+
+Each run writes `subjects.json` (tracks, frame spans, sampled boxes, motion scores, chosen id
+and reason); the chosen subject is also noted in the log, `summary.json` and the report.
+Single-person clips behave as before.
 
 ### Gym lift analysis (legacy)
 
@@ -86,7 +105,7 @@ For best results:
 ## Development
 
 ```powershell
-uv run pytest          # run tests (111 passing)
+uv run pytest          # run tests 
 uv run ruff check .    # lint
 uv run ruff format .   # format
 ```
