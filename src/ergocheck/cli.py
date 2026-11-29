@@ -42,6 +42,26 @@ def _video_hash(path: Path) -> str:
     return h.hexdigest()[:8]
 
 
+def _parse_subject(
+    subject: str, subject_point: str | None, subject_time: float | None
+) -> tuple[str, tuple[float, float] | None]:
+    """Validate subject options; returns (subject, point)."""
+    point = None
+    if subject_point is not None:
+        try:
+            x, y = (float(v) for v in subject_point.split(","))
+        except ValueError:
+            raise typer.BadParameter("--subject-point must be X,Y (e.g. 0.4,0.6)")
+        if not (0 <= x <= 1 and 0 <= y <= 1):
+            raise typer.BadParameter("--subject-point X,Y must be within 0-1")
+        point = (x, y)
+    elif subject_time is not None:
+        raise typer.BadParameter("--subject-time requires --subject-point")
+    if subject not in ("auto", "largest") and not subject.isdigit():
+        raise typer.BadParameter("--subject must be auto, largest or a track id")
+    return subject, point
+
+
 @app.command("analyze")
 def analyze(
     video: Annotated[Path, typer.Argument(help="Path to the video file")],
@@ -51,18 +71,23 @@ def analyze(
     view: Annotated[str, typer.Option(help="Camera view")] = "side",
     out: Annotated[Path, typer.Option(help="Output directory")] = Path("out"),
     smoother: Annotated[str, typer.Option(help="Smoother: savgol or one_euro")] = "savgol",
+    subject: Annotated[str, typer.Option(help="Person to analyse: auto (most movement), largest, or a track id")] = "auto",
+    subject_point: Annotated[str | None, typer.Option(help="Pick the person at X,Y (normalised 0-1 image coords)")] = None,
+    subject_time: Annotated[float | None, typer.Option(help="Time (s) for --subject-point; default first visible frame")] = None,
+    num_poses: Annotated[int, typer.Option(min=1, max=4, help="Max people detected per frame (1-4)")] = 4,
     verbose: Annotated[bool, typer.Option("--verbose", "-v")] = False,
 ) -> None:
     """Analyse a gym lift video -- extract pose, count reps, flag form issues."""
     _setup_logging(verbose)
     logger = logging.getLogger("ergocheck")
+    subject, subject_pt = _parse_subject(subject, subject_point, subject_time)
 
     from ergocheck.annotate import render_annotated_video
     from ergocheck.clean import clean_landmarks
     from ergocheck.features import extract_all_features
     from ergocheck.ingest import prepare_video, read_frames
     from ergocheck.lifts import get_plugin
-    from ergocheck.pose import estimate_poses, save_landmarks
+    from ergocheck.pose import estimate_subject_poses, save_landmarks, write_subjects
     from ergocheck.report import generate_report, save_reps_csv
     from ergocheck.segment import detect_reps
 
@@ -100,7 +125,11 @@ def analyze(
 
     # 3. Pose estimation
     logger.info("Step 3/6: Running pose estimation...")
-    landmarks_df = estimate_poses(frames_rgb, timestamps)
+    landmarks_df, selection = estimate_subject_poses(
+        frames_rgb, timestamps, num_poses=num_poses,
+        subject=subject, subject_point=subject_pt, subject_time=subject_time,
+    )
+    write_subjects(selection, timestamps, run_dir / "subjects.json")
 
     # Save raw landmarks
     landmarks_path = run_dir / "landmarks.parquet"
@@ -150,6 +179,7 @@ def analyze(
         "fps": meta.fps,
         "duration_s": round(meta.duration_s, 2),
         "resolution": f"{meta.width}x{meta.height}",
+        "subject_note": selection.note(),
     }
     report_path = run_dir / "report.html"
     generate_report(
@@ -175,6 +205,7 @@ def analyze(
         "frames": len(frames_rgb),
         "duration_s": round(meta.duration_s, 2),
         "resolution": f"{meta.width}x{meta.height}",
+        "subject": {"id": selection.chosen_id, "method": selection.method, "reason": selection.reason},
         "codec": meta.codec,
         "rotation": meta.rotation,
         "rep_count": set_feats.get("rep_count", 0),
@@ -192,6 +223,7 @@ def analyze(
 
     # Print results
     typer.echo(f"\nDone! Output -> {run_dir}")
+    typer.echo(f"  {selection.note()}")
     typer.echo(f"  {set_feats.get('rep_count', 0)} reps detected")
     if all_flags:
         typer.echo(f"  {len(all_flags)} flag(s):")
@@ -199,7 +231,7 @@ def analyze(
             typer.echo(f"    - {f}")
     else:
         typer.echo("  No form flags -- looking good!")
-    typer.echo("  report.html, reps.csv, annotated.mp4, landmarks.parquet")
+    typer.echo("  report.html, reps.csv, annotated.mp4, landmarks.parquet, subjects.json")
 
 
 @app.command("ergo")
@@ -210,11 +242,16 @@ def ergo(
     grip: Annotated[str, typer.Option(help="Grip quality: good, fair, poor, unacceptable")] = "good",
     out: Annotated[Path, typer.Option(help="Output directory")] = Path("out"),
     smoother: Annotated[str, typer.Option(help="Smoother: savgol or one_euro")] = "savgol",
+    subject: Annotated[str, typer.Option(help="Person to analyse: auto (most movement), largest, or a track id")] = "auto",
+    subject_point: Annotated[str | None, typer.Option(help="Pick the person at X,Y (normalised 0-1 image coords)")] = None,
+    subject_time: Annotated[float | None, typer.Option(help="Time (s) for --subject-point; default first visible frame")] = None,
+    num_poses: Annotated[int, typer.Option(min=1, max=4, help="Max people detected per frame (1-4)")] = 4,
     verbose: Annotated[bool, typer.Option("--verbose", "-v")] = False,
 ) -> None:
     """Run an ergonomic assessment (REBA) on a workplace task video."""
     _setup_logging(verbose)
     logger = logging.getLogger("ergocheck")
+    subject, subject_pt = _parse_subject(subject, subject_point, subject_time)
 
     if assessment != "reba":
         typer.echo(f"Error: unknown assessment '{assessment}'. Available: reba", err=True)
@@ -224,7 +261,7 @@ def ergo(
     from ergocheck.clean import clean_landmarks
     from ergocheck.ergo import score_all_frames
     from ergocheck.ingest import prepare_video, read_frames
-    from ergocheck.pose import estimate_poses, save_landmarks
+    from ergocheck.pose import estimate_subject_poses, save_landmarks, write_subjects
     from ergocheck.report import generate_ergo_report
 
     video = Path(video).resolve()
@@ -248,7 +285,11 @@ def ergo(
     if not frames_rgb:
         typer.echo("Error: no frames read from video", err=True)
         raise typer.Exit(1)
-    landmarks_df = estimate_poses(frames_rgb, timestamps)
+    landmarks_df, selection = estimate_subject_poses(
+        frames_rgb, timestamps, num_poses=num_poses,
+        subject=subject, subject_point=subject_pt, subject_time=subject_time,
+    )
+    write_subjects(selection, timestamps, run_dir / "subjects.json")
     save_landmarks(landmarks_df, run_dir / "landmarks.parquet")
 
     # 3. Clean landmarks
@@ -278,6 +319,7 @@ def ergo(
         "resolution": f"{meta.width}x{meta.height}",
         "frames_total": len(frames_rgb),
         "frames_scored": len(scores_df),
+        "subject_note": selection.note(),
     }
     report_path = run_dir / "report.html"
     generate_ergo_report(scores_df, report_meta, report_path)
@@ -300,6 +342,7 @@ def ergo(
         "resolution": f"{meta.width}x{meta.height}",
         "frames_total": len(frames_rgb),
         "frames_scored": len(scores_df),
+        "subject": {"id": selection.chosen_id, "method": selection.method, "reason": selection.reason},
         "reba_mean": round(float(scores_df["reba_final"].mean()), 1),
         "reba_max": int(scores_df["reba_final"].max()),
         "reba_p95": int(np.percentile(scores_df["reba_final"], 95)),
@@ -312,7 +355,8 @@ def ergo(
 
     # Print results
     typer.echo(f"\nDone! Output -> {run_dir}")
+    typer.echo(f"  {selection.note()}")
     typer.echo(f"  Frames scored: {len(scores_df)}/{len(frames_rgb)}")
     typer.echo(f"  REBA mean: {summary['reba_mean']}  max: {summary['reba_max']}  p95: {summary['reba_p95']}")
     typer.echo(f"  Risk at p95: {summary['risk_level_at_p95']}")
-    typer.echo("  report.html, annotated.mp4, reba_scores.csv, landmarks.parquet")
+    typer.echo("  report.html, annotated.mp4, reba_scores.csv, landmarks.parquet, subjects.json")
