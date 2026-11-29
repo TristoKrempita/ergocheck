@@ -32,7 +32,7 @@ def _compare(a) -> int:
     from ergocheck.bench import report, suite
 
     ra, rb = suite.load_results(Path(a.run_a)), suite.load_results(Path(a.run_b))
-    md = report.render_compare(ra, rb)
+    md = report.render_compare(ra, rb, a.a_pipeline, a.b_pipeline)
     if a.out:
         Path(a.out).write_text(md)
     print(md)
@@ -76,6 +76,8 @@ def main(argv=None) -> int:
     c.add_argument("run_a")
     c.add_argument("run_b")
     c.add_argument("--out", default=None)
+    c.add_argument("--a-pipeline", default=None, help="pipeline of run A to compare against (default: same as B)")
+    c.add_argument("--b-pipeline", default=None, help="only compare this pipeline of run B")
     c.set_defaults(fn=_compare)
     f = sub.add_parser("fetch", help="download AndyData subset")
     f.add_argument("--subset", default="quick", choices=["quick", "full"])

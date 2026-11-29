@@ -120,20 +120,31 @@ def _delta(a, b, lower_better=True, d=1, pct=False):
     return f"{dv:+.{d}f}{arrow}"
 
 
-def render_compare(a: dict, b: dict) -> str:
+def render_compare(a: dict, b: dict, a_pipeline: str | None = None, b_pipeline: str | None = None) -> str:
+    """Per-joint deltas B vs A. Run keys are `<dataset[:pose]>/<pipeline>`; pass a_pipeline /
+    b_pipeline to compare two different pipelines (e.g. savgol vs plausibility) across runs."""
     out = [f"# Benchmark comparison: {a['meta'].get('name')} -> {b['meta'].get('name')}", "",
-           f"A: `{a['meta'].get('git')}`, B: `{b['meta'].get('git')}`. Negative MAE/RMSE deltas are better.", ""]
+           f"A: `{a['meta'].get('git')}`, B: `{b['meta'].get('git')}`. Negative MAE/RMSE deltas are better. "
+           "`MAE all` includes neutral-default frames, so it is comparable across code versions that "
+           "differ in what they call measured.", ""]
     for key in b["runs"]:
-        if key not in a["runs"]:
+        ds, _, pl = key.rpartition("/")
+        if b_pipeline and pl != b_pipeline:
             continue
-        ra, rb = a["runs"][key], b["runs"][key]
-        out += [f"## {key}", "", "| Joint | MAE A | MAE B | delta MAE | delta bias | delta <=10 | delta coverage |",
-                "|---|---|---|---|---|---|---|"]
+        akey = f"{ds}/{a_pipeline}" if a_pipeline else key
+        if akey not in a["runs"]:
+            continue
+        ra, rb = a["runs"][akey], b["runs"][key]
+        out += [f"## {key}" + (f" vs A {akey}" if akey != key else ""), "",
+                "| Joint | MAE A | MAE B | delta MAE | MAE all A | MAE all B | delta MAE all | delta bias | delta <=10 | delta coverage |",
+                "|---|---|---|---|---|---|---|---|---|---|"]
         for name in JOINT_ORDER:
             if name in ra["joints"] and name in rb["joints"]:
                 sa, sb = ra["joints"][name], rb["joints"][name]
                 out.append(f"| {JOINT_LABEL[name]} | {_f(sa['mae'])} | {_f(sb['mae'])} | "
-                           f"{_delta(sa['mae'], sb['mae'])} | {_sgn(sb['bias'] - sa['bias']) if sa['n'] and sb['n'] else '-'} | "
+                           f"{_delta(sa['mae'], sb['mae'])} | {_f(sa.get('mae_with_defaults'))} | {_f(sb.get('mae_with_defaults'))} | "
+                           f"{_delta(sa.get('mae_with_defaults'), sb.get('mae_with_defaults'))} | "
+                           f"{_sgn(sb['bias'] - sa['bias']) if sa['n'] and sb['n'] else '-'} | "
                            f"{_delta(sa['w10'], sb['w10'], pct=True)} | {_delta(sa['coverage'], sb['coverage'], pct=True)} |")
         qa, qb = ra.get("reba"), rb.get("reba")
         if qa and qb and qa.get("n") and qb.get("n"):
