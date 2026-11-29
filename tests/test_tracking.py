@@ -3,7 +3,14 @@
 import numpy as np
 import pytest
 
-from ergocheck.tracking import Detection, build_tracks, select_subject
+from ergocheck.tracking import (
+    Detection,
+    build_tracks,
+    detect_cuts,
+    is_plausible,
+    nms_detections,
+    select_subject,
+)
 
 FPS = 10.0
 
@@ -43,7 +50,7 @@ def test_static_bystander_vs_moving_worker_auto_picks_mover():
         # bystander is slightly larger (closer to camera) but static
         return [
             person(0.25, 0.5, h=0.6),
-            person(0.7, 0.5, h=0.5, swing=0.06, phase=f * 0.8),
+            person(0.7, 0.5 + 0.08 * np.sin(f * 0.5), h=0.5, swing=0.06, phase=f * 0.8),
         ]
     tracks, ts = run(scen, 60)
     assert len(tracks) == 2
@@ -88,7 +95,14 @@ def test_gap_tolerated_but_long_gap_splits():
 
     def scen_long(f):
         return [] if 20 <= f < 30 else [person(0.5, 0.5, swing=0.05, phase=f)]  # 1.0 s gap
-    tracks, _ = run(scen_long, 60)
+    ts = [i / FPS for i in range(60)]
+    dets = [scen_long(f) for f in range(60)]
+    assert len(build_tracks(dets, ts, stitch=False)) == 2  # tracker alone splits
+    assert len(build_tracks(dets, ts)) == 1  # fragments of one person are stitched
+
+    def scen_huge(f):
+        return [] if 20 <= f < 50 else [person(0.5, 0.5, swing=0.05, phase=f)]  # 3.0 s gap
+    tracks, _ = run(scen_huge, 80)
     assert len(tracks) == 2
 
 
@@ -193,3 +207,95 @@ def test_cli_subject_option_parsing():
                 ("auto", None, 2.0), ("nobody", None, None)]:
         with pytest.raises(typer.BadParameter):
             _parse_subject(*bad)
+
+
+def hybrid(upper_cx, lower_cx, cy=0.5, h=0.5):
+    """Head and shoulders of one person on the legs of another far away."""
+    a, b = person(upper_cx, cy, h), person(lower_cx, cy, h)
+    kp = b.kp.copy()
+    kp[[0, 11, 12]] = a.kp[[0, 11, 12]]
+    return Detection(kp=kp)
+
+
+def test_nms_drops_duplicate_detections():
+    a = person(0.5, 0.5)
+    dup = person(0.505, 0.5)
+    dup.kp[:, 2] = 0.6  # less visible duplicate
+    other = person(0.2, 0.5)
+    kept = nms_detections([dup, a, other])
+    assert len(kept) == 2 and a in kept and dup not in kept
+
+
+def test_implausible_anatomy_rejected():
+    assert is_plausible(person(0.5, 0.5))
+    bad = person(0.5, 0.5)
+    bad.kp[27:29, 0] += 0.4  # feet from someone else, far to the side
+    bad = Detection(kp=bad.kp)
+    assert not is_plausible(bad)
+    tiny_legs = person(0.5, 0.5)
+    tiny_legs.kp[[25, 26, 27, 28], 1] = tiny_legs.kp[[23, 24, 23, 24], 1] + 0.005
+    assert not is_plausible(Detection(kp=tiny_legs.kp))
+
+
+def test_hybrid_pose_is_split_not_scored_as_motion():
+    """Presenter (upper body only, behind a table) gets legs from a walker for a while."""
+    def upper_only(cx, f):
+        d = person(cx, 0.5, h=0.4, swing=0.01, phase=f)
+        d.kp[[25, 26, 27, 28], 2] = 0.0  # legs hidden behind the table
+        return Detection(kp=d.kp)
+
+    def scen(f):
+        if 20 <= f < 40:
+            return [hybrid(0.7, 0.58 - 0.002 * (f - 20), h=0.4)]  # her head + walker's legs
+        return [upper_only(0.7, f)]
+    tracks, ts = run(scen, 60)
+    assert len(tracks) == 1 and len(tracks[0].frames) == 60
+    # the stitched frames are upper-body only: no lower body motion enters the score
+    assert all(d.upper_only for d in tracks[0].dets[20:40])
+    sel = select_subject(tracks, 60, ts)
+    assert sel.chosen.motion_score < 0.3
+
+
+def test_stitching_fragments_after_scale_jump_and_cut():
+    # one person, a hard glitch splits the track; a zoom cut changes scale
+    n = 60
+    cuts = {30}
+
+    def scen(f):
+        h = 0.5 if f < 30 else 0.9
+        return [person(0.5, 0.5, h=h, swing=0.03, phase=f)]
+    ts = [i / FPS for i in range(n)]
+    dets = [scen(f) for f in range(n)]
+    assert len(build_tracks(dets, ts, cuts=cuts, stitch=False)) == 2
+    tracks = build_tracks(dets, ts, cuts=cuts)
+    assert len(tracks) == 1 and len(tracks[0].frames) == n
+    # a hard (different scene) cut is never bridged
+    tracks = build_tracks(dets, ts, cuts=cuts, hard_cuts=cuts)
+    assert len(tracks) == 2
+
+
+def test_stitch_does_not_merge_simultaneous_people():
+    tracks, _ = run(lambda f: [person(0.3, 0.5), person(0.7, 0.5)], 40)
+    assert len(tracks) == 2
+
+
+def test_motion_ignores_sway_and_prefers_full_body():
+    def scen(f):
+        sway = person(0.3 + 0.004 * np.sin(f), 0.5, swing=0.01, phase=f)  # jitter only
+        walker = person(0.7, 0.5 + 0.05 * np.sin(f * 0.3), h=0.5, swing=0.05, phase=f * 0.6)
+        return [sway, walker]
+    tracks, ts = run(scen, 80)
+    sel = select_subject(tracks, 80, ts)
+    walker_t = max(tracks, key=lambda t: np.mean([d.center[0] for d in t.dets]))
+    assert sel.chosen_id == walker_t.id
+
+
+def test_detect_cuts():
+    a = np.full((90, 160, 3), 255, np.uint8)
+    b = np.zeros((90, 160, 3), np.uint8)
+    cuts, hard = detect_cuts([a, a, a, b, b])
+    assert cuts == {3} and hard == {3}
+    c = a.copy()
+    c[:, :40] = 0  # reframing inside one scene: big pixel change, similar colours
+    cuts, hard = detect_cuts([a, a, c, c])
+    assert cuts == {2}
