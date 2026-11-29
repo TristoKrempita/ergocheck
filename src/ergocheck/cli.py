@@ -99,6 +99,7 @@ def analyze(
     subject, subject_pt = _parse_subject(subject, subject_point, subject_time)
 
     from ergocheck.annotate import render_annotated_video
+    from ergocheck.faces import read_faces
     from ergocheck.clean import clean_landmarks
     from ergocheck.features import extract_all_features
     from ergocheck.ingest import prepare_video
@@ -140,6 +141,7 @@ def analyze(
         landmarks_df, selection, timestamps = estimate_subject_poses(
             usable_path, meta, num_poses=num_poses,
             subject=subject, subject_point=subject_pt, subject_time=subject_time,
+            faces_path=run_dir / "faces.json",
         )
     except RuntimeError as e:
         typer.echo(f"Error: {e}", err=True)
@@ -183,6 +185,7 @@ def analyze(
     render_annotated_video(
         usable_path, meta, cleaned_df, annotated_path, meta.fps,
         reps=reps, side=set_feats.get("side", "left"),
+        faces=read_faces(run_dir / "faces.json"),
     )
 
     # Report
@@ -247,7 +250,7 @@ def analyze(
             typer.echo(f"    - {f}")
     else:
         typer.echo("  No form flags -- looking good!")
-    typer.echo("  report.html, reps.csv, annotated.mp4, landmarks.parquet, subjects.json")
+    typer.echo("  report.html, reps.csv, annotated.mp4, landmarks.parquet, subjects.json, faces.json")
 
 
 @app.command("ergo")
@@ -275,6 +278,7 @@ def ergo(
         raise typer.Exit(1)
 
     from ergocheck.annotate import render_ergo_video
+    from ergocheck.faces import read_faces
     from ergocheck.clean import clean_landmarks
     from ergocheck.ergo import count_scored_frames, score_all_frames
     from ergocheck.ingest import prepare_video
@@ -303,6 +307,7 @@ def ergo(
         landmarks_df, selection, timestamps = estimate_subject_poses(
             usable_path, meta, num_poses=num_poses,
             subject=subject, subject_point=subject_pt, subject_time=subject_time,
+            faces_path=run_dir / "faces.json",
         )
     except RuntimeError as e:
         typer.echo(f"Error: {e}", err=True)
@@ -350,7 +355,8 @@ def ergo(
     logger.info("Step 5/5: Rendering annotated video...")
     annotated_path = run_dir / "annotated.mp4"
     render_ergo_video(
-        usable_path, meta, cleaned_df, scores_df, annotated_path, meta.fps, total=frames_total
+        usable_path, meta, cleaned_df, scores_df, annotated_path, meta.fps, total=frames_total,
+        faces=read_faces(run_dir / "faces.json"),
     )
 
     # Summary JSON
@@ -383,4 +389,4 @@ def ergo(
     typer.echo(f"  Frames scored: {frames_scored}/{frames_total}")
     typer.echo(f"  REBA mean: {summary['reba_mean']}  max: {summary['reba_max']}  p95: {summary['reba_p95']}")
     typer.echo(f"  Risk at p95: {summary['risk_level_at_p95']}")
-    typer.echo("  report.html, annotated.mp4, reba_scores.csv, landmarks.parquet, subjects.json")
+    typer.echo("  report.html, annotated.mp4, reba_scores.csv, landmarks.parquet, subjects.json, faces.json")

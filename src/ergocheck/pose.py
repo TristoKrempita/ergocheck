@@ -10,6 +10,7 @@ import mediapipe as mp
 import numpy as np
 import pandas as pd
 
+from ergocheck.faces import head_box, write_faces
 from ergocheck.ingest import VideoMeta, iter_frames
 from ergocheck.tracking import (
     Detection,
@@ -154,6 +155,7 @@ def estimate_subject_poses(
     subject: str | int = "auto",
     subject_point: tuple[float, float] | None = None,
     subject_time: float | None = None,
+    faces_path: Path | None = None,
 ) -> tuple[pd.DataFrame, SubjectSelection, list[float]]:
     """Detect up to num_poses people, track them and return the chosen subject's landmarks.
 
@@ -162,6 +164,9 @@ def estimate_subject_poses(
         img_x, img_y, img_z, img_visibility,
         world_x, world_y, world_z, world_visibility
     Frames where the subject is not detected have NaN landmarks.
+
+    If faces_path is given, a head box for EVERY detected person (not only the chosen
+    subject) is written there for every frame (see faces.write_faces).
 
     The video is streamed from `path` (never held in memory). Returns
     (landmarks_df, selection, timestamps_s).
@@ -185,6 +190,14 @@ def estimate_subject_poses(
     )
     if not detections:
         raise RuntimeError("no frames read from video")
+
+    if faces_path is not None:
+        faces = []
+        for dets in detections:
+            boxes = [head_box(d.payload[0], aspect) for d in dets]
+            faces.append([b for b in boxes if b is not None])
+        fps = (len(timestamps_s) - 1) / (timestamps_s[-1] - timestamps_s[0]) if len(timestamps_s) > 1 and timestamps_s[-1] > timestamps_s[0] else meta.fps
+        write_faces(faces, fps, faces_path)
 
     if single:
         # one person by construction: a single track over every detected frame
