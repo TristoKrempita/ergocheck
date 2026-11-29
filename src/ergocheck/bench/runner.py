@@ -1,0 +1,133 @@
+"""Run the ergocheck analysis on benchmark clips (with a deterministic pose cache).
+
+The expensive step is the MediaPipe pass; its raw landmarks are cached on disk keyed by the
+video content and the pose settings, so re-scoring experiments (smoothers, angle maths,
+plausibility changes) run in seconds. Everything after the pose pass is pure pandas/numpy.
+"""
+
+from __future__ import annotations
+
+import json
+import logging
+import os
+import time
+from dataclasses import dataclass
+from pathlib import Path
+
+import pandas as pd
+
+from ergocheck.bench.clip import Clip, file_key
+
+logger = logging.getLogger(__name__)
+
+POSE_SETTINGS = {
+    # what `ergocheck ergo` does by default
+    "default": {"num_poses": 4, "detector": "topdown"},
+    # one person assumed: classic single-pose pass, no tracking / subject selection
+    "single": {"num_poses": 1, "detector": "topdown"},
+}
+
+
+def cache_dir() -> Path:
+    d = Path(os.environ.get("ERGOCHECK_BENCH_CACHE", "C:/Users/Tristan/projects/datasets/_bench_cache"))
+    d.mkdir(parents=True, exist_ok=True)
+    return d
+
+
+def pose_model_key() -> str:
+    from ergocheck.pose import _default_model_path
+
+    p = _default_model_path()
+    return f"{p.stat().st_size}" if p.exists() else "nomodel"
+
+
+def landmarks_for(clip: Clip, pose: str = "default", refresh: bool = False) -> tuple[pd.DataFrame, dict]:
+    """Raw per-frame landmarks (landmarks.parquet schema) for a clip, cached."""
+    if clip.landmarks is not None:
+        return clip.landmarks, {"pose_s": 0.0, "cached": True, "aspect": clip.width / clip.height, "fps": clip.fps}
+    cfg = POSE_SETTINGS[pose]
+    key = f"{Path(clip.video).stem}.{file_key(clip.video)}.{pose}.m{pose_model_key()}"
+    pq = cache_dir() / f"{key}.landmarks.parquet"
+    mj = cache_dir() / f"{key}.json"
+    if pq.exists() and mj.exists() and not refresh:
+        meta = json.loads(mj.read_text())
+        meta["cached"] = True
+        return pd.read_parquet(pq), meta
+    from ergocheck.ingest import prepare_video
+    from ergocheck.pose import estimate_subject_poses
+
+    work = cache_dir() / "_work"
+    work.mkdir(exist_ok=True)
+    usable, vmeta = prepare_video(clip.video, work)
+    t0 = time.time()
+    df, sel, ts = estimate_subject_poses(usable, vmeta, **cfg)
+    dt = time.time() - t0
+    meta = {"pose_s": dt, "aspect": vmeta.aspect, "fps": vmeta.fps, "frames": len(ts),
+            "subject": sel.note(), "width": vmeta.width, "height": vmeta.height}
+    df.to_parquet(pq, index=False)
+    mj.write_text(json.dumps(meta))
+    meta["cached"] = False
+    return df, meta
+
+
+# ---------------------------------------------------------------------------
+# Pipelines: raw landmarks -> per-frame score table (what reba_scores.csv holds)
+# ---------------------------------------------------------------------------
+def _score(cleaned: pd.DataFrame, aspect: float) -> tuple[pd.DataFrame, pd.DataFrame]:
+    from ergocheck.ergo import score_all_frames
+
+    try:
+        return cleaned, score_all_frames(cleaned, aspect=aspect)
+    except TypeError:  # commits before the aspect fix: no aspect argument
+        return cleaned, score_all_frames(cleaned)
+
+
+def pipeline_savgol(lm: pd.DataFrame, aspect: float) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Visibility filter + gap fill + Savitzky-Golay (the pre-plausibility cleaner)."""
+    from ergocheck.clean import clean_landmarks
+
+    return _score(clean_landmarks(lm, smoother="savgol"), aspect)
+
+
+def pipeline_one_euro(lm: pd.DataFrame, aspect: float):
+    from ergocheck.clean import clean_landmarks
+
+    return _score(clean_landmarks(lm, smoother="one_euro"), aspect)
+
+
+def pipeline_raw(lm: pd.DataFrame, aspect: float):
+    """No cleaning at all (visibility < 0.5 is NOT masked): upper bound of detector noise."""
+    return _score(lm, aspect)
+
+
+def pipeline_plausibility(lm: pd.DataFrame, aspect: float):
+    """Current default of `ergocheck ergo`: plausibility layer (outliers + RTS smoother)."""
+    from ergocheck.plausibility import apply_plausibility
+
+    return _score(apply_plausibility(lm, aspect).df, aspect)
+
+
+PIPELINES = {
+    "savgol": pipeline_savgol,
+    "plausibility": pipeline_plausibility,
+    "one_euro": pipeline_one_euro,
+    "raw": pipeline_raw,
+}
+DEFAULT_PIPELINES = ["savgol", "plausibility"]
+
+
+@dataclass
+class ClipRun:
+    clip: Clip
+    pipeline: str
+    scores: pd.DataFrame
+    landmarks: pd.DataFrame  # raw detector output
+    cleaned: pd.DataFrame  # what the pipeline scored
+    meta: dict
+
+
+def run_clip(clip: Clip, pipeline: str, pose: str = "default", refresh: bool = False) -> ClipRun:
+    lm, meta = landmarks_for(clip, pose, refresh)
+    aspect = meta.get("aspect") or clip.width / clip.height
+    cleaned, scores = PIPELINES[pipeline](lm, aspect)
+    return ClipRun(clip, pipeline, scores, lm, cleaned, meta)
