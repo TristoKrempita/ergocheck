@@ -10,7 +10,7 @@ import mediapipe as mp
 import numpy as np
 import pandas as pd
 
-from ergocheck.faces import head_box, write_faces
+from ergocheck.faces import FaceDetector, combine_faces, head_box, track_head_boxes, write_faces
 from ergocheck.ingest import VideoMeta, iter_frames
 from ergocheck.tracking import (
     Detection,
@@ -68,6 +68,8 @@ def _detect_all(
     model_path: Path | None,
     num_poses: int,
     cut_detector: CutDetector | None = None,
+    face_detector: FaceDetector | None = None,
+    face_out: list | None = None,
 ) -> tuple[list[list[Detection]], list[float], float]:
     """Stream the video through the landmarker (VIDEO mode), one frame at a time.
 
@@ -86,6 +88,8 @@ def _detect_all(
             if frame_idx == 0:
                 aspect = frame.shape[1] / frame.shape[0]
             timestamps.append(ts)
+            if face_detector is not None and face_out is not None:
+                face_out.append(face_detector.detect(frame))
             if cut_detector is not None:
                 cut_detector.update(frame)
             mp_image = mp.Image(image_format=mp.ImageFormat.SRGB, data=frame)
@@ -156,6 +160,7 @@ def estimate_subject_poses(
     subject_point: tuple[float, float] | None = None,
     subject_time: float | None = None,
     faces_path: Path | None = None,
+    face_model_path: Path | None = None,
 ) -> tuple[pd.DataFrame, SubjectSelection, list[float]]:
     """Detect up to num_poses people, track them and return the chosen subject's landmarks.
 
@@ -185,19 +190,14 @@ def estimate_subject_poses(
             multi_samples, "single-pose" if single else f"multi-pose ({num_poses})",
         )
     cut_detector = None if single else CutDetector()
+    face_detector = FaceDetector(face_model_path) if faces_path is not None else None
+    face_dets: list[list[list[float]]] = []
     detections, timestamps_s, aspect = _detect_all(
-        path, meta, model_path, 1 if single else num_poses, cut_detector
+        path, meta, model_path, 1 if single else num_poses, cut_detector,
+        face_detector=face_detector, face_out=face_dets,
     )
     if not detections:
         raise RuntimeError("no frames read from video")
-
-    if faces_path is not None:
-        faces = []
-        for dets in detections:
-            boxes = [head_box(d.payload[0], aspect) for d in dets]
-            faces.append([b for b in boxes if b is not None])
-        fps = (len(timestamps_s) - 1) / (timestamps_s[-1] - timestamps_s[0]) if len(timestamps_s) > 1 and timestamps_s[-1] > timestamps_s[0] else meta.fps
-        write_faces(faces, fps, faces_path)
 
     if single:
         # one person by construction: a single track over every detected frame
@@ -212,6 +212,19 @@ def estimate_subject_poses(
             detections, timestamps_s, aspect=aspect,
             cuts=cut_detector.cuts, hard_cuts=cut_detector.hard,
         )
+    if faces_path is not None:
+        pose_heads = [[b for b in (head_box(d.payload[0], aspect) for d in dets) if b is not None]
+                      for dets in detections]
+        pred: dict[int, list[list[float]]] = {}
+        for t in tracks:
+            samples = {f: (head_box(d.payload[0], aspect), [float(v) for v in d.box])
+                       for f, d in zip(t.frames, t.dets)}
+            for f, boxes in track_head_boxes(samples, len(detections), aspect).items():
+                pred.setdefault(f, []).extend(boxes)
+        faces, sources = combine_faces(pose_heads, face_dets, pred)
+        fps = (len(timestamps_s) - 1) / (timestamps_s[-1] - timestamps_s[0]) if len(timestamps_s) > 1 and timestamps_s[-1] > timestamps_s[0] else meta.fps
+        write_faces(faces, fps, faces_path, sources)
+
     selection = select_subject(
         tracks, len(timestamps_s), timestamps_s,
         subject=subject, point=subject_point, point_time=subject_time, aspect=aspect,

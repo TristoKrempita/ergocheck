@@ -11,6 +11,7 @@ wheels/
 
 # Models (downloaded, not committed)
 models/*.task
+models/*.onnx
 
 # Raw videos and output (privacy + size)
 data/raw/
