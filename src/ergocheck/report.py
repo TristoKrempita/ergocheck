@@ -228,7 +228,7 @@ def generate_report(
     ]
     sheet_row = "\t".join(sheet_parts)
 
-    template = Template(HTML_TEMPLATE)
+    template = Template(HTML_TEMPLATE, autoescape=True)
     html = template.render(
         lift=meta.get("lift", "unknown"),
         date=meta.get("date", ""),
@@ -451,7 +451,7 @@ def generate_ergo_report(
     score_plot = _plot_reba_timeline(scores_df, fps) if len(scores_df) > 1 else ""
     segment_plot = _plot_segment_scores(scores_df, fps) if len(scores_df) > 1 else ""
 
-    template = Template(ERGO_HTML_TEMPLATE)
+    template = Template(ERGO_HTML_TEMPLATE, autoescape=True)
     html = template.render(
         assessment=meta.get("assessment", "REBA"),
         date=meta.get("date", ""),

@@ -216,7 +216,7 @@ def analyze(
 
     # Summary JSON
     summary = {
-        "video": str(video),
+        "video": video.name,
         "video_hash": video_h,
         "lift": lift,
         "load_kg": load,
@@ -256,6 +256,16 @@ def analyze(
     typer.echo("  report.html, reps.csv, annotated.mp4, landmarks.parquet, subjects.json, faces.json")
 
 
+GRIPS = ("good", "fair", "poor", "unacceptable")
+
+
+def _check_grip(grip: str) -> str:
+    g = grip.strip().lower()
+    if g not in GRIPS:
+        raise typer.BadParameter(f"--grip must be one of: {', '.join(GRIPS)}")
+    return g
+
+
 @app.command("ergo")
 def ergo(
     video: Annotated[Path, typer.Argument(help="Path to the video file")],
@@ -278,6 +288,8 @@ def ergo(
     subject, subject_pt = _parse_subject(subject, subject_point, subject_time)
     if detector not in ("topdown", "multipose"):
         raise typer.BadParameter("--detector must be topdown or multipose")
+
+    grip = _check_grip(grip)
 
     if assessment != "reba":
         typer.echo(f"Error: unknown assessment '{assessment}'. Available: reba", err=True)
@@ -367,7 +379,7 @@ def ergo(
 
     # Summary JSON
     summary = {
-        "video": str(video),
+        "video": video.name,
         "video_hash": video_h,
         "assessment": assessment,
         "date": date_str,
