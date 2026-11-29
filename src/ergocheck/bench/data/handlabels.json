@@ -1,0 +1,44 @@
+{
+ "version": 1,
+ "annotator": "Claude (coding agent), read by eye from gridded frames; roughly +-8 px per point on 360x640 frames",
+ "note": "2D image-plane GT only. Points are pixel coordinates in the upright frame. Replace/extend with an ergonomist's labels via `python -m ergocheck.bench annotate export`.",
+ "clips": {
+  "warehouse_lift": {
+   "video": "warehouse_lift.mp4",
+   "side": "right",
+   "frames": {
+    "21":  {"shoulder": [103, 200], "hip": [117, 303], "knee": [114, 372], "ankle": [118, 452], "elbow": [102, 258], "ear": [127, 168]},
+    "241": {"shoulder": [110, 205], "hip": [128, 308], "knee": [135, 375], "ankle": [135, 455], "elbow": [112, 255], "ear": [150, 172]},
+    "388": {"shoulder": [108, 200], "hip": [120, 310], "knee": [118, 380], "ankle": [120, 462], "elbow": [100, 255], "ear": [130, 168]},
+    "471": {"shoulder": [122, 207], "hip": [138, 318], "knee": [150, 392], "ankle": [130, 500], "elbow": [116, 262], "ear": [150, 178]},
+    "500": {"shoulder": [205, 288], "hip": [112, 342], "elbow": [222, 335], "wrist": [240, 365], "ear": [232, 270]},
+    "528": {"shoulder": [200, 285], "hip": [112, 345], "knee": [108, 408], "ankle": [122, 512], "elbow": [172, 368], "wrist": [192, 435], "ear": [228, 268]},
+    "557": {"shoulder": [205, 285], "hip": [110, 350], "knee": [108, 415], "ankle": [122, 512], "elbow": [170, 375], "wrist": [165, 440], "ear": [228, 272]},
+    "585": {"shoulder": [200, 322], "hip": [112, 388], "knee": [122, 440], "ankle": [125, 512], "elbow": [178, 380], "wrist": [160, 455], "ear": [225, 325]},
+    "614": {"shoulder": [205, 325], "hip": [118, 385], "knee": [130, 432], "ankle": [123, 512], "elbow": [175, 375], "wrist": [200, 385], "ear": [222, 318]},
+    "642": {"shoulder": [115, 205], "hip": [125, 325], "knee": [122, 400], "ankle": [118, 505], "elbow": [118, 275], "ear": [138, 178]}
+   }
+  },
+  "01_lift_to_height": {
+   "video": "batch/01_lift_to_height.mp4",
+   "side": "left",
+   "frames": {
+    "108": {"shoulder": [143, 190], "hip": [127, 312], "elbow": [186, 175], "wrist": [218, 148], "ear": [112, 157]},
+    "162": {"shoulder": [148, 188], "hip": [128, 318], "elbow": [188, 170], "wrist": [222, 138], "ear": [115, 158]},
+    "271": {"shoulder": [150, 235], "hip": [125, 345], "elbow": [158, 325], "wrist": [170, 370], "ear": [148, 222]},
+    "380": {"shoulder": [140, 195], "hip": [130, 318], "knee": [135, 395], "ankle": [120, 485], "ear": [128, 168]},
+    "542": {"side": "right", "shoulder": [75, 205], "hip": [88, 320], "knee": [90, 390], "ankle": [75, 480]},
+    "651": {"side": "right", "shoulder": [188, 170], "hip": [172, 335], "knee": [138, 400], "ankle": [95, 470], "ear": [178, 150]}
+   }
+  },
+  "02_lift_from_height": {
+   "video": "batch/02_lift_from_height.mp4",
+   "side": "right",
+   "frames": {
+    "308": {"side": "left", "shoulder": [168, 232], "hip": [165, 325], "knee": [158, 395], "ankle": [170, 468], "elbow": [190, 210], "wrist": [207, 165], "ear": [160, 208]},
+    "540": {"shoulder": [150, 245], "hip": [133, 345], "knee": [130, 415], "ankle": [110, 487], "elbow": [168, 255], "wrist": [195, 228], "ear": [143, 213]},
+    "617": {"shoulder": [150, 235], "hip": [135, 338], "knee": [118, 415], "ankle": [103, 487], "elbow": [185, 222], "wrist": [212, 202], "ear": [133, 215]}
+   }
+  }
+ }
+}
