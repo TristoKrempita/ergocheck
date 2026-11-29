@@ -34,11 +34,13 @@ cd ergocheck
 uv sync
 ```
 
-### Download the pose model (~31 MB)
+### Download the models (pose ~31 MB, face detector ~0.2 MB)
 
 ```powershell
 uv run python scripts/download_model.py
 ```
+
+The YuNet face detector runs on every frame so faces are blurred even when the pose model misses a person (faces.json = union of face boxes, pose head boxes and predicted heads).
 
 ## Usage
 

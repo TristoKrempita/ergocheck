@@ -3,7 +3,8 @@
 Usage:
     uv run python scripts/download_model.py
 
-Downloads to: models/pose_landmarker_heavy.task (~31 MB)
+Downloads to: models/pose_landmarker_heavy.task (~31 MB) and the YuNet face
+detector models/face_detection_yunet_2023mar.onnx (~0.2 MB, privacy blur).
 """
 
 from __future__ import annotations
@@ -20,27 +21,32 @@ MODEL_URL = (
 )
 MODEL_DIR = Path(__file__).resolve().parents[1] / "models"
 MODEL_PATH = MODEL_DIR / "pose_landmarker_heavy.task"
+FACE_MODEL_URL = (
+    "https://github.com/opencv/opencv_zoo/raw/main/models/"
+    "face_detection_yunet/face_detection_yunet_2023mar.onnx"
+)
+FACE_MODEL_PATH = MODEL_DIR / "face_detection_yunet_2023mar.onnx"
 
 
-def download() -> None:
+def download(url: str = MODEL_URL, path: Path = MODEL_PATH) -> None:
     MODEL_DIR.mkdir(parents=True, exist_ok=True)
 
-    if MODEL_PATH.exists():
-        size_mb = MODEL_PATH.stat().st_size / 1e6
-        print(f"Model already exists: {MODEL_PATH} ({size_mb:.1f} MB)")
+    if path.exists():
+        size_mb = path.stat().st_size / 1e6
+        print(f"Model already exists: {path} ({size_mb:.1f} MB)")
         return
 
-    print(f"Downloading Pose Landmarker (heavy) -> {MODEL_PATH}")
-    print(f"  URL: {MODEL_URL}")
+    print(f"Downloading -> {path}")
+    print(f"  URL: {url}")
 
     # Download with progress
-    response = urllib.request.urlopen(MODEL_URL)
+    response = urllib.request.urlopen(url)
     total = int(response.headers.get("Content-Length", 0))
     downloaded = 0
     chunk_size = 1 << 16  # 64 KB
 
     hasher = hashlib.sha256()
-    with open(MODEL_PATH, "wb") as f:
+    with open(path, "wb") as f:
         while True:
             chunk = response.read(chunk_size)
             if not chunk:
@@ -56,12 +62,13 @@ def download() -> None:
                 print(f"\r  [{bar}] {pct:5.1f}%  ({mb_done:.1f} / {mb_total:.1f} MB)", end="")
 
     print(f"\n  SHA-256: {hasher.hexdigest()}")
-    print(f"  Saved: {MODEL_PATH} ({MODEL_PATH.stat().st_size / 1e6:.1f} MB)")
+    print(f"  Saved: {path} ({path.stat().st_size / 1e6:.1f} MB)")
 
 
 if __name__ == "__main__":
     try:
         download()
+        download(FACE_MODEL_URL, FACE_MODEL_PATH)
     except Exception as e:
         print(f"Error: {e}", file=sys.stderr)
         sys.exit(1)

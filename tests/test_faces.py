@@ -41,3 +41,55 @@ def test_pixelate_changes_only_boxes():
     assert not np.array_equal(frame[10:50, 20:60], orig[10:50, 20:60])
     assert not np.array_equal(frame[10:50, 120:160], orig[10:50, 120:160])
     assert np.array_equal(frame[60:, :], orig[60:, :])
+
+
+from ergocheck.faces import (
+    FaceDetector, combine_faces, predicted_head, track_head_boxes, union_boxes,
+)
+
+
+def test_predicted_head_is_top_of_body_and_widened():
+    b = predicted_head([0.4, 0.2, 0.6, 0.9], aspect=1.0)
+    assert b[1] < 0.2 and abs(b[3] - (0.2 + 0.22 * 0.7)) < 1e-3
+    assert b[0] < 0.45 and b[2] > 0.55  # centred on the body, wider than 0.4*height... of head
+
+
+def test_gap_head_follows_body():
+    s = {10: ([0.1, 0.1, 0.2, 0.2], [0.05, 0.1, 0.25, 0.9]),
+         20: ([0.7, 0.1, 0.8, 0.2], [0.65, 0.1, 0.85, 0.9])}
+    out = track_head_boxes(s, 30, aspect=1.0)
+    mid = out[15]
+    cx = max((b[0] + b[2]) / 2 for b in mid), min((b[0] + b[2]) / 2 for b in mid)
+    assert all(0.4 < c < 0.5 for c in cx)  # halfway between 0.15 and 0.75, not stuck at 0.15
+    assert 10 not in out and 20 not in out
+
+
+def test_hold_beyond_track_ends_is_capped():
+    s = {10: ([0.1, 0.1, 0.2, 0.2], [0.05, 0.1, 0.25, 0.9])}
+    out = track_head_boxes(s, 100, aspect=1.0, hold=3)
+    assert set(out) == {7, 8, 9, 11, 12, 13}
+
+
+def test_union_drops_contained_boxes_and_keeps_sources():
+    big = [0.1, 0.1, 0.3, 0.3]
+    boxes, names = union_boxes(("pose", [big]), ("face", [[0.15, 0.15, 0.25, 0.25], [0.6, 0.6, 0.7, 0.7]]))
+    assert boxes == [big, [0.6, 0.6, 0.7, 0.7]] and names == ["pose", "face"]
+
+
+def test_combine_keeps_face_when_pose_has_none():
+    pose = [[], [[0.1, 0.1, 0.2, 0.2]]]
+    face = [[[0.5, 0.5, 0.6, 0.6]], []]
+    frames, sources = combine_faces(pose, face, {1: [[0.4, 0.4, 0.5, 0.5]]})
+    assert frames[0] == [[0.5, 0.5, 0.6, 0.6]] and sources[0] == ["face"]
+    assert sources[1] == ["pose", "pred"]
+
+
+def test_write_faces_sources_backwards_compatible(tmp_path):
+    write_faces([[[0.1, 0.1, 0.2, 0.2]]], 25.0, tmp_path / "f.json", [["face"]])
+    assert read_faces(tmp_path / "f.json") == [[[0.1, 0.1, 0.2, 0.2]]]
+
+
+def test_face_detector_missing_model_fails(tmp_path):
+    import pytest
+    with pytest.raises(FileNotFoundError):
+        FaceDetector(tmp_path / "nope.onnx")
