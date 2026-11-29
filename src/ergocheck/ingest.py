@@ -6,6 +6,7 @@ import json
 import logging
 import subprocess
 from dataclasses import dataclass
+from collections.abc import Iterator
 from pathlib import Path
 
 import cv2
@@ -174,40 +175,57 @@ def prepare_video(path: Path, work_dir: Path) -> tuple[Path, VideoMeta]:
     return path, meta
 
 
-def read_frames(
-    path: Path, meta: VideoMeta
-) -> tuple[list[np.ndarray], list[float]]:
-    """Read all frames and their timestamps (seconds) from a video.
+def _orient(frame: np.ndarray, rotation: int) -> np.ndarray:
+    """Apply the container's rotation metadata so frames are upright."""
+    if rotation == 90:
+        return cv2.rotate(frame, cv2.ROTATE_90_COUNTERCLOCKWISE)
+    if rotation == 180:
+        return cv2.rotate(frame, cv2.ROTATE_180)
+    if rotation == 270:
+        return cv2.rotate(frame, cv2.ROTATE_90_CLOCKWISE)
+    return frame
+
+
+def iter_frames(
+    path: Path,
+    meta: VideoMeta,
+    min_interval_s: float = 0.0,
+    bgr: bool = False,
+) -> Iterator[tuple[np.ndarray, float]]:
+    """Lazily decode a video, yielding (frame, timestamp_s) one frame at a time.
 
     Handles rotation metadata so landmarks are computed on correctly-oriented frames.
-    Returns (frames_rgb, timestamps_s).
+    Frames are RGB (for MediaPipe) unless bgr=True (for drawing / encoding). With
+    min_interval_s > 0 only about one frame per interval is decoded fully; the rest
+    are skipped cheaply (used by the sparse multi-person pre-scan). Only one frame
+    is alive at a time, so memory does not grow with video length.
     """
     cap = cv2.VideoCapture(str(path))
     if not cap.isOpened():
         raise RuntimeError(f"OpenCV cannot open {path}")
+    try:
+        next_t = -1.0
+        while cap.grab():
+            ts = cap.get(cv2.CAP_PROP_POS_MSEC) / 1000.0
+            if ts < next_t:
+                continue
+            ret, frame = cap.retrieve()
+            if not ret:
+                break
+            next_t = ts + min_interval_s
+            frame = _orient(frame, meta.rotation)
+            yield (frame if bgr else cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)), ts
+    finally:
+        cap.release()
 
+
+def read_frames(
+    path: Path, meta: VideoMeta
+) -> tuple[list[np.ndarray], list[float]]:
+    """Read ALL frames into memory (small clips / tests only; use iter_frames)."""
     frames: list[np.ndarray] = []
     timestamps: list[float] = []
-
-    while True:
-        ret, frame = cap.read()
-        if not ret:
-            break
-        ts = cap.get(cv2.CAP_PROP_POS_MSEC) / 1000.0
+    for frame, ts in iter_frames(path, meta):
+        frames.append(frame)
         timestamps.append(ts)
-
-        # Apply rotation if the video metadata says so
-        if meta.rotation == 90:
-            frame = cv2.rotate(frame, cv2.ROTATE_90_COUNTERCLOCKWISE)
-        elif meta.rotation == 180:
-            frame = cv2.rotate(frame, cv2.ROTATE_180)
-        elif meta.rotation == 270:
-            frame = cv2.rotate(frame, cv2.ROTATE_90_CLOCKWISE)
-
-        # Convert BGR -> RGB for MediaPipe
-        frame_rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
-        frames.append(frame_rgb)
-
-    cap.release()
-    logger.info("Read %d frames (%.1f s)", len(frames), timestamps[-1] if timestamps else 0)
     return frames, timestamps
