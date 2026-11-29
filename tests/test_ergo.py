@@ -186,3 +186,14 @@ class TestScoreAllFrames:
         df = pd.concat(frames, ignore_index=True)
         result = score_all_frames(df)
         assert len(result) == 3
+
+
+def test_count_scored_frames():
+    import pandas as pd
+
+    from ergocheck.ergo import count_scored_frames
+
+    assert count_scored_frames(pd.DataFrame()) == 0
+    assert count_scored_frames(pd.DataFrame({"frame_idx": [0, 1, 2]})) == 3
+    df = pd.DataFrame({"frame_idx": [0, 1, 2, 3], "interpolated": [False, True, False, True]})
+    assert count_scored_frames(df) == 2
