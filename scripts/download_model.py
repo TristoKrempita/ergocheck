@@ -4,7 +4,8 @@ Usage:
     uv run python scripts/download_model.py
 
 Downloads to: models/pose_landmarker_heavy.task (~31 MB) and the YuNet face
-detector models/face_detection_yunet_2023mar.onnx (~0.2 MB, privacy blur).
+detector models/face_detection_yunet_2023mar.onnx (~0.2 MB, privacy blur) and the
+EfficientDet-Lite0 person detector models/efficientdet_lite0.tflite (~7 MB, top-down tracking).
 """
 
 from __future__ import annotations
@@ -26,6 +27,11 @@ FACE_MODEL_URL = (
     "face_detection_yunet/face_detection_yunet_2023mar.onnx"
 )
 FACE_MODEL_PATH = MODEL_DIR / "face_detection_yunet_2023mar.onnx"
+PERSON_MODEL_URL = (
+    "https://storage.googleapis.com/mediapipe-models/"
+    "object_detector/efficientdet_lite0/float16/latest/efficientdet_lite0.tflite"
+)
+PERSON_MODEL_PATH = MODEL_DIR / "efficientdet_lite0.tflite"
 
 
 def download(url: str = MODEL_URL, path: Path = MODEL_PATH) -> None:
@@ -69,6 +75,7 @@ if __name__ == "__main__":
     try:
         download()
         download(FACE_MODEL_URL, FACE_MODEL_PATH)
+        download(PERSON_MODEL_URL, PERSON_MODEL_PATH)
     except Exception as e:
         print(f"Error: {e}", file=sys.stderr)
         sys.exit(1)
