@@ -10,12 +10,13 @@ import mediapipe as mp
 import numpy as np
 import pandas as pd
 
+from ergocheck.ingest import VideoMeta, iter_frames
 from ergocheck.tracking import (
     Detection,
     SubjectSelection,
     Track,
+    CutDetector,
     build_tracks,
-    detect_cuts,
     select_subject,
 )
 
@@ -61,24 +62,38 @@ def _nan_rows(frame_idx: int, ts: float) -> list[dict]:
 
 
 def _detect_all(
-    frames_rgb: list[np.ndarray],
-    timestamps_s: list[float],
+    path: Path,
+    meta: VideoMeta,
     model_path: Path | None,
     num_poses: int,
-) -> list[list[Detection]]:
-    """Run the landmarker; return per-frame detections (payload = (img, world) arrays)."""
+    cut_detector: CutDetector | None = None,
+) -> tuple[list[list[Detection]], list[float], float]:
+    """Stream the video through the landmarker (VIDEO mode), one frame at a time.
+
+    Returns (per-frame detections with payload (img, world), timestamps_s, aspect).
+    Only landmarks are kept in memory, never frames. If cut_detector is given it is
+    fed every frame in the same pass.
+    """
     options = _make_options(model_path, num_poses, mp.tasks.vision.RunningMode.VIDEO)
 
     out: list[list[Detection]] = []
-    aspect = frames_rgb[0].shape[1] / frames_rgb[0].shape[0]
+    timestamps: list[float] = []
+    aspect = 1.0
+    last_ms = -1
     with mp.tasks.vision.PoseLandmarker.create_from_options(options) as landmarker:
-        for frame_idx, (frame, ts) in enumerate(zip(frames_rgb, timestamps_s)):
+        for frame_idx, (frame, ts) in enumerate(iter_frames(path, meta)):
+            if frame_idx == 0:
+                aspect = frame.shape[1] / frame.shape[0]
+            timestamps.append(ts)
+            if cut_detector is not None:
+                cut_detector.update(frame)
             mp_image = mp.Image(image_format=mp.ImageFormat.SRGB, data=frame)
-            # MediaPipe expects timestamps in milliseconds, monotonically increasing
+            # MediaPipe expects timestamps in milliseconds, strictly increasing
+            # (phone VFR can produce duplicates)
             ts_ms = int(ts * 1000)
-            # Ensure strictly increasing timestamps (phone VFR can produce duplicates)
-            if frame_idx > 0 and ts_ms <= int(timestamps_s[frame_idx - 1] * 1000):
-                ts_ms = int(timestamps_s[frame_idx - 1] * 1000) + 1
+            if frame_idx > 0 and ts_ms <= last_ms:
+                ts_ms = last_ms + 1
+            last_ms = ts_ms
 
             result = landmarker.detect_for_video(mp_image, ts_ms)
             dets = []
@@ -90,8 +105,8 @@ def _detect_all(
             out.append(dets)
 
             if (frame_idx + 1) % 100 == 0:
-                logger.info("Processed %d / %d frames", frame_idx + 1, len(frames_rgb))
-    return out
+                logger.info("Processed %d frames", frame_idx + 1)
+    return out, timestamps, aspect
 
 
 def _make_options(model_path: Path | None, num_poses: int, mode):
@@ -114,8 +129,8 @@ def _make_options(model_path: Path | None, num_poses: int, mode):
 
 
 def _scan_multi_person(
-    frames_rgb: list[np.ndarray],
-    timestamps_s: list[float],
+    path: Path,
+    meta: VideoMeta,
     model_path: Path | None,
     num_poses: int,
     interval_s: float = SCAN_INTERVAL_S,
@@ -123,12 +138,8 @@ def _scan_multi_person(
     """Cheap pre-scan: detect on ~1 frame per interval_s; count samples with 2+ people."""
     options = _make_options(model_path, num_poses, mp.tasks.vision.RunningMode.IMAGE)
     multi = 0
-    next_t = -1.0
     with mp.tasks.vision.PoseLandmarker.create_from_options(options) as landmarker:
-        for frame, ts in zip(frames_rgb, timestamps_s):
-            if ts < next_t:
-                continue
-            next_t = ts + interval_s
+        for frame, _ts in iter_frames(path, meta, min_interval_s=interval_s):
             result = landmarker.detect(mp.Image(image_format=mp.ImageFormat.SRGB, data=frame))
             if len(result.pose_landmarks) >= 2:
                 multi += 1
@@ -136,14 +147,14 @@ def _scan_multi_person(
 
 
 def estimate_subject_poses(
-    frames_rgb: list[np.ndarray],
-    timestamps_s: list[float],
+    path: Path,
+    meta: VideoMeta,
     model_path: Path | None = None,
     num_poses: int = DEFAULT_NUM_POSES,
     subject: str | int = "auto",
     subject_point: tuple[float, float] | None = None,
     subject_time: float | None = None,
-) -> tuple[pd.DataFrame, SubjectSelection]:
+) -> tuple[pd.DataFrame, SubjectSelection, list[float]]:
     """Detect up to num_poses people, track them and return the chosen subject's landmarks.
 
     The DataFrame has one row per (frame, landmark) containing:
@@ -151,23 +162,29 @@ def estimate_subject_poses(
         img_x, img_y, img_z, img_visibility,
         world_x, world_y, world_z, world_visibility
     Frames where the subject is not detected have NaN landmarks.
+
+    The video is streamed from `path` (never held in memory). Returns
+    (landmarks_df, selection, timestamps_s).
     """
     num_poses = max(1, int(num_poses))
-    h, w = frames_rgb[0].shape[:2]
-    aspect = w / h
 
     # Multi-pose mode runs MediaPipe differently from single-pose mode (slower, and landmarks
     # differ slightly). Pre-scan sparsely; if nobody else shows up, use the classic single-pose
     # pass so single-person clips give exactly the same landmarks as before.
     single = num_poses == 1
     if not single:
-        multi_samples = _scan_multi_person(frames_rgb, timestamps_s, model_path, num_poses)
+        multi_samples = _scan_multi_person(path, meta, model_path, num_poses)
         single = multi_samples < SCAN_MIN_SAMPLES
         logger.info(
             "Person scan: %d sample(s) with 2+ people -> %s pass",
             multi_samples, "single-pose" if single else f"multi-pose ({num_poses})",
         )
-    detections = _detect_all(frames_rgb, timestamps_s, model_path, 1 if single else num_poses)
+    cut_detector = None if single else CutDetector()
+    detections, timestamps_s, aspect = _detect_all(
+        path, meta, model_path, 1 if single else num_poses, cut_detector
+    )
+    if not detections:
+        raise RuntimeError("no frames read from video")
 
     if single:
         # one person by construction: a single track over every detected frame
@@ -178,12 +195,12 @@ def estimate_subject_poses(
                 t.dets.append(dets[0])
         tracks = [t] if t.frames else []
     else:
-        cuts, hard = detect_cuts(frames_rgb)
         tracks = build_tracks(
-            detections, timestamps_s, aspect=aspect, cuts=cuts, hard_cuts=hard
+            detections, timestamps_s, aspect=aspect,
+            cuts=cut_detector.cuts, hard_cuts=cut_detector.hard,
         )
     selection = select_subject(
-        tracks, len(frames_rgb), timestamps_s,
+        tracks, len(timestamps_s), timestamps_s,
         subject=subject, point=subject_point, point_time=subject_time, aspect=aspect,
     )
     chosen = selection.chosen
@@ -213,7 +230,7 @@ def estimate_subject_poses(
                 "world_visibility": world[lm_id, 3],
             })
 
-    logger.info("Pose estimation complete: %d frames, %d landmark rows", len(frames_rgb), len(rows))
+    logger.info("Pose estimation complete: %d frames, %d landmark rows", len(timestamps_s), len(rows))
 
     df = pd.DataFrame(rows)
     # Use efficient dtypes
@@ -223,17 +240,17 @@ def estimate_subject_poses(
     for col in ["img_x", "img_y", "img_z", "img_visibility",
                 "world_x", "world_y", "world_z", "world_visibility"]:
         df[col] = df[col].astype("float32")
-    return df, selection
+    return df, selection, timestamps_s
 
 
 def estimate_poses(
-    frames_rgb: list[np.ndarray],
-    timestamps_s: list[float],
+    path: Path,
+    meta: VideoMeta,
     model_path: Path | None = None,
     **subject_kwargs,
 ) -> pd.DataFrame:
     """Landmarks DataFrame for the chosen subject (see estimate_subject_poses)."""
-    return estimate_subject_poses(frames_rgb, timestamps_s, model_path, **subject_kwargs)[0]
+    return estimate_subject_poses(path, meta, model_path, **subject_kwargs)[0]
 
 
 def write_subjects(selection: SubjectSelection, timestamps_s: list[float], path: Path) -> None:
