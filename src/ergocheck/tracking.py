@@ -8,6 +8,7 @@ distances are computed in an isotropic space (x scaled by the frame aspect ratio
 from __future__ import annotations
 
 from bisect import bisect_right
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -568,28 +569,42 @@ def select_subject(
     return SubjectSelection(best.id, "auto", reason, tracks, n_frames)
 
 
-def detect_cuts(
-    frames_rgb: list[np.ndarray], threshold: float = CUT_THRESHOLD
-) -> tuple[set[int], set[int]]:
-    """Frame indices that start a new shot, and the subset that is a hard cut.
+class CutDetector:
+    """Incremental shot-cut detection: feed frames in order with update().
 
     A cut is a large change between adjacent thumbnails. It is "hard" (a different
     scene: nobody should be linked across it) when the colour histograms of the two
     frames barely overlap; a zoom or reframing inside one set is a soft cut.
     """
-    import cv2
 
-    cuts: set[int] = set()
-    hard: set[int] = set()
-    prev = prev_hist = None
-    for i, frame in enumerate(frames_rgb):
+    def __init__(self, threshold: float = CUT_THRESHOLD):
+        self.threshold = threshold
+        self.cuts: set[int] = set()
+        self.hard: set[int] = set()
+        self._i = 0
+        self._prev = None
+        self._prev_hist = None
+
+    def update(self, frame: np.ndarray) -> None:
+        import cv2
+
         small = cv2.resize(frame, (64, 36), interpolation=cv2.INTER_AREA)
         gray = cv2.resize(small, (32, 18), interpolation=cv2.INTER_AREA).astype(np.float32)
         hist = cv2.calcHist([small], [0, 1, 2], None, [4, 4, 4], [0, 256] * 3).ravel()
         hist /= max(float(hist.sum()), 1.0)
-        if prev is not None and float(np.abs(gray - prev).mean()) > threshold:
-            cuts.add(i)
-            if float(np.minimum(hist, prev_hist).sum()) < HARD_CUT_OVERLAP:
-                hard.add(i)
-        prev, prev_hist = gray, hist
-    return cuts, hard
+        if self._prev is not None and float(np.abs(gray - self._prev).mean()) > self.threshold:
+            self.cuts.add(self._i)
+            if float(np.minimum(hist, self._prev_hist).sum()) < HARD_CUT_OVERLAP:
+                self.hard.add(self._i)
+        self._prev, self._prev_hist = gray, hist
+        self._i += 1
+
+
+def detect_cuts(
+    frames_rgb: Iterable[np.ndarray], threshold: float = CUT_THRESHOLD
+) -> tuple[set[int], set[int]]:
+    """Frame indices that start a new shot, and the subset that is a hard cut."""
+    det = CutDetector(threshold)
+    for frame in frames_rgb:
+        det.update(frame)
+    return det.cuts, det.hard
