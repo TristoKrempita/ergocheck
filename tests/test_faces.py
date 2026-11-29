@@ -93,3 +93,31 @@ def test_face_detector_missing_model_fails(tmp_path):
     import pytest
     with pytest.raises(FileNotFoundError):
         FaceDetector(tmp_path / "nope.onnx")
+
+
+from ergocheck.faces import filter_faces
+
+
+def test_filter_drops_huge_face_box_but_keeps_head_sized():
+    huge, head = [0.0, 0.1, 0.5, 1.0], [0.4, 0.1, 0.45, 0.2]
+    kept, dropped = filter_faces([huge, head], [])
+    assert kept == [head] and dropped == 1
+
+
+def test_filter_keeps_huge_box_when_pose_head_overlaps():
+    closeup = [0.3, 0.1, 0.7, 0.8]
+    assert filter_faces([closeup], [[0.4, 0.2, 0.6, 0.5]]) == ([closeup], 0)
+
+
+def test_predicted_head_capped_by_typical_size():
+    body = [0.1, 0.1, 0.5, 0.95]  # tall hybrid body box
+    uncapped = predicted_head(body, 1.0)
+    capped = predicted_head(body, 1.0, typical=(0.05, 0.09))
+    assert capped[3] - capped[1] <= 1.5 * 0.09 + 1e-3 and capped[2] - capped[0] <= 1.5 * 0.05 + 1e-3
+    assert capped[1] == uncapped[1] and capped[3] < uncapped[3]  # still anchored at the body top
+
+
+def test_gap_prediction_uses_track_typical_head():
+    s = {10: ([0.1, 0.1, 0.15, 0.2], [0.0, 0.1, 0.4, 0.95]), 20: ([0.1, 0.1, 0.15, 0.2], [0.0, 0.1, 0.4, 0.95])}
+    for b in track_head_boxes(s, 30, 1.0)[15]:
+        assert b[3] - b[1] <= 0.16 and b[2] - b[0] <= 0.1

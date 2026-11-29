@@ -30,6 +30,13 @@ FACE_PAD_FRAC = 0.2   # grow each detected face box by this fraction per side (h
 PRED_HEAD_FRAC = 0.22  # head = top fraction of the body box height
 PRED_WIDTH_FRAC = 0.4  # blurred width, as a fraction of body box height (widened)
 PRED_HOLD_FRAMES = 5   # frames a head is held (at the last position) beyond a track's ends
+# Size sanity for face-detector boxes (raw, before padding), fraction of the frame. A head
+# taller than 30% of the frame height or wider than 25% of its width is implausible for
+# these videos (a pose head box is ~9% x 5%); such a box is dropped unless a pose head box
+# overlaps it (then a real close-up). Boxes taller than LARGE_FACE_FRAC need a higher score.
+MAX_FACE_H_FRAC, MAX_FACE_W_FRAC = 0.30, 0.25
+LARGE_FACE_FRAC, LARGE_FACE_SCORE = 0.15, 0.7
+PRED_TYPICAL_SCALE = 1.5  # predicted head at most this times the track's typical pose head box
 SRC_POSE, SRC_FACE, SRC_PRED = "pose", "face", "pred"
 
 
@@ -112,6 +119,8 @@ class FaceDetector:
         out = []
         for r in ([] if res is None else res):
             x, y, bw, bh = (float(v) for v in r[:4])
+            if bh > LARGE_FACE_FRAC * h and float(r[-1]) < LARGE_FACE_SCORE:
+                continue
             px, py = bw * FACE_PAD_FRAC, bh * FACE_PAD_FRAC
             box = [(x - px) / w, (y - py) / h, (x + bw + px) / w, (y + bh + py) / h]
             out.append([round(min(1.0, max(0.0, v)), 4) for v in box])
@@ -122,16 +131,22 @@ def _lerp_box(a, b, t):
     return [x + (y - x) * t for x, y in zip(a, b)]
 
 
-def predicted_head(body_box, aspect: float) -> list[float]:
+def predicted_head(body_box, aspect: float, typical: tuple[float, float] | None = None) -> list[float]:
     """Head region from a normalised body box [x0, y0, x1, y1]: the top PRED_HEAD_FRAC of its
     height, centred horizontally and widened to PRED_WIDTH_FRAC of the body height, with the
-    same margin above."""
+    same margin above. `typical` (w, h) is the track's typical pose head box; the prediction is
+    capped at PRED_TYPICAL_SCALE times it, anchored at the top of the body, so a tall or hybrid
+    body box does not produce a torso-sized blur."""
     x0, y0, x1, y1 = (float(v) for v in body_box)
     bh = max(y1 - y0, 0.0)
     cx = (x0 + x1) / 2
     hw = max(PRED_WIDTH_FRAC * bh / aspect, (x1 - x0) * 0.5) / 2
     top = y0 - 0.1 * bh
-    box = [cx - hw, top, cx + hw, y0 + PRED_HEAD_FRAC * bh]
+    bottom = y0 + PRED_HEAD_FRAC * bh
+    if typical is not None:
+        hw = min(hw, PRED_TYPICAL_SCALE * typical[0] / 2)
+        bottom = min(bottom, top + PRED_TYPICAL_SCALE * typical[1])
+    box = [cx - hw, top, cx + hw, bottom]
     return [round(min(1.0, max(0.0, v)), 4) for v in box]
 
 
@@ -149,10 +164,13 @@ def track_head_boxes(samples: dict[int, tuple[list[float] | None, list[float]]],
     if not samples:
         return out
     fr = sorted(samples)
+    heads = [h for h, _ in samples.values() if h is not None]
+    typical = (float(np.median([h[2] - h[0] for h in heads])),
+               float(np.median([h[3] - h[1] for h in heads]))) if heads else None
     for a, b in zip(fr, fr[1:]):
         for f in range(a + 1, b):
             t = (f - a) / (b - a)
-            boxes = [predicted_head(_lerp_box(samples[a][1], samples[b][1], t), aspect)]
+            boxes = [predicted_head(_lerp_box(samples[a][1], samples[b][1], t), aspect, typical)]
             if samples[a][0] is not None and samples[b][0] is not None:
                 boxes.append(_lerp_box(samples[a][0], samples[b][0], t))
             out[f] = boxes
@@ -160,7 +178,7 @@ def track_head_boxes(samples: dict[int, tuple[list[float] | None, list[float]]],
                      (fr[-1], range(fr[-1] + 1, min(n_frames, fr[-1] + 1 + hold)))):
         head, body = samples[end]
         for f in rng:
-            out[f] = [head if head is not None else predicted_head(body, aspect)]
+            out[f] = [head if head is not None else predicted_head(body, aspect, typical)]
     return out
 
 
@@ -185,13 +203,41 @@ def union_boxes(*sources: list[tuple[str, list[list[float]]]]) -> tuple[list[lis
     return boxes, names
 
 
+def filter_faces(face: list[list[float]], pose: list[list[float]]) -> tuple[list[list[float]], int]:
+    """Drop implausibly large face-detector boxes (see MAX_FACE_*) unless a pose head box
+    overlaps them. Boxes are the detector's padded ones, so the caps are scaled by the padding.
+    Returns (kept, number dropped)."""
+    k = 1 + 2 * FACE_PAD_FRAC
+    kept = []
+    for b in face:
+        big = (b[3] - b[1]) > MAX_FACE_H_FRAC * k or (b[2] - b[0]) > MAX_FACE_W_FRAC * k
+        if big and not any(_iou(b, p) > 0.2 or _contained(p, b, 0.5) for p in pose):
+            continue
+        kept.append(b)
+    return kept, len(face) - len(kept)
+
+
+def _iou(a, b) -> float:
+    iw = min(a[2], b[2]) - max(a[0], b[0])
+    ih = min(a[3], b[3]) - max(a[1], b[1])
+    if iw <= 0 or ih <= 0:
+        return 0.0
+    inter = iw * ih
+    return inter / ((a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - inter)
+
+
 def combine_faces(pose: list[list[list[float]]], face: list[list[list[float]]] | None,
                   pred: dict[int, list[list[float]]]) -> tuple[list[list[list[float]]], list[list[str]]]:
     """Per-frame union of pose head boxes, face-detector boxes and predicted heads."""
     frames, sources = [], []
+    dropped = 0
     for i, p in enumerate(pose):
-        boxes, names = union_boxes((SRC_POSE, p), (SRC_FACE, face[i] if face and i < len(face) else []),
+        f, d = filter_faces(face[i] if face and i < len(face) else [], p)
+        dropped += d
+        boxes, names = union_boxes((SRC_POSE, p), (SRC_FACE, f),
                                    (SRC_PRED, pred.get(i, [])))
         frames.append(boxes)
         sources.append(names)
+    if dropped:
+        logger.info("Dropped %d implausibly large face-detector box(es)", dropped)
     return frames, sources
