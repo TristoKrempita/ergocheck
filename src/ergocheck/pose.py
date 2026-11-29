@@ -12,6 +12,7 @@ import pandas as pd
 
 from ergocheck.faces import FaceDetector, combine_faces, head_box, track_head_boxes, write_faces
 from ergocheck.ingest import VideoMeta, iter_frames
+from ergocheck.persons import TopDownPoser, default_person_model_path
 from ergocheck.tracking import (
     Detection,
     SubjectSelection,
@@ -24,6 +25,8 @@ from ergocheck.tracking import (
 logger = logging.getLogger(__name__)
 
 DEFAULT_NUM_POSES = 4
+DETECTORS = ("topdown", "multipose")
+DEFAULT_DETECTOR = "topdown"
 SCAN_INTERVAL_S = 0.5  # pre-scan sampling interval
 SCAN_MIN_SAMPLES = 2  # samples with 2+ people needed to switch to the multi-pose pass
 
@@ -70,6 +73,7 @@ def _detect_all(
     cut_detector: CutDetector | None = None,
     face_detector: FaceDetector | None = None,
     face_out: list | None = None,
+    topdown: bool = False,
 ) -> tuple[list[list[Detection]], list[float], float]:
     """Stream the video through the landmarker (VIDEO mode), one frame at a time.
 
@@ -78,6 +82,7 @@ def _detect_all(
     fed every frame in the same pass.
     """
     options = _make_options(model_path, num_poses, mp.tasks.vision.RunningMode.VIDEO)
+    poser = TopDownPoser(model_path or _default_model_path()) if topdown else None
 
     out: list[list[Detection]] = []
     timestamps: list[float] = []
@@ -100,17 +105,24 @@ def _detect_all(
                 ts_ms = last_ms + 1
             last_ms = ts_ms
 
-            result = landmarker.detect_for_video(mp_image, ts_ms)
-            dets = []
-            for img_lms, world_lms in zip(result.pose_landmarks, result.pose_world_landmarks):
-                img = np.array([[p.x, p.y, p.z, p.visibility] for p in img_lms])
-                world = np.array([[p.x, p.y, p.z, p.visibility] for p in world_lms])
-                det = Detection(kp=img[:, [0, 1, 3]], payload=(img, world), aspect=aspect)
-                dets.append(det)
-            out.append(dets)
+            if poser is not None:
+                people = poser.detect(frame)
+            else:
+                result = landmarker.detect_for_video(mp_image, ts_ms)
+                people = [
+                    (np.array([[p.x, p.y, p.z, p.visibility] for p in img_lms]),
+                     np.array([[p.x, p.y, p.z, p.visibility] for p in world_lms]))
+                    for img_lms, world_lms in zip(result.pose_landmarks, result.pose_world_landmarks)
+                ]
+            out.append([
+                Detection(kp=img[:, [0, 1, 3]], payload=(img, world), aspect=aspect)
+                for img, world in people
+            ])
 
             if (frame_idx + 1) % 100 == 0:
                 logger.info("Processed %d frames", frame_idx + 1)
+    if poser is not None:
+        poser.close()
     return out, timestamps, aspect
 
 
@@ -161,6 +173,7 @@ def estimate_subject_poses(
     subject_time: float | None = None,
     faces_path: Path | None = None,
     face_model_path: Path | None = None,
+    detector: str = DEFAULT_DETECTOR,
 ) -> tuple[pd.DataFrame, SubjectSelection, list[float]]:
     """Detect up to num_poses people, track them and return the chosen subject's landmarks.
 
@@ -170,6 +183,10 @@ def estimate_subject_poses(
         world_x, world_y, world_z, world_visibility
     Frames where the subject is not detected have NaN landmarks.
 
+    detector: "topdown" (person detector + pose per crop, avoids merged skeletons) or
+    "multipose" (MediaPipe multi-pose on the full frame). Only used when the pre-scan finds
+    several people; single-person clips always use the classic single-pose pass.
+
     If faces_path is given, a head box for EVERY detected person (not only the chosen
     subject) is written there for every frame (see faces.write_faces).
 
@@ -177,6 +194,8 @@ def estimate_subject_poses(
     (landmarks_df, selection, timestamps_s).
     """
     num_poses = max(1, int(num_poses))
+    if detector not in DETECTORS:
+        raise ValueError(f"unknown detector '{detector}' ({', '.join(DETECTORS)})")
 
     # Multi-pose mode runs MediaPipe differently from single-pose mode (slower, and landmarks
     # differ slightly). Pre-scan sparsely; if nobody else shows up, use the classic single-pose
@@ -189,12 +208,20 @@ def estimate_subject_poses(
             "Person scan: %d sample(s) with 2+ people -> %s pass",
             multi_samples, "single-pose" if single else f"multi-pose ({num_poses})",
         )
+    topdown = not single and detector == "topdown"
+    if topdown and not default_person_model_path().exists():
+        logger.warning(
+            "Person detector model missing (%s); falling back to multipose. "
+            "Run: uv run python scripts/download_model.py", default_person_model_path(),
+        )
+        topdown = False
     cut_detector = None if single else CutDetector()
     face_detector = FaceDetector(face_model_path) if faces_path is not None else None
     face_dets: list[list[list[float]]] = []
     detections, timestamps_s, aspect = _detect_all(
         path, meta, model_path, 1 if single else num_poses, cut_detector,
         face_detector=face_detector, face_out=face_dets,
+        topdown=topdown,
     )
     if not detections:
         raise RuntimeError("no frames read from video")

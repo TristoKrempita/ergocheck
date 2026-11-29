@@ -12,6 +12,8 @@ wheels/
 # Models (downloaded, not committed)
 models/*.task
 models/*.onnx
+models/*.tflite
+work/
 
 # Raw videos and output (privacy + size)
 data/raw/
