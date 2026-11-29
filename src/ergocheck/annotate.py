@@ -11,6 +11,7 @@ import cv2
 import numpy as np
 import pandas as pd
 
+from ergocheck.faces import pixelate_boxes
 from ergocheck.geometry import joint_angle
 from ergocheck.ingest import VideoMeta, iter_frames
 from ergocheck.segment import Rep
@@ -300,6 +301,7 @@ def render_ergo_video(
     output_path: Path,
     fps: float,
     total: int | None = None,
+    faces: list[list[list[float]]] | None = None,
 ) -> Path:
     """Render annotated video with risk-colored skeleton and REBA HUD.
 
@@ -312,6 +314,8 @@ def render_ergo_video(
     def frames() -> Iterator[np.ndarray]:
         logger.info("Annotating %d frames with REBA overlay...", total)
         for idx, (frame_bgr, _ts) in enumerate(iter_frames(path, meta, bgr=True)):
+            if faces is not None and idx < len(faces):
+                pixelate_boxes(frame_bgr, faces[idx])
             score_row = score_lookup.get(idx)
             risk_level = score_row["risk_level"] if score_row is not None else "NEGLIGIBLE"
 
@@ -353,12 +357,15 @@ def render_annotated_video(
     fps: float,
     reps: list[Rep] | None = None,
     side: str = "left",
+    faces: list[list[list[float]]] | None = None,
 ) -> Path:
     """Render all frames with skeleton overlay, rep counter, and live angles (streamed)."""
     frame_groups = landmarks_df.groupby("frame_idx")
 
     def frames() -> Iterator[np.ndarray]:
         for idx, (frame_bgr, _ts) in enumerate(iter_frames(path, meta, bgr=True)):
+            if faces is not None and idx < len(faces):
+                pixelate_boxes(frame_bgr, faces[idx])
             if idx in frame_groups.groups:
                 frame_lms = frame_groups.get_group(idx)
                 draw_skeleton_on_frame(frame_bgr, frame_lms)
