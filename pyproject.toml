@@ -43,6 +43,8 @@ select = ["E", "F", "I", "W", "UP"]
 [tool.ruff.lint.per-file-ignores]
 # HTML template strings legitimately exceed line length
 "src/ergocheck/report.py" = ["E501"]
+"src/ergocheck/bench/*" = ["E501"]
+"tests/test_bench_*.py" = ["E501"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
