@@ -136,6 +136,63 @@ def extract_angles_for_frame(
     }
 
 
+# Angles that fall back to a neutral default when their landmarks are missing (trunk cannot:
+# extract_angles_for_frame returns None without shoulder+hip).
+DEFAULTED_ANGLES = ("neck", "knee", "upper_arm", "lower_arm", "wrist")
+# Longest run of unmeasured frames bridged by holding/interpolating the neighbouring measured
+# angle (about 0.33 s at 30 fps). Longer runs keep the neutral default and are marked not measured.
+HOLD_MAX_FRAMES = 10
+
+
+def measured_angles_for_frame(frame_df: pd.DataFrame, side: str) -> dict[str, bool]:
+    """Which defaulted angles were computed from real landmarks (mirrors extract_angles_for_frame)."""
+    lm = SIDE_LANDMARKS[side]
+    has = {k: _get_coords(frame_df, n) is not None for k, n in lm.items()}
+    has["nose"] = _get_coords(frame_df, "nose") is not None
+    return {
+        "neck": has["ear"] or has["nose"],
+        "knee": has["hip"] and has["knee"] and has["ankle"],
+        "upper_arm": has["elbow"],
+        "lower_arm": has["elbow"] and has["wrist"],
+        "wrist": has["elbow"] and has["wrist"] and has["index"],
+    }
+
+
+def hold_short_gaps(values, measured, sides, frame_idx, max_gap=HOLD_MAX_FRAMES):
+    """Fill unmeasured stretches of one angle series from measured neighbours.
+
+    values/measured/sides/frame_idx are parallel arrays over the scored frames in order. A run of
+    unmeasured samples spanning <= max_gap frames is linearly interpolated between the measured
+    neighbours when both exist (same side), else holds the one neighbour. Longer runs, or runs
+    with no measured neighbour, stay "not_measured" with their neutral default.
+    Returns (filled values, states) with states "measured" | "held" | "not_measured".
+    """
+    n = len(values)
+    out = np.array(values, dtype=float)
+    state = np.where(measured, "measured", "not_measured").astype(object)
+    i = 0
+    while i < n:
+        if measured[i]:
+            i += 1
+            continue
+        j = i
+        while j < n and not measured[j]:
+            j += 1
+        span = frame_idx[j - 1] - frame_idx[i] + 1
+        before = i - 1 if i > 0 and sides[i - 1] == sides[i] else None
+        after = j if j < n and sides[j] == sides[j - 1] else None
+        if span <= max_gap and (before is not None or after is not None):
+            for k in range(i, j):
+                if before is not None and after is not None:
+                    f = (frame_idx[k] - frame_idx[before]) / (frame_idx[after] - frame_idx[before])
+                    out[k] = out[before] + f * (out[after] - out[before])
+                else:
+                    out[k] = out[before if before is not None else after]
+                state[k] = "held"
+        i = j
+    return out, state
+
+
 def score_frame(
     frame_df: pd.DataFrame,
     side: str,
@@ -196,11 +253,10 @@ def score_all_frames(
     logger.info("Primary side: %s, fallback: %s", primary_side, fallback_side)
 
     frames = sorted(landmarks_df["frame_idx"].unique())
-    records = []
+    per_frame = []   # (frame_idx, side, angles, measured)
     fallback_count = 0
 
-    for fidx in frames:
-        frame_df = landmarks_df[landmarks_df["frame_idx"] == fidx]
+    for fidx, frame_df in landmarks_df.groupby("frame_idx", sort=True):
         angles = extract_angles_for_frame(frame_df, primary_side, aspect)
         used_side = primary_side
         if angles is None:
@@ -210,6 +266,22 @@ def score_all_frames(
                 fallback_count += 1
         if angles is None:
             continue
+        per_frame.append((fidx, used_side, angles, measured_angles_for_frame(frame_df, used_side)))
+
+    # Missing segments must not silently score as neutral: hold/interpolate short gaps, mark the rest.
+    states: dict[str, np.ndarray] = {}
+    if per_frame:
+        fidxs = np.array([r[0] for r in per_frame])
+        sides = np.array([r[1] for r in per_frame])
+        for k in DEFAULTED_ANGLES:
+            vals = np.array([r[2][f"{k}_deg"] for r in per_frame], dtype=float)
+            meas = np.array([r[3][k] for r in per_frame], dtype=bool)
+            filled, states[k] = hold_short_gaps(vals, meas, sides, fidxs)
+            for r, v in zip(per_frame, filled):
+                r[2][f"{k}_deg"] = float(v)
+
+    records = []
+    for n, (fidx, used_side, angles, _m) in enumerate(per_frame):
         reba = compute_reba(
             neck_deg=angles["neck_deg"],
             trunk_deg=angles["trunk_deg"],
@@ -237,6 +309,9 @@ def score_all_frames(
             "score_b": reba.score_b,
             "side_used": used_side,
             **{f"angle_{k}": v for k, v in angles.items()},
+            # new columns (append-only): which angles are real measurements
+            "angles_not_measured": ",".join(k for k in DEFAULTED_ANGLES if states[k][n] == "not_measured"),
+            "angles_held": ",".join(k for k in DEFAULTED_ANGLES if states[k][n] == "held"),
         })
 
     if not records:
