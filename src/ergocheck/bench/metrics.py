@@ -197,6 +197,8 @@ def _side_xyz(lm: pd.DataFrame, side: str, part: str, space: str) -> np.ndarray:
 def glitch_metrics(lm: pd.DataFrame, side: str, fps: float) -> dict:
     """Frame counts of implausible motion in a landmark table (columns of landmarks.parquet).
 
+    side          "left", "right" or "both" (union of the two sides; independent of which side
+                  the pipeline happened to score, so use it to compare pipelines)
     kin_frames    frames where a world-space joint speed exceeds the limit
                   (wrist 10, elbow 6, ankle 8 m/s) or an elbow/knee angular velocity exceeds
                   1000 deg/s
@@ -204,12 +206,33 @@ def glitch_metrics(lm: pd.DataFrame, side: str, fps: float) -> dict:
     glitch_frames union of both (as a fraction: glitch_rate)
     events        runs of consecutive glitch frames
     """
+    sides = ("left", "right") if side == "both" else (side,)
+    flags = [_glitch_flags(lm, s, fps) for s in sides]
+    n = flags[0][2]
+    if flags[0][0] is None:
+        return {"kin_frames": 0, "bone_frames": 0, "glitch_frames": 0, "glitch_rate": 0.0,
+                "events": 0, "n_frames": n}
+    kin = np.logical_or.reduce([f[0] for f in flags])
+    bone = np.logical_or.reduce([f[1] for f in flags])
+    both = kin | bone
+    events = int(((both[1:]) & (~both[:-1])).sum() + (1 if both[0] else 0))
+    return {
+        "kin_frames": int(kin.sum()),
+        "bone_frames": int(bone.sum()),
+        "glitch_frames": int(both.sum()),
+        "glitch_rate": float(both.mean()),
+        "events": events,
+        "n_frames": n,
+    }
+
+
+def _glitch_flags(lm: pd.DataFrame, side: str, fps: float):
+    """(kin, bone, n) boolean per-frame flags for one side; (None, None, n) if too short."""
     pts = {p: _side_xyz(lm, side, p, "world") for p in
            ("shoulder", "elbow", "wrist", "hip", "knee", "ankle")}
     n = len(pts["elbow"])
     if n < 3 or fps <= 0:
-        return {"kin_frames": 0, "bone_frames": 0, "glitch_frames": 0, "glitch_rate": 0.0,
-                "events": 0, "n_frames": n}
+        return None, None, n
     kin = np.zeros(n, dtype=bool)
     for part, lim in (("wrist", "wrist"), ("elbow", "elbow"), ("ankle", "ankle")):
         v = np.linalg.norm(np.diff(pts[part], axis=0), axis=1) * fps
@@ -228,16 +251,7 @@ def glitch_metrics(lm: pd.DataFrame, side: str, fps: float) -> dict:
         med = np.nanmedian(ln)
         if np.isfinite(med) and med > 0:
             bone |= np.nan_to_num(np.abs(ln - med) / med, nan=0.0) > 0.30
-    both = kin | bone
-    events = int(((both[1:]) & (~both[:-1])).sum() + (1 if both[0] else 0))
-    return {
-        "kin_frames": int(kin.sum()),
-        "bone_frames": int(bone.sum()),
-        "glitch_frames": int(both.sum()),
-        "glitch_rate": float(both.mean()),
-        "events": events,
-        "n_frames": n,
-    }
+    return kin, bone, n
 
 
 def jitter_metrics(angle: np.ndarray, fps: float) -> dict:

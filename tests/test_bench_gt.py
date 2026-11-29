@@ -126,3 +126,12 @@ def test_glitch_clip_has_glitches_in_raw_landmarks():
     side = "left"
     assert M.glitch_metrics(clip.landmarks, side, 30.0)["glitch_frames"] > 0
     assert M.glitch_metrics(synthetic.make_clip("lift", 90.0).landmarks, side, 30.0)["glitch_frames"] == 0
+
+
+def test_pipelines_do_not_mutate_raw_landmarks():
+    clip = synthetic.make_clip("lift", 90.0, glitch=True)
+    before = clip.landmarks.copy()
+    for pl in ("savgol", "plausibility"):
+        run = runner.run_clip(clip, pl)
+        assert run.landmarks.equals(before), pl
+        assert E.glitch_table(run)["raw_glitch_frames"] > 0

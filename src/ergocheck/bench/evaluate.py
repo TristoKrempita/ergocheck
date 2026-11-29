@@ -152,14 +152,13 @@ def strata_table(pairs: pd.DataFrame) -> dict:
 
 
 def glitch_table(run: ClipRun) -> dict:
-    """Glitch metrics on the cleaned landmarks of the scored side (raw count kept), plus angle jitter."""
+    """Glitch metrics on the cleaned landmarks, both sides (raw count kept), plus angle jitter."""
     sc = run.scores
     if sc.empty:
         return {}
-    side = sc["side_used"].mode().iloc[0]
     fps = run.meta.get("fps") or run.clip.fps
-    g = M.glitch_metrics(run.cleaned, side, fps)
-    g_raw = M.glitch_metrics(run.landmarks, side, fps)
+    g = M.glitch_metrics(run.cleaned, "both", fps)
+    g_raw = M.glitch_metrics(run.landmarks, "both", fps)
     g["raw_glitch_frames"] = g_raw["glitch_frames"]
     nonint = sc if "interpolated" not in sc else sc[~sc["interpolated"].astype(bool)]
     for j in ("trunk", "upper_arm", "lower_arm", "knee"):

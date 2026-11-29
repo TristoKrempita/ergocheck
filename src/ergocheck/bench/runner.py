@@ -129,5 +129,5 @@ class ClipRun:
 def run_clip(clip: Clip, pipeline: str, pose: str = "default", refresh: bool = False) -> ClipRun:
     lm, meta = landmarks_for(clip, pose, refresh)
     aspect = meta.get("aspect") or clip.width / clip.height
-    cleaned, scores = PIPELINES[pipeline](lm, aspect)
+    cleaned, scores = PIPELINES[pipeline](lm.copy(), aspect)  # pipelines must never mutate the raw landmarks
     return ClipRun(clip, pipeline, scores, lm, cleaned, meta)

@@ -74,7 +74,7 @@ def render_run(key: str, r: dict) -> list[str]:
         out.append("")
     g = r.get("glitch")
     if g:
-        out += ["### Glitch metrics (cleaned landmarks of the scored side; scored-angle jitter)", "",
+        out += ["### Glitch metrics (cleaned landmarks, both sides; scored-angle jitter)", "",
                 "| frames | raw glitch frames | glitch frames | glitch rate | events | kin | bone | trunk jerk | elbow jerk | "
                 "trunk jumps | elbow jumps |", "|---|---|---|---|---|---|---|---|---|---|---|",
                 f"| {g['n_frames']} | {g.get('raw_glitch_frames', '-')} | {g['glitch_frames']} | {_f(g['glitch_rate'], pct=True)} | {g['events']} | "
