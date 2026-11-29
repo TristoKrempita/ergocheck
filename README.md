@@ -12,7 +12,8 @@ ergocheck ergo video.mp4 --load 10 --grip fair
 
 Output:
 - `report.html` -- REBA score timeline, risk distribution, segment breakdown
-- `reba_scores.csv` -- per-frame scores for further analysis
+- `reba_scores.csv` -- per-frame scores for further analysis. One NaN-free row per frame; frames where the subject was not detected are filled from the nearest scored frame and flagged `interpolated=True` (the `interpolated` column is present only when there are such frames)
+- `summary.json` -- `frames_total` is every frame; `frames_scored` counts only frames with a real score (not interpolated)
 - `landmarks.parquet` -- raw pose landmarks
 
 ## Setup (Windows)
@@ -58,6 +59,7 @@ uv run ergocheck ergo path\to\task_video.mp4
 --subject TEXT    Person to analyse: auto, largest, or a track id (default: auto)
 --subject-point X,Y  Pick the person at normalised image coords (0-1), e.g. 0.4,0.6
 --subject-time SEC   Time for --subject-point (default: each person's first visible frame)
+--max-duration SEC   Reject videos longer than this (default: 600; 0 disables)
 --num-poses INT   Max people detected per frame, 1-4 (default: 4)
 -v/--verbose      Debug logging
 ```
