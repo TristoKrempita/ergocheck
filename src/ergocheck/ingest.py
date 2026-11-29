@@ -29,6 +29,12 @@ class VideoMeta:
     rotation: int  # degrees clockwise: 0, 90, 180, 270
     needs_reencode: bool
 
+    @property
+    def aspect(self) -> float:
+        """Width / height of the upright frames (rotation metadata applied)."""
+        w, h = (self.height, self.width) if self.rotation in (90, 270) else (self.width, self.height)
+        return w / h if h else 1.0
+
 
 def _find_ffprobe() -> str:
     """Return ffprobe command, checking common Windows install paths."""

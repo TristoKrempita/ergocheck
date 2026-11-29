@@ -40,32 +40,44 @@ SIDE_LANDMARKS = {
 }
 
 
-def _get_coords(frame_df: pd.DataFrame, landmark_name: str) -> np.ndarray | None:
-    """Get (img_x, img_y) for a landmark in a single frame. Returns None if missing/NaN."""
+# Version of the angle maths, written to summary.json so results can be told apart.
+# 2: angles measured in pixel-proportional space (x scaled by width/height).
+# 1: angles on raw normalised image coordinates (distorted on non-square video).
+ANGLE_METHOD_VERSION = 2
+
+
+def _get_coords(frame_df: pd.DataFrame, landmark_name: str, aspect: float = 1.0) -> np.ndarray | None:
+    """Get (img_x * aspect, img_y) for a landmark in a single frame. Returns None if missing/NaN.
+
+    img_x / img_y are normalised by width and height separately, so x is multiplied by
+    aspect = width / height to make the space pixel-proportional (isotropic) before any
+    angle is measured.
+    """
     row = frame_df[frame_df["landmark_name"] == landmark_name]
     if row.empty:
         return None
     x, y = float(row.iloc[0]["img_x"]), float(row.iloc[0]["img_y"])
     if np.isnan(x) or np.isnan(y):
         return None
-    return np.array([x, y])
+    return np.array([x * aspect, y])
 
 
 def extract_angles_for_frame(
-    frame_df: pd.DataFrame, side: str
+    frame_df: pd.DataFrame, side: str, aspect: float = 1.0
 ) -> dict[str, float] | None:
     """Extract REBA-relevant angles from one frame's landmarks.
 
     Returns dict with keys: trunk_deg, neck_deg, knee_deg, upper_arm_deg,
     lower_arm_deg, wrist_deg. Returns None only if shoulder+hip are both missing.
-    Uses neutral defaults for missing limb segments.
+    Uses neutral defaults for missing limb segments. `aspect` is frame width / height
+    (default 1.0 = square, no correction); pass it for any non-square video.
     """
     lm = SIDE_LANDMARKS[side]
     pts = {}
     for key, name in lm.items():
-        pts[key] = _get_coords(frame_df, name)
+        pts[key] = _get_coords(frame_df, name, aspect)
 
-    nose = _get_coords(frame_df, "nose")
+    nose = _get_coords(frame_df, "nose", aspect)
 
     shoulder = pts.get("shoulder")
     hip = pts.get("hip")
@@ -129,9 +141,10 @@ def score_frame(
     side: str,
     load_kg: float = 0.0,
     grip: str = "good",
+    aspect: float = 1.0,
 ) -> RebaScores | None:
     """Compute REBA score for a single frame."""
-    angles = extract_angles_for_frame(frame_df, side)
+    angles = extract_angles_for_frame(frame_df, side, aspect)
     if angles is None:
         return None
     return compute_reba(
@@ -159,6 +172,7 @@ def score_all_frames(
     landmarks_df: pd.DataFrame,
     load_kg: float = 0.0,
     grip: str = "good",
+    aspect: float = 1.0,
 ) -> pd.DataFrame:
     """Compute per-frame REBA scores from a full landmark DataFrame.
 
@@ -169,6 +183,9 @@ def score_all_frames(
     no usable landmarks are filled from the nearest scored frame and marked
     interpolated=True (the `interpolated` column exists only when there are such gaps).
     Use count_scored_frames() for the number of frames with a real score.
+
+    `aspect` is frame width / height of the (upright) video; landmarks are normalised per
+    axis, so angles are only correct when x is scaled by it. 1.0 means square.
     """
     primary_side = pick_visible_side(
         landmarks_df,
@@ -184,10 +201,10 @@ def score_all_frames(
 
     for fidx in frames:
         frame_df = landmarks_df[landmarks_df["frame_idx"] == fidx]
-        angles = extract_angles_for_frame(frame_df, primary_side)
+        angles = extract_angles_for_frame(frame_df, primary_side, aspect)
         used_side = primary_side
         if angles is None:
-            angles = extract_angles_for_frame(frame_df, fallback_side)
+            angles = extract_angles_for_frame(frame_df, fallback_side, aspect)
             used_side = fallback_side
             if angles is not None:
                 fallback_count += 1
