@@ -15,6 +15,7 @@ from ergocheck.tracking import (
     SubjectSelection,
     Track,
     build_tracks,
+    detect_cuts,
     select_subject,
 )
 
@@ -69,6 +70,7 @@ def _detect_all(
     options = _make_options(model_path, num_poses, mp.tasks.vision.RunningMode.VIDEO)
 
     out: list[list[Detection]] = []
+    aspect = frames_rgb[0].shape[1] / frames_rgb[0].shape[0]
     with mp.tasks.vision.PoseLandmarker.create_from_options(options) as landmarker:
         for frame_idx, (frame, ts) in enumerate(zip(frames_rgb, timestamps_s)):
             mp_image = mp.Image(image_format=mp.ImageFormat.SRGB, data=frame)
@@ -83,7 +85,8 @@ def _detect_all(
             for img_lms, world_lms in zip(result.pose_landmarks, result.pose_world_landmarks):
                 img = np.array([[p.x, p.y, p.z, p.visibility] for p in img_lms])
                 world = np.array([[p.x, p.y, p.z, p.visibility] for p in world_lms])
-                dets.append(Detection(kp=img[:, [0, 1, 3]], payload=(img, world)))
+                det = Detection(kp=img[:, [0, 1, 3]], payload=(img, world), aspect=aspect)
+                dets.append(det)
             out.append(dets)
 
             if (frame_idx + 1) % 100 == 0:
@@ -175,7 +178,10 @@ def estimate_subject_poses(
                 t.dets.append(dets[0])
         tracks = [t] if t.frames else []
     else:
-        tracks = build_tracks(detections, timestamps_s, aspect=aspect)
+        cuts, hard = detect_cuts(frames_rgb)
+        tracks = build_tracks(
+            detections, timestamps_s, aspect=aspect, cuts=cuts, hard_cuts=hard
+        )
     selection = select_subject(
         tracks, len(frames_rgb), timestamps_s,
         subject=subject, point=subject_point, point_time=subject_time, aspect=aspect,
