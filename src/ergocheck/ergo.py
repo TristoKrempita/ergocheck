@@ -11,7 +11,7 @@ import logging
 import numpy as np
 import pandas as pd
 
-from ergocheck.geometry import joint_angle, pick_visible_side, segment_angle_vs_vertical
+from ergocheck.geometry import joint_angle, pick_visible_side, segment_angle_vs_vertical, signed_angle
 from ergocheck.reba import RebaScores, compute_reba
 
 logger = logging.getLogger(__name__)
@@ -41,9 +41,12 @@ SIDE_LANDMARKS = {
 
 
 # Version of the angle maths, written to summary.json so results can be told apart.
+# 3: upper arm is the signed angle between the trunk line and the upper arm (flexion +, extension -), with the
+#    facing direction taken from the 2D view; before, the unsigned trunk angle was subtracted from the
+#    unsigned arm angle, so a bent trunk with a hanging arm read as extension.
 # 2: angles measured in pixel-proportional space (x scaled by width/height).
 # 1: angles on raw normalised image coordinates (distorted on non-square video).
-ANGLE_METHOD_VERSION = 2
+ANGLE_METHOD_VERSION = 3
 
 
 def _get_coords(frame_df: pd.DataFrame, landmark_name: str, aspect: float = 1.0) -> np.ndarray | None:
@@ -60,6 +63,53 @@ def _get_coords(frame_df: pd.DataFrame, landmark_name: str, aspect: float = 1.0)
     if np.isnan(x) or np.isnan(y):
         return None
     return np.array([x * aspect, y])
+
+
+# Facing from the trunk lean when the trunk is bent at least this much from vertical (people bend forward).
+FACING_LEAN_MIN_DEG = 20.0
+# Otherwise from the head: ambiguous (frontal/rear view) when the nose offset is below this fraction of the torso.
+FACING_MIN_RATIO = 0.06
+
+
+def facing_sign(nose, ears, shoulders, shoulder, hip) -> float:
+    """Which way the person faces in the image: +1 = towards +x (right), -1 = left, 0 = cannot tell.
+
+    Bent trunk (>= FACING_LEAN_MIN_DEG from vertical): the shoulder lies in front of the hip, so the
+    sign of shoulder.x - hip.x. This is the reliable cue exactly where flexion matters; the nose is not
+    (in oblique views it can sit on the wrong side of a bent-over worker).
+    Upright trunk: the nose lies in front of the head centre (mean of the ears) and of the shoulder
+    centre (mean of both shoulders). Using the centres, not the near-side ear and shoulder, keeps the
+    lateral offset of one ear or shoulder from cancelling the forward offset in oblique views. The two
+    offsets are summed; under FACING_MIN_RATIO of the torso length (frontal or rear view) the answer is 0.
+    `ears` and `shoulders` are lists of the available points (any may be empty).
+    """
+    torso_v = np.asarray(hip, dtype=float) - np.asarray(shoulder, dtype=float)
+    torso = float(np.hypot(*torso_v))
+    lean = -torso_v[0]
+    if torso > 0 and abs(lean) >= np.sin(np.radians(FACING_LEAN_MIN_DEG)) * torso:
+        return 1.0 if lean > 0 else -1.0
+    if nose is None:
+        return 0.0
+    sh_x = float(np.mean([p[0] for p in shoulders])) if shoulders else shoulder[0]
+    s = nose[0] - sh_x
+    if ears:
+        s += nose[0] - float(np.mean([p[0] for p in ears]))
+    if abs(s) < FACING_MIN_RATIO * torso:
+        return 0.0
+    return 1.0 if s > 0 else -1.0
+
+
+def flexion_vs_trunk(trunk, vec, facing: float, trunk_down: bool) -> float:
+    """Flexion (+, towards the facing direction) / extension (-) of `vec` relative to the trunk line.
+
+    `trunk` is the trunk direction as a vector: shoulder->hip (trunk_down=True, used for the arm which
+    hangs from the shoulder) or hip->shoulder (trunk_down=False, used for the neck which rises from it).
+    With facing == 0 (view side unknown) the magnitude is returned, i.e. assumed flexion.
+    """
+    ang = signed_angle(trunk, vec)
+    if facing == 0.0:
+        return abs(ang)
+    return -facing * ang if trunk_down else facing * ang
 
 
 def extract_angles_for_frame(
@@ -96,7 +146,15 @@ def extract_angles_for_frame(
     # Trunk flexion: shoulder-hip segment vs vertical
     trunk_deg = float(segment_angle_vs_vertical(shoulder, hip))
 
-    # Neck flexion: ear/nose to shoulder vs trunk
+    # Facing from the 2D view, for the sign of the upper arm (+ = towards the facing direction, flexion).
+    def _both(k):
+        return [p for p in (_get_coords(frame_df, f"{sd}_{k}", aspect) for sd in ("left", "right")) if p is not None]
+
+    facing = facing_sign(nose, _both("ear"), _both("shoulder"), shoulder, hip)
+
+    # Neck flexion: ear/nose to shoulder vs trunk. Still the unsigned subtraction: a signed version was tried
+    # (PR notes) and helped synthetic/hand-labelled data but made the AndyData neck and REBA
+    # agreement worse, so it is left for later.
     neck_deg = 0.0
     neck_ref = ear if ear is not None else nose
     if neck_ref is not None:
@@ -112,8 +170,7 @@ def extract_angles_for_frame(
     # Upper arm flexion (needs shoulder+elbow, default 0 = neutral)
     upper_arm_deg = 0.0
     if elbow is not None:
-        upper_arm_deg = float(segment_angle_vs_vertical(shoulder, elbow))
-        upper_arm_deg = upper_arm_deg - trunk_deg
+        upper_arm_deg = flexion_vs_trunk(hip - shoulder, elbow - shoulder, facing, trunk_down=True)
 
     # Lower arm / elbow angle (needs shoulder+elbow+wrist, default 80 = neutral)
     lower_arm_deg = 80.0
