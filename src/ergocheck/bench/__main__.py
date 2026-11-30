@@ -19,7 +19,8 @@ def _run(a) -> int:
 
     names = suite.DATASETS if a.dataset == "all" else a.dataset.split(",")
     pipelines = a.pipelines.split(",") if a.pipelines else None
-    res = suite.run_suite(names, a.subset, pipelines, a.pose.split(","), name=a.name or "run")
+    subset = suite.resolve_subset(a.suite, a.subset)
+    res = suite.run_suite(names, subset, pipelines, a.pose.split(","), name=a.name or "run", camera=a.camera)
     out = Path(a.out) / (a.name or "run")
     suite.write_results(res, out)
     print(f"wrote {out / 'results.json'} and {out / 'report.md'}")
@@ -46,6 +47,13 @@ def _fetch(a) -> int:
     return 0
 
 
+def _sync(a) -> int:
+    from ergocheck.bench import suite
+
+    suite.sync_subset(a.subset)
+    return 0
+
+
 def _annotate(a) -> int:
     from ergocheck.bench import handlabel
 
@@ -64,6 +72,11 @@ def main(argv=None) -> int:
     r = sub.add_parser("run", help="run the benchmark")
     r.add_argument("--dataset", default="all", help="synthetic | andy | hand | all (comma list)")
     r.add_argument("--subset", default="quick", choices=["quick", "full"])
+    r.add_argument("--suite", default="tuning", choices=["tuning", "heldout"],
+                   help="tuning = the clips the engine was tuned on (--subset quick|full); heldout = unseen "
+                        "participants (reported separately, never pooled with tuning)")
+    r.add_argument("--camera", default="all", choices=["all", "camera1", "camera2"],
+                   help="andy only: restrict to one camera viewpoint (heldout has both)")
     r.add_argument("--pipelines", default=None, help="comma list: savgol,plausibility,one_euro,raw")
     r.add_argument("--pose", default="default",
                    help="pose-pass settings, comma list of default,single (default = what "
@@ -80,8 +93,11 @@ def main(argv=None) -> int:
     c.add_argument("--b-pipeline", default=None, help="only compare this pipeline of run B")
     c.set_defaults(fn=_compare)
     f = sub.add_parser("fetch", help="download AndyData subset")
-    f.add_argument("--subset", default="quick", choices=["quick", "full"])
+    f.add_argument("--subset", default="quick", choices=["quick", "full", "heldout"])
     f.set_defaults(fn=_fetch)
+    sy = sub.add_parser("sync", help="estimate + store video/Xsens time offsets for a subset (andy_sync.json)")
+    sy.add_argument("--subset", default="heldout", choices=["quick", "full", "heldout"])
+    sy.set_defaults(fn=_sync)
     an = sub.add_parser("annotate", help="hand-label helpers")
     an.add_argument("action", choices=["export", "summary"])
     an.add_argument("--video")

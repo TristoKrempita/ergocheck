@@ -8,8 +8,8 @@ import pandas as pd
 
 def _lm_xy(lm: pd.DataFrame, name: str, n: int, min_vis: float = 0.5):
     g = lm[lm["landmark_name"] == name].sort_values("frame_idx")
-    x = g["img_x"].to_numpy(float)
-    y = g["img_y"].to_numpy(float)
+    x = g["img_x"].to_numpy(float, copy=True)
+    y = g["img_y"].to_numpy(float, copy=True)
     v = g["img_visibility"].to_numpy(float)
     bad = ~(v >= min_vis) | ~np.isfinite(x)
     x[bad] = np.nan

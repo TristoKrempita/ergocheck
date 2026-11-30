@@ -52,7 +52,21 @@ SUBSETS = {
         for p, s in (("5124", "B"), ("909", "A"))
         for q in (1, 2, 3, 4, 5)
     ],
+    # held-out: participants the engine was never tuned on (tuning used only 5124 and 909)
+    "heldout": [
+        "Participant_2193_Setup_B_Seq_3_Trial_1",
+        "Participant_2193_Setup_B_Seq_5_Trial_1",
+        "Participant_541_Setup_A_Seq_3_Trial_1",
+        "Participant_541_Setup_A_Seq_5_Trial_1",
+        "Participant_8410_Setup_A_Seq_1_Trial_1",
+        "Participant_8410_Setup_A_Seq_2_Trial_1",
+        "Participant_3327_Setup_A_Seq_3_Trial_1",
+        "Participant_3327_Setup_A_Seq_4_Trial_1",
+    ],
 }
+# Cameras fetched per subset. camera1 is the original benchmark view; camera2 is a second, fixed viewpoint.
+SUBSET_CAMERAS = {"quick": ("camera1",), "full": ("camera1",), "heldout": ("camera1", "camera2")}
+CAMERAS = ("camera1", "camera2")
 
 
 def dataset_root() -> Path:
@@ -63,7 +77,7 @@ def dataset_root() -> Path:
 # ---------------------------------------------------------------------------
 # Remote zip access by HTTP range (no third-party deps)
 # ---------------------------------------------------------------------------
-def _urlopen_retry(req, tries: int = 8):
+def _urlopen_retry(req, tries: int = 12):
     """urlopen with backoff: Zenodo answers 429 when many range requests arrive quickly."""
     import time
     import urllib.error
@@ -160,17 +174,27 @@ def trial_participant(trial: str) -> str:
     return trial.split("_")[1]
 
 
-def fetch_trial(trial: str, root: Path | None = None, log=print) -> None:
-    """Download one trial's video + labels and write the trimmed Xsens parquet."""
+def video_path(root: Path, trial: str, camera: str = "camera1") -> Path:
+    return root / "raw" / f"{trial}.{camera}.mp4"
+
+
+def clip_id(trial: str, camera: str = "camera1") -> str:
+    """Clip / sync key: the bare trial name for camera1 (keeps old keys valid), `<trial>.camera2` otherwise."""
+    return trial if camera == "camera1" else f"{trial}.{camera}"
+
+
+def fetch_trial(trial: str, root: Path | None = None, log=print, cameras: tuple[str, ...] = ("camera1",)) -> None:
+    """Download one trial's video(s) + labels and write the trimmed Xsens parquet."""
     root = root or dataset_root()
     (root / "raw").mkdir(parents=True, exist_ok=True)
     (root / "processed").mkdir(parents=True, exist_ok=True)
     pid = trial_participant(trial)
-    vid = root / "raw" / f"{trial}.camera1.mp4"
-    if not vid.exists():
-        z, _ = _open_zip("videos_camera1_mp4.zip")
-        log(f"  video {trial}")
-        vid.write_bytes(z.read(f"videos_camera1_mp4/Participant_{pid}/{trial}.camera1.mp4"))
+    for cam in cameras:
+        vid = video_path(root, trial, cam)
+        if not vid.exists():
+            z, _ = _open_zip(f"videos_{cam}_mp4.zip")
+            log(f"  video {trial} {cam}")
+            vid.write_bytes(z.read(f"videos_{cam}_mp4/Participant_{pid}/{trial}.{cam}.mp4"))
     lab = root / "raw" / f"{trial}.labels.csv"
     if not lab.exists():
         z, _ = _open_zip("labels_csv.zip")
@@ -200,7 +224,7 @@ def fetch(subset: str = "quick", log=print) -> list[str]:
     trials = SUBSETS[subset]
     for t in trials:
         log(f"fetch {t}")
-        fetch_trial(t, log=log)
+        fetch_trial(t, log=log, cameras=SUBSET_CAMERAS.get(subset, ("camera1",)))
     return trials
 
 
@@ -248,7 +272,7 @@ def gt_frame_table(xs: pd.DataFrame) -> pd.DataFrame:
 
 
 def load_clip(trial: str, root: Path | None = None, start_s: float | None = None,
-              dur_s: float | None = None, offset_s: float | None = None) -> Clip:
+              dur_s: float | None = None, offset_s: float | None = None, camera: str = "camera1") -> Clip:
     """Build a Clip: video path + per-video-frame GT (nearest 240 Hz sample).
 
     Video time t_v maps to Xsens time start_s + t_v + offset_s (offset from sync.json, default
@@ -257,16 +281,17 @@ def load_clip(trial: str, root: Path | None = None, start_s: float | None = None
     import cv2
 
     root = root or dataset_root()
-    src = root / "raw" / f"{trial}.camera1.mp4"
+    src = video_path(root, trial, camera)
     start_s = 0.0 if start_s is None else float(start_s)
     vid = src
     if dur_s is not None or start_s:
         dur = dur_s if dur_s is not None else 1e5
-        vid = root / "raw" / "windows" / f"{trial}.s{start_s:g}_d{dur:g}.mp4"
+        cam_tag = "" if camera == "camera1" else f".{camera}"
+        vid = root / "raw" / "windows" / f"{trial}{cam_tag}.s{start_s:g}_d{dur:g}.mp4"
         trim_video(src, vid, start_s, dur)
     xs = pd.read_parquet(root / "processed" / f"{trial}.xsens.parquet")
     if offset_s is None:
-        offset_s = float(load_sync(root).get(trial, 0.0))
+        offset_s = float(load_sync(root).get(clip_id(trial, camera), 0.0))
     cap = cv2.VideoCapture(str(vid))
     fps = cap.get(cv2.CAP_PROP_FPS)
     n = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
@@ -285,10 +310,10 @@ def load_clip(trial: str, root: Path | None = None, start_s: float | None = None
             gt[col] = np.where(inside, table[col].to_numpy()[idx], np.nan)
     gt.attrs["offset_s"] = offset_s
     return Clip(
-        id=trial if vid == src else f"{trial}@{start_s:g}+{dur:g}",
+        id=clip_id(trial, camera) if vid == src else f"{clip_id(trial, camera)}@{start_s:g}+{dur:g}",
         dataset="andy", video=vid, gt=gt, fps=float(fps), width=w, height=h,
         tags={"participant": trial_participant(trial), "setup": trial.split("_")[3],
-              "start_s": start_s},
+              "start_s": start_s, "camera": camera},
         gt_dims="3d",
     )
 

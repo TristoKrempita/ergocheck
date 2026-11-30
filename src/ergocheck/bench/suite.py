@@ -37,6 +37,11 @@ def _andy_sync_known() -> dict:
 
 
 # A trial window: (trial, start_s, dur_s). Windows are chosen where the worker is active.
+def andy_trials(subset: str) -> list[str]:
+    from ergocheck.bench import andy
+    return list(andy.SUBSETS[subset])
+
+
 ANDY_WINDOWS = {
     "quick": [
         ("Participant_5124_Setup_B_Seq_1_Trial_1", 20, 30),
@@ -51,7 +56,36 @@ ANDY_WINDOWS["full"] = [(t, s, 45) for t, s, _ in ANDY_WINDOWS["quick"]] + [
 ]
 
 
-def load_clips(dataset: str, subset: str, pose: str, log=print) -> list[Clip]:
+# Held-out suite: participants the engine was never tuned on (see research_notes/heldout-validation.md).
+# One 45 s window per trial, same trials fetched for both cameras. Windows are fixed here, before any
+# engine result was looked at; they are not tuned.
+ANDY_WINDOWS["heldout"] = [(t, 30, 45) for t in andy_trials("heldout")]
+SUITES = {"tuning": None, "heldout": "heldout"}
+
+
+def resolve_subset(suite: str, subset: str) -> str:
+    """`--suite heldout` selects the held-out trials; `--suite tuning` keeps the --subset choice."""
+    if suite not in SUITES:
+        raise ValueError(f"unknown suite {suite!r} (tuning | heldout)")
+    return SUITES[suite] or subset
+
+
+def clip_suite(subset: str) -> str:
+    return "heldout" if subset == "heldout" else "tuning"
+
+
+def _sync_key(trial: str, camera: str) -> str:
+    from ergocheck.bench import andy
+    return andy.clip_id(trial, camera)
+
+
+def _andy_cameras(subset: str, camera: str = "all") -> tuple[str, ...]:
+    from ergocheck.bench import andy
+    cams = andy.SUBSET_CAMERAS.get(subset, ("camera1",))
+    return cams if camera == "all" else tuple(c for c in cams if c == camera)
+
+
+def load_clips(dataset: str, subset: str, pose: str, log=print, camera: str = "all") -> list[Clip]:
     if dataset == "synthetic":
         from ergocheck.bench import synthetic
         return synthetic.list_clips(subset)
@@ -64,25 +98,27 @@ def load_clips(dataset: str, subset: str, pose: str, log=print) -> list[Clip]:
         known = _andy_sync_known()
         clips = []
         for trial, start, dur in ANDY_WINDOWS[subset]:
-            if not (root / "processed" / f"{trial}.xsens.parquet").exists():
-                log(f"andy: {trial} not downloaded, run `bench fetch --subset {subset}`")
+          for cam in _andy_cameras(subset, camera):
+            if not (root / "processed" / f"{trial}.xsens.parquet").exists() or not andy.video_path(root, trial, cam).exists():
+                log(f"andy: {trial} {cam} not downloaded, run `bench fetch --subset {subset}`")
                 continue
-            off = known.get(trial)
-            clip = andy.load_clip(trial, root, start_s=start, dur_s=dur, offset_s=off if off is not None else 0.0)
+            key = _sync_key(trial, cam)
+            off = known.get(key)
+            clip = andy.load_clip(trial, root, start_s=start, dur_s=dur, offset_s=off if off is not None else 0.0, camera=cam)
             lm, meta = runner.landmarks_for(clip, pose)
             xs = pd.read_parquet(root / "processed" / f"{trial}.xsens.parquet", columns=["t"] + [
                 f"pos_{s}_{a}" for s in ("RightUpperArm", "LeftUpperArm") for a in "z"])
             z = 0.5 * (xs["pos_RightUpperArm_z"].to_numpy() + xs["pos_LeftUpperArm_z"].to_numpy())
             if off is None:
                 est = view.estimate_offset(lm, clip.fps, xs["t"].to_numpy(), z, start_s=start)
-                log(f"andy: sync estimate {trial}@{start}: {est}")
+                log(f"andy: sync estimate {key}@{start}: {est}")
                 off = est["offset"]
                 if not np.isfinite(off):
                     log("  no sync possible, skipping clip")
                     continue
-                clip = andy.load_clip(trial, root, start_s=start, dur_s=dur, offset_s=off)
+                clip = andy.load_clip(trial, root, start_s=start, dur_s=dur, offset_s=off, camera=cam)
             clip.tags["offset_s"] = off
-            full = andy.load_clip(trial, root, start_s=start, dur_s=dur, offset_s=off)
+            full = andy.load_clip(trial, root, start_s=start, dur_s=dur, offset_s=off, camera=cam)
             hv = view.estimate_view(lm, full.gt["heading_deg"].to_numpy(), meta.get("aspect") or clip.width / clip.height)
             clip.view_deg = hv
             clips.append(clip)
@@ -91,12 +127,12 @@ def load_clips(dataset: str, subset: str, pose: str, log=print) -> list[Clip]:
 
 
 def run_suite(datasets: list[str], subset: str = "quick", pipelines: list[str] | None = None,
-              poses: list[str] | None = None, name: str = "run", log=print) -> dict:
+              poses: list[str] | None = None, name: str = "run", log=print, camera: str = "all") -> dict:
     pipelines = pipelines or runner.DEFAULT_PIPELINES
     poses = poses or ["default"]
     pose = ",".join(poses)
     t_wall = time.time()
-    res: dict = {"meta": {"name": name, "git": git_rev(), "subset": subset, "pose": pose,
+    res: dict = {"meta": {"name": name, "git": git_rev(), "subset": subset, "suite": clip_suite(subset), "camera": camera, "pose": pose,
                           "pipelines": pipelines, "datasets": datasets}, "runs": {}}
     pose_s = 0.0
     jobs = []
@@ -104,7 +140,7 @@ def run_suite(datasets: list[str], subset: str = "quick", pipelines: list[str] |
         for ps in (["-"] if ds == "synthetic" else poses):
             jobs.append((ds, ps))
     for ds, ps in jobs:
-        clips = load_clips(ds, subset, ps, log)
+        clips = load_clips(ds, subset, ps, log, camera)
         if not clips:
             log(f"{ds}: no clips")
             continue
@@ -189,3 +225,36 @@ def load_results(path: Path) -> dict:
     if p.is_dir():
         p = p / "results.json"
     return _nan_restore(json.loads(p.read_text()))
+
+
+def sync_subset(subset: str = "heldout", search=(-30.0, 40.0), log=print, full_trial: bool = True) -> dict:
+    """Estimate the video/Xsens offset of every clip in `subset` with view.estimate_offset (the same
+    shoulder-height cross-correlation the tuning clips use), store the offsets in andy_sync.json and the
+    peak quality (r, runner-up r2 more than 1 s away, valid frames) in andy_sync_quality.json.
+    With `full_trial` the whole video is correlated (not just the scoring window): a 45 s window of repetitive
+    work gives ambiguous peaks (r2 ~ r), a whole trial does not."""
+    from ergocheck.bench import andy, view
+    root = andy.dataset_root()
+    known, quality = _andy_sync_known(), _andy_quality_known()
+    for trial, start, dur in ANDY_WINDOWS[subset]:
+        for cam in _andy_cameras(subset):
+            key = _sync_key(trial, cam)
+            w0, wd = (0.0, None) if full_trial else (start, dur)
+            clip = andy.load_clip(trial, root, start_s=w0, dur_s=wd, offset_s=0.0, camera=cam)
+            lm, _ = runner.landmarks_for(clip, "default")
+            xs = pd.read_parquet(root / "processed" / f"{trial}.xsens.parquet", columns=["t"] + [
+                f"pos_{s}_z" for s in ("RightUpperArm", "LeftUpperArm")])
+            z = 0.5 * (xs["pos_RightUpperArm_z"].to_numpy() + xs["pos_LeftUpperArm_z"].to_numpy())
+            est = view.estimate_offset(lm, clip.fps, xs["t"].to_numpy(), z, start_s=w0, search=search)
+            log(f"sync {key}@{start}: {est}")
+            if np.isfinite(est["offset"]):
+                known[key] = round(est["offset"], 2)
+                quality[key] = {**{k: (round(v, 3) if isinstance(v, float) else v) for k, v in est.items()}, "start_s": w0, "full_trial": full_trial}
+    (DATA_DIR / "andy_sync.json").write_text(json.dumps(known, indent=1, sort_keys=True) + "\n")
+    (DATA_DIR / "andy_sync_quality.json").write_text(json.dumps(quality, indent=1, sort_keys=True) + "\n")
+    return known
+
+
+def _andy_quality_known() -> dict:
+    p = DATA_DIR / "andy_sync_quality.json"
+    return json.loads(p.read_text()) if p.exists() else {}
