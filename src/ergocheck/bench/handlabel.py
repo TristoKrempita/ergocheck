@@ -29,6 +29,7 @@ import numpy as np
 import pandas as pd
 
 from ergocheck.bench.clip import SIDED, Clip
+from ergocheck.ergo import facing_sign, flexion_vs_trunk
 from ergocheck.geometry import joint_angle, segment_angle_vs_vertical
 
 LABELS = Path(__file__).parent / "data" / "handlabels.json"
@@ -47,10 +48,11 @@ def angles_from_points(pts: dict, aspect: float) -> dict[str, float]:
         return out
     trunk = float(segment_angle_vs_vertical(P["shoulder"], P["hip"]))
     out["trunk"] = trunk
+    facing = facing_sign(P.get("nose"), [P["ear"]] if "ear" in P else [], [], P["shoulder"], P["hip"])
     if "ear" in P:
         out["neck"] = float(segment_angle_vs_vertical(P["ear"], P["shoulder"])) - trunk
     if "elbow" in P:
-        out["upper_arm"] = float(segment_angle_vs_vertical(P["shoulder"], P["elbow"])) - trunk
+        out["upper_arm"] = flexion_vs_trunk(P["hip"] - P["shoulder"], P["elbow"] - P["shoulder"], facing, trunk_down=True)
         if "wrist" in P:
             out["lower_arm"] = float(joint_angle(P["shoulder"], P["elbow"], P["wrist"]))
             if "index" in P:

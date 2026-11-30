@@ -62,6 +62,20 @@ def segment_angle_vs_vertical(top: np.ndarray, bottom: np.ndarray) -> float | np
     return np.degrees(np.arccos(cos_angle))
 
 
+def signed_angle(ref: np.ndarray, vec: np.ndarray) -> float:
+    """Signed angle in degrees from direction `ref` to direction `vec`, in [-180, 180].
+
+    2D image space (y down): the result is atan2(cross, dot) with cross = ref.x*vec.y - ref.y*vec.x,
+    so it is positive when vec is rotated from ref in the image-clockwise sense (down -> left on screen).
+    Callers multiply by the facing sign to get flexion (+) / extension (-).
+    """
+    r = np.asarray(ref, dtype=np.float64)
+    v = np.asarray(vec, dtype=np.float64)
+    cross = r[0] * v[1] - r[1] * v[0]
+    dot = r[0] * v[0] + r[1] * v[1]
+    return float(np.degrees(np.arctan2(cross, dot)))
+
+
 def velocity_from_timestamps(
     values: np.ndarray, timestamps: np.ndarray
 ) -> np.ndarray:
