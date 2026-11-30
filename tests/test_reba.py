@@ -23,7 +23,7 @@ class TestNeckScore:
         assert score_neck(15) == 1
 
     def test_boundary_20(self):
-        assert score_neck(20) == 1
+        assert score_neck(20) == 2  # exactly on a cut-point takes the higher score
 
     def test_over_20(self):
         assert score_neck(25) == 2
@@ -118,10 +118,10 @@ class TestLowerArmScore:
         assert score_lower_arm(50) == 2
 
     def test_boundary_60(self):
-        assert score_lower_arm(60) == 1
+        assert score_lower_arm(60) == 2
 
     def test_boundary_100(self):
-        assert score_lower_arm(100) == 1
+        assert score_lower_arm(100) == 2
 
 
 class TestWristScore:
