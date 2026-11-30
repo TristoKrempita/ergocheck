@@ -355,21 +355,24 @@ def ergo(
     else:
         cleaned_df = clean_landmarks(landmarks_df, smoother=smoother)
 
-    if fit3d:
+    fit = None
+    if fit3d or angles.endswith("fit3d") or angles == "hybrid_fit":
         # the plausibility-corrected landmarks (outliers replaced) when available, else the raw ones
         fit_input = cleaned_df
         from ergocheck.fit3d import fit_sequence_full, to_long_table
+        from ergocheck.fit3d_export import save_fit_export
         logger.info("Fitting 3D kinematic body model...")
         fit = fit_sequence_full(fit_input, aspect=meta.aspect, fps=meta.fps, n_frames=len(timestamps))
-        to_long_table(fit.points3d, fit.conf, np.asarray(timestamps, float)).to_parquet(
-            run_dir / "landmarks_fit3d.parquet", index=False)
+        save_fit_export(fit, run_dir / "fit3d.npz", meta.aspect, meta.fps)  # for the web player
+        if fit3d:
+            to_long_table(fit.points3d, fit.conf, np.asarray(timestamps, float)).to_parquet(
+                run_dir / "landmarks_fit3d.parquet", index=False)
         logger.info("fit3d: %d/%d frames fitted in %.1fs (camera pitch %.0f deg)",
                     int(fit.fitted.sum()), len(timestamps), fit.seconds, fit.cam_pitch_deg)
 
-
     # 4. REBA scoring
     logger.info("Step 4/5: Computing REBA scores...")
-    scores_df = score_all_frames(cleaned_df, load_kg=load_kg, grip=grip, aspect=meta.aspect, angles=angles)
+    scores_df = score_all_frames(cleaned_df, load_kg=load_kg, grip=grip, aspect=meta.aspect, angles=angles, fit=fit)
 
     if scores_df.empty:
         typer.echo("Error: could not score any frames (landmark visibility too low?)", err=True)
@@ -455,4 +458,5 @@ def ergo(
     typer.echo(f"  Risk at p95: {summary['risk_level_at_p95']}")
     typer.echo("  report.html, annotated.mp4, reba_scores.csv, landmarks.parquet, subjects.json, faces.json"
                + (", landmarks_corrected.parquet, suspicious.json" if plaus is not None else "")
+               + (", fit3d.npz" if fit is not None else "")
                + (", landmarks_fit3d.parquet" if fit3d else ""))
