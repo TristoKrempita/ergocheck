@@ -339,3 +339,13 @@ def test_view_is_measured_against_the_horizontal_camera_axis():
     g = A.estimate_gravity(world, np.ones(world.shape[:2]))
     _, _, view = A.landmarks_to_body(world, np.ones(world.shape[:2]), gravity=g)
     assert view[0] == pytest.approx(90.0, abs=0.5)
+
+
+def test_fit3d_paths_run_and_agree_with_the_world_path_on_a_clean_sequence():
+    poses = [pose(flex=20 + 2 * i, arm_l=(30 + i, 0)) for i in range(30)]
+    df = landmarks_df(poses, 70)
+    base = score_all_frames(df, angles="3d")
+    for mode in ("fit3d", "hybrid_fit"):
+        s = score_all_frames(df, aspect=1.0, angles=mode)
+        assert len(s) == len(base) and "view_deg" in s.columns
+        assert abs(s["angle_trunk_deg"] - base["angle_trunk_deg"]).median() < 8

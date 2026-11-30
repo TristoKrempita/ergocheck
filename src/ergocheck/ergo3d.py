@@ -77,6 +77,7 @@ def score_all_frames_3d(
     grip: str = "good",
     aspect: float = 1.0,
     hybrid: bool = False,
+    source: str = "world",
 ) -> pd.DataFrame:
     """Per-frame REBA from 3D anatomical angles. Same contract as ergo.score_all_frames (one row per
     frame, NaN-free, gap frames filled from the nearest scored frame with interpolated=True), plus the
@@ -88,6 +89,16 @@ def score_all_frames_3d(
     gravity = A.estimate_gravity(world, vis)
     pts, conf, view3 = A.landmarks_to_body(world, vis, gravity=gravity)
     view = estimate_view(view3, A.view_from_2d(img, pts, aspect))
+    if source == "fit":
+        # the kinematic fit (stage 2b) replaces the raw world landmarks as the 3D input; the camera view
+        # still comes from the raw world heading, which the body-centred fit no longer carries
+        from ergocheck.fit3d import fit_sequence
+
+        ts = landmarks_df.drop_duplicates("frame_idx").sort_values("frame_idx")["timestamp_s"].to_numpy(float)
+        dt = np.diff(ts)
+        fps = float(1.0 / np.median(dt)) if len(dt) and np.median(dt) > 0 else 25.0
+        fp, fc = fit_sequence(landmarks_df, aspect=aspect, fps=fps, n_frames=int(frames.max()) + 1)
+        pts, conf = fp[frames], np.nan_to_num(fc[frames], nan=0.0)
     res = A.anatomical_angles(pts, conf, view)
     ang, cf = res["angles"], res["conf"]
 
@@ -194,7 +205,7 @@ def score_all_frames_3d(
             "angles_not_measured": ",".join(k for k in DEFAULTED_ANGLES if state[used][k][n] == "not_measured"),
             "angles_held": ",".join(k for k in DEFAULTED_ANGLES if state[used][k][n] == "held"),
             # --- 3D path, append-only ---
-            "angle_source": "hybrid" if hybrid else "3d",
+            "angle_source": ("hybrid" if hybrid else "3d") + ("_fit" if source == "fit" else ""),
             "view_deg": float(view[i]) if np.isfinite(view[i]) else np.nan,
             "angle_trunk_flexion_deg": float(trunk_flex[i]),
             "angle_trunk_side_bend_deg": sb, "angle_trunk_twist_deg": tw,

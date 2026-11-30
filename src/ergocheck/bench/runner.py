@@ -132,7 +132,23 @@ def pipeline_plaus_hybrid(lm: pd.DataFrame, aspect: float):
     return _score(apply_plausibility(lm, aspect).df, aspect, "hybrid")
 
 
+def pipeline_plaus_fit3d(lm: pd.DataFrame, aspect: float):
+    """Plausibility layer + anatomical angles on the kinematic body fit (stage 2b)."""
+    from ergocheck.plausibility import apply_plausibility
+
+    return _score(apply_plausibility(lm, aspect).df, aspect, "fit3d")
+
+
+def pipeline_plaus_hybrid_fit(lm: pd.DataFrame, aspect: float):
+    """Plausibility layer + hybrid angles with the fitted 3D points."""
+    from ergocheck.plausibility import apply_plausibility
+
+    return _score(apply_plausibility(lm, aspect).df, aspect, "hybrid_fit")
+
+
 PIPELINES = {
+    "plaus_fit3d": pipeline_plaus_fit3d,
+    "plaus_hybrid_fit": pipeline_plaus_hybrid_fit,
     "plaus_default": pipeline_plaus_default,
     "plaus_3d": pipeline_plaus_3d,
     "plaus_hybrid": pipeline_plaus_hybrid,

@@ -285,7 +285,7 @@ def ergo(
     max_duration: Annotated[float, typer.Option(help="Reject videos longer than this many seconds")] = DEFAULT_MAX_DURATION_S,
     plausibility: Annotated[bool, typer.Option("--plausibility/--no-plausibility", help="Temporal plausibility layer: outlier rejection, Kalman smoother, suspicious.json (replaces --smoother)")] = True,
     fit3d: Annotated[bool, typer.Option("--fit3d/--no-fit3d", help="Experimental: fit a 3D kinematic body model and write landmarks_fit3d.parquet (metres, y up; conf column)")] = False,
-    angles: Annotated[str, typer.Option(help="Angle path: 3d (anatomical 3D angles, both sides), 2d (image-plane angles, one side) or hybrid (3D, with 2D knee/wrist and side-view neck)")] = DEFAULT_ANGLES,
+    angles: Annotated[str, typer.Option(help="Angle path: 3d (anatomical 3D angles, both sides), 2d (image-plane angles, one side) hybrid (3D, with 2D knee/wrist and side-view neck), fit3d or hybrid_fit (the same on the kinematic body fit)")] = DEFAULT_ANGLES,
     verbose: Annotated[bool, typer.Option("--verbose", "-v")] = False,
 ) -> None:
     """Run an ergonomic assessment (REBA) on a workplace task video."""

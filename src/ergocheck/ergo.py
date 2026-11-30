@@ -50,8 +50,8 @@ SIDE_LANDMARKS = {
 # 2: angles measured in pixel-proportional space (x scaled by width/height).
 # 1: angles on raw normalised image coordinates (distorted on non-square video).
 ANGLE_METHOD_VERSION = 4
-ANGLE_PATHS = ("2d", "3d", "hybrid")
-DEFAULT_ANGLES = "hybrid"  # best overall on the benchmark (PR J2a); "2d" restores the old path
+ANGLE_PATHS = ("2d", "3d", "hybrid", "fit3d", "hybrid_fit")
+DEFAULT_ANGLES = "hybrid_fit"  # best overall on the benchmark (PR J2a); "2d" restores the old path
 
 
 def angle_method_for(angles: str) -> int:
@@ -300,14 +300,16 @@ def score_all_frames(
 ) -> pd.DataFrame:
     """Per-frame REBA scores; `angles` picks the angle path: "2d" (image-plane angles, one side),
     "3d" (anatomical angles from the 3D body geometry, both sides, worse side scored; see angles3d.py)
-    or "hybrid" (3D, with the 2D sagittal angles in side views). Same columns either way, plus the
-    3D path's extra columns."""
+    or "hybrid" (3D, with 2D knee / wrist and the 2D neck in side views). "fit3d" / "hybrid_fit" are the same
+    two with the 3D points taken from the kinematic body fit (fit3d.py) instead of the raw MediaPipe world
+    landmarks. Same columns either way, plus the 3D path's extra columns."""
     if angles not in ANGLE_PATHS:
         raise ValueError(f"angles must be one of {ANGLE_PATHS}")
     if angles != "2d":
         from ergocheck.ergo3d import score_all_frames_3d
 
-        return score_all_frames_3d(landmarks_df, load_kg, grip, aspect, hybrid=(angles == "hybrid"))
+        return score_all_frames_3d(landmarks_df, load_kg, grip, aspect, hybrid=angles.startswith("hybrid"),
+                                   source="fit" if angles.endswith("fit3d") or angles == "hybrid_fit" else "world")
     return _score_all_frames_2d(landmarks_df, load_kg, grip, aspect)
 
 
