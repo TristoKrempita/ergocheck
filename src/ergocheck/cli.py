@@ -282,6 +282,7 @@ def ergo(
     detector: Annotated[str, typer.Option(help="Multi-person detection: topdown (person detector + pose per crop) or multipose")] = "topdown",
     max_duration: Annotated[float, typer.Option(help="Reject videos longer than this many seconds")] = DEFAULT_MAX_DURATION_S,
     plausibility: Annotated[bool, typer.Option("--plausibility/--no-plausibility", help="Temporal plausibility layer: outlier rejection, Kalman smoother, suspicious.json (replaces --smoother)")] = True,
+    fit3d: Annotated[bool, typer.Option("--fit3d/--no-fit3d", help="Experimental: fit a 3D kinematic body model and write landmarks_fit3d.parquet (metres, y up; conf column)")] = False,
     verbose: Annotated[bool, typer.Option("--verbose", "-v")] = False,
 ) -> None:
     """Run an ergonomic assessment (REBA) on a workplace task video."""
@@ -348,6 +349,18 @@ def ergo(
         (run_dir / "suspicious.json").write_text(json.dumps(suspicious, separators=(",", ":")))
     else:
         cleaned_df = clean_landmarks(landmarks_df, smoother=smoother)
+
+    if fit3d:
+        # the plausibility-corrected landmarks (outliers replaced) when available, else the raw ones
+        fit_input = cleaned_df
+        from ergocheck.fit3d import fit_sequence_full, to_long_table
+        logger.info("Fitting 3D kinematic body model...")
+        fit = fit_sequence_full(fit_input, aspect=meta.aspect, fps=meta.fps, n_frames=len(timestamps))
+        to_long_table(fit.points3d, fit.conf, np.asarray(timestamps, float)).to_parquet(
+            run_dir / "landmarks_fit3d.parquet", index=False)
+        logger.info("fit3d: %d/%d frames fitted in %.1fs (camera pitch %.0f deg)",
+                    int(fit.fitted.sum()), len(timestamps), fit.seconds, fit.cam_pitch_deg)
+
 
     # 4. REBA scoring
     logger.info("Step 4/5: Computing REBA scores...")
@@ -435,4 +448,5 @@ def ergo(
     typer.echo(f"  REBA mean: {summary['reba_mean']}  max: {summary['reba_max']}  p95: {summary['reba_p95']}")
     typer.echo(f"  Risk at p95: {summary['risk_level_at_p95']}")
     typer.echo("  report.html, annotated.mp4, reba_scores.csv, landmarks.parquet, subjects.json, faces.json"
-               + (", landmarks_corrected.parquet, suspicious.json" if plaus is not None else ""))
+               + (", landmarks_corrected.parquet, suspicious.json" if plaus is not None else "")
+               + (", landmarks_fit3d.parquet" if fit3d else ""))
