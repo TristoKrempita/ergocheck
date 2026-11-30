@@ -78,6 +78,7 @@ def score_all_frames_3d(
     aspect: float = 1.0,
     hybrid: bool = False,
     source: str = "world",
+    fit=None,
 ) -> pd.DataFrame:
     """Per-frame REBA from 3D anatomical angles. Same contract as ergo.score_all_frames (one row per
     frame, NaN-free, gap frames filled from the nearest scored frame with interpolated=True), plus the
@@ -92,12 +93,15 @@ def score_all_frames_3d(
     if source == "fit":
         # the kinematic fit (stage 2b) replaces the raw world landmarks as the 3D input; the camera view
         # still comes from the raw world heading, which the body-centred fit no longer carries
-        from ergocheck.fit3d import fit_sequence
+        if fit is None:
+            from ergocheck.fit3d import fit_sequence
 
-        ts = landmarks_df.drop_duplicates("frame_idx").sort_values("frame_idx")["timestamp_s"].to_numpy(float)
-        dt = np.diff(ts)
-        fps = float(1.0 / np.median(dt)) if len(dt) and np.median(dt) > 0 else 25.0
-        fp, fc = fit_sequence(landmarks_df, aspect=aspect, fps=fps, n_frames=int(frames.max()) + 1)
+            ts = landmarks_df.drop_duplicates("frame_idx").sort_values("frame_idx")["timestamp_s"].to_numpy(float)
+            dt = np.diff(ts)
+            fps = float(1.0 / np.median(dt)) if len(dt) and np.median(dt) > 0 else 25.0
+            fp, fc = fit_sequence(landmarks_df, aspect=aspect, fps=fps, n_frames=int(frames.max()) + 1)
+        else:  # computed once by the caller, which also exports it for the player
+            fp, fc = fit.points3d, fit.conf
         pts, conf = fp[frames], np.nan_to_num(fc[frames], nan=0.0)
     res = A.anatomical_angles(pts, conf, view)
     ang, cf = res["angles"], res["conf"]
