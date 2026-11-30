@@ -22,6 +22,10 @@ L_HIP, R_HIP = 23, 24
 VIS_MIN = 0.3
 UPPER_MOTION = [11, 12, 13, 14, 15, 16]
 STITCH_MAX_GAP_S = 2.0
+STITCH_LONG_GAP_S = 8.0  # longer gaps are bridged only when nobody else is around meanwhile
+SAME_PERSON_DIST = 0.6  # centres closer than this x torso length are the same person
+DISTINCT_MIN_SCALE = 0.4  # a second person must be at least this fraction of the largest one
+DISTINCT_MIN_VIS = 0.5
 HARD_CUT_OVERLAP = 0.6  # colour histogram overlap below this across a cut = new scene
 CUT_THRESHOLD = 8.0  # mean abs grey difference (0-255) between thumbnails of adjacent frames
 BOX_SAMPLE_S = 0.5
@@ -132,6 +136,45 @@ def is_plausible(det: Detection) -> bool:
         if float(np.linalg.norm((ank_mid - hp_mid) * ax)) > 4.0 * T:
             return False
     return True
+
+
+def same_person(a: Detection, b: Detection) -> bool:
+    """Two detections in one frame that are the same person (duplicate/ghost skeleton).
+
+    MediaPipe multi-pose often returns a second skeleton on top of the real one (different
+    scale, same centre, or a fragment inside the other's box). Real neighbours stand apart.
+    """
+    ax = np.array([a.aspect, 1.0])
+    dist = float(np.linalg.norm((a.center - b.center) * ax))
+    if dist < SAME_PERSON_DIST * max(a.scale, b.scale):
+        return True
+    iw = min(a.torso_box[2], b.torso_box[2]) - max(a.torso_box[0], b.torso_box[0])
+    ih = min(a.torso_box[3], b.torso_box[3]) - max(a.torso_box[1], b.torso_box[1])
+    if iw <= 0 or ih <= 0:
+        return False
+    small = min(
+        (a.torso_box[2] - a.torso_box[0]) * (a.torso_box[3] - a.torso_box[1]),
+        (b.torso_box[2] - b.torso_box[0]) * (b.torso_box[3] - b.torso_box[1]),
+    )
+    return small > 0 and iw * ih / small >= 0.6
+
+
+def distinct_people(dets: list[Detection]) -> list[Detection]:
+    """The detections of one frame that are really different, reasonably visible people.
+
+    Drops implausible (stitched) skeletons, low-visibility ghosts, duplicates of the same
+    person and fragments much smaller than the largest person.
+    """
+    cand = [d for d in dets if is_plausible(d) and d.visibility >= DISTINCT_MIN_VIS]
+    if not cand:
+        return []
+    top = max(d.scale for d in cand)
+    cand = [d for d in cand if d.scale >= DISTINCT_MIN_SCALE * top]
+    kept: list[Detection] = []
+    for d in sorted(cand, key=lambda d: -d.visibility):
+        if not any(same_person(d, k) for k in kept):
+            kept.append(d)
+    return kept
 
 
 def split_hybrid(det: Detection, track: Track, ax: np.ndarray) -> Detection | None:
@@ -316,7 +359,7 @@ def _link_cost(
 ) -> float | None:
     """Cost of continuing track a (earlier) with track b, or None if not linkable."""
     gap = ts[b.first_frame] - ts[a.last_frame]
-    if gap < 0 or b.first_frame <= a.last_frame or gap > STITCH_MAX_GAP_S:
+    if gap < 0 or b.first_frame <= a.last_frame or gap > STITCH_LONG_GAP_S:
         return None
     da, db = a.dets[-1], b.dets[0]
     j = bisect_right(hard, a.last_frame)
@@ -326,7 +369,9 @@ def _link_cost(
     dist = float(np.linalg.norm((da.center - db.center) * ax))
     i = bisect_right(cuts, a.last_frame)
     across_cut = i < len(cuts) and cuts[i] <= b.first_frame
-    if across_cut:  # same camera position but possibly zoomed
+    if gap > STITCH_MAX_GAP_S:  # long gap (occlusion): stricter, and see stitch_tracks
+        ok = not across_cut and dist <= 1.0 * big and 0.67 <= db.scale / da.scale <= 1.5
+    elif across_cut:  # same camera position but possibly zoomed
         ok = dist <= 1.2 * big and 0.2 <= db.scale / da.scale <= 5.0
     else:
         ok = dist <= 1.5 * big and 0.6 <= db.scale / da.scale <= 1.67
@@ -344,7 +389,9 @@ def stitch_tracks(
 
     Two non-overlapping tracks are linked when the earlier one ends within 2 s of the
     next one starting at a similar position and scale (scale may change across a shot
-    cut, e.g. a zoom). Greedy by lowest cost.
+    cut, e.g. a zoom). Gaps up to 8 s (a worker hidden behind a shelf) are bridged when
+    the position and size match closely and no other track exists during the gap.
+    Greedy by lowest cost.
     """
     ax = np.array([aspect, 1.0])
     cuts = sorted(cuts or [])
@@ -359,6 +406,12 @@ def stitch_tracks(
                 c = _link_cost(a, b, ts, ax, cuts, hard)
                 if c is None:
                     continue
+                if ts[b.first_frame] - ts[a.last_frame] > STITCH_MAX_GAP_S and any(
+                    k is not a and k is not b
+                    and k.first_frame <= b.first_frame and k.last_frame >= a.last_frame
+                    for k in tracks
+                ):
+                    continue  # someone else is present during a long gap: not the same person
                 # must not overlap in time with any frame of the merged pair
                 if set(a.frames) & set(b.frames):
                     continue
