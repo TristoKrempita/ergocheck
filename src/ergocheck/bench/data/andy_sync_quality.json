@@ -1,0 +1,130 @@
+{
+ "Participant_2193_Setup_B_Seq_3_Trial_1": {
+  "full_trial": true,
+  "n": 2513,
+  "offset": -7.24,
+  "r": 0.514,
+  "r2": 0.51,
+  "start_s": 0.0
+ },
+ "Participant_2193_Setup_B_Seq_3_Trial_1.camera2": {
+  "full_trial": true,
+  "n": 2568,
+  "offset": -3.2,
+  "r": 0.894,
+  "r2": 0.733,
+  "start_s": 0.0
+ },
+ "Participant_2193_Setup_B_Seq_5_Trial_1": {
+  "full_trial": true,
+  "n": 2284,
+  "offset": -5.96,
+  "r": 0.71,
+  "r2": 0.569,
+  "start_s": 0.0
+ },
+ "Participant_2193_Setup_B_Seq_5_Trial_1.camera2": {
+  "full_trial": true,
+  "n": 2625,
+  "offset": -3.12,
+  "r": 0.848,
+  "r2": 0.675,
+  "start_s": 0.0
+ },
+ "Participant_3327_Setup_A_Seq_3_Trial_1": {
+  "full_trial": true,
+  "n": 2750,
+  "offset": -10.92,
+  "r": 0.938,
+  "r2": 0.825,
+  "start_s": 0.0
+ },
+ "Participant_3327_Setup_A_Seq_3_Trial_1.camera2": {
+  "full_trial": true,
+  "n": 2661,
+  "offset": -3.28,
+  "r": 0.897,
+  "r2": 0.803,
+  "start_s": 0.0
+ },
+ "Participant_3327_Setup_A_Seq_4_Trial_1": {
+  "full_trial": true,
+  "n": 4367,
+  "offset": -11.76,
+  "r": 0.92,
+  "r2": 0.857,
+  "start_s": 0.0
+ },
+ "Participant_3327_Setup_A_Seq_4_Trial_1.camera2": {
+  "full_trial": true,
+  "n": 4168,
+  "offset": -1.96,
+  "r": 0.824,
+  "r2": 0.789,
+  "start_s": 0.0
+ },
+ "Participant_541_Setup_A_Seq_3_Trial_1": {
+  "full_trial": true,
+  "n": 1941,
+  "offset": -9.08,
+  "r": 0.766,
+  "r2": 0.635,
+  "start_s": 0.0
+ },
+ "Participant_541_Setup_A_Seq_3_Trial_1.camera2": {
+  "full_trial": true,
+  "n": 1867,
+  "offset": -3.16,
+  "r": 0.626,
+  "r2": 0.505,
+  "start_s": 0.0
+ },
+ "Participant_541_Setup_A_Seq_5_Trial_1": {
+  "full_trial": true,
+  "n": 2239,
+  "offset": -14.24,
+  "r": 0.686,
+  "r2": 0.566,
+  "start_s": 0.0
+ },
+ "Participant_541_Setup_A_Seq_5_Trial_1.camera2": {
+  "full_trial": true,
+  "n": 2162,
+  "offset": -3.28,
+  "r": 0.662,
+  "r2": 0.622,
+  "start_s": 0.0
+ },
+ "Participant_8410_Setup_A_Seq_1_Trial_1": {
+  "full_trial": true,
+  "n": 2218,
+  "offset": -6.84,
+  "r": 0.596,
+  "r2": 0.498,
+  "start_s": 0.0
+ },
+ "Participant_8410_Setup_A_Seq_1_Trial_1.camera2": {
+  "full_trial": true,
+  "n": 2294,
+  "offset": -3.08,
+  "r": 0.772,
+  "r2": 0.625,
+  "start_s": 0.0
+ },
+ "Participant_8410_Setup_A_Seq_2_Trial_1": {
+  "full_trial": true,
+  "n": 2195,
+  "offset": -7.12,
+  "r": 0.652,
+  "r2": 0.628,
+  "start_s": 0.0
+ },
+ "Participant_8410_Setup_A_Seq_2_Trial_1.camera2": {
+  "full_trial": true,
+  "n": 2583,
+  "offset": -3.36,
+  "r": 0.731,
+  "r2": 0.641,
+  "start_s": 0.0
+ }
+}
