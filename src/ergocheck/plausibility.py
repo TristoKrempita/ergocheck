@@ -7,7 +7,8 @@ estimation and scoring/export and works on the long-format landmark DataFrame th
 pipeline uses (frame_idx, timestamp_s, landmark_id, landmark_name, img_*, world_*):
 
     raw landmarks
-      1. valid samples          visibility >= vis_threshold
+      1. valid samples          visibility >= vis_threshold; frames with an upside-down
+                                skeleton (shoulders below the hips) are dropped, kind "inverted"
       2. L/R swap detection     FLAG ONLY (not corrected, see Params.swap_*)
       3. outlier rejection      Hampel (rolling median) + bone-length rule (jump gated)
       4. structural drops       wrist without elbow, ankle without knee, short islands
@@ -122,6 +123,10 @@ class Params:
     sigma_meas_3d: float = 0.015     # metres
     accel_3d: float = 25.0           # m / s^2
     min_vis_weight: float = 0.35
+    # inverted skeleton (crouched / occluded worker: the detector puts the hips above the shoulders)
+    inv_peak: float = 160.0          # a run of frames reaching this trunk angle from vertical-up is inverted
+    inv_ramp: float = 120.0          # contiguous frames above this join the run (deep bends stay below it)
+    inv_gap_s: float = 1.0           # a run continues across missing frames shorter than this
 
 
 @dataclass
@@ -199,6 +204,45 @@ def _rolling_median(x, half):
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
             return np.nanmedian(win, axis=-1), win
+
+
+def detect_inverted(img, valid, aspect, ts, p: Params):
+    """Frames whose skeleton is upside down: shoulder midpoint far below the hip midpoint.
+
+    The trunk angle from vertical-up in the image (aspect corrected) is 0 when upright, about 90
+    when bent horizontally and 180 when the shoulders are straight below the hips. Real work
+    postures, even deep stoops, stay under about 120; a detector that mistakes a crouched or
+    partly hidden worker reads 165-180 for seconds. A run of consecutive frames (across short
+    missing stretches) that reaches inv_peak is inverted as a whole, including the ramp frames
+    above inv_ramp next to the peak; runs that only reach 120-160 are legitimate deep bends.
+    """
+    T = len(ts)
+    out = np.zeros(T, bool)
+    torso = valid[:, [11, 12, 23, 24]].all(axis=1)
+    if not torso.any():
+        return out
+    sh = img[:, [11, 12], :2].mean(axis=1)
+    hp = img[:, [23, 24], :2].mean(axis=1)
+    d = (sh - hp) * np.array([aspect, 1.0])
+    ang = np.degrees(np.arctan2(np.abs(d[:, 0]), -d[:, 1]))
+    ang = np.where(torso & (np.hypot(d[:, 0], d[:, 1]) > 1e-4), ang, np.nan)
+    idx = np.nonzero(np.isfinite(ang))[0]
+    run: list[int] = []
+
+    def close():
+        if run and np.nanmax(ang[run]) >= p.inv_peak:
+            out[run] = True
+        run.clear()
+
+    for t in idx:
+        if run and ts[t] - ts[run[-1]] > p.inv_gap_s:
+            close()
+        if ang[t] > p.inv_ramp:
+            run.append(t)
+        else:
+            close()
+    close()
+    return out
 
 
 def detect_swaps(img, valid, aspect, tl, p: Params):
@@ -392,6 +436,13 @@ def apply_plausibility(df: pd.DataFrame, aspect: float, p: Params | None = None,
     def flag(t, lm, kind, **kw):
         flag_rows.append({"frame_idx": int(frames[t]), "landmark_id": int(lm), "kind": kind, **kw})
 
+    # 0. upside-down skeletons are not measurements: the whole frame becomes a gap (not scored)
+    inverted = detect_inverted(img, valid, aspect, ts, p)
+    for t in np.nonzero(inverted)[0]:
+        for lm in (11, 12, 23, 24):
+            flag(t, lm, "inverted")
+    valid = valid & ~inverted[:, None]
+
     # 1. L/R swaps (flag only; the data is left as the detector produced it)
     swaps = detect_swaps(img, valid, aspect, tl, p)
     for t, g in swaps:
@@ -491,6 +542,7 @@ KIND_TEXT = {
     "unsupported": "{side} {part} tracking was unreliable for {n} frame(s), dropped",
     "isolated": "{side} {part} tracking was unreliable for {n} frame(s), dropped",
     "impossible_speed": "{side} {part} moved faster than a person can, not corrected",
+    "inverted": "the skeleton was upside down (shoulders below the hips) for {n} frame(s), not scored",
 }
 
 
@@ -506,6 +558,9 @@ def build_events(flags, frames, ts, tl, aspect, img, world, bridge_kinds=("bridg
         return []
     f["side"] = f.landmark_id.map(lambda i: PART_OF[i][0])
     f["part"] = f.landmark_id.map(lambda i: PART_OF[i][1])
+    whole = f.kind == "inverted"  # a whole-body problem, one event whatever landmark carried the flag
+    f.loc[whole, "side"] = "center"
+    f.loc[whole, "part"] = "body"
     idx_of = {int(fr): i for i, fr in enumerate(frames)}
     events = []
     for (side, part, kind), g in f.groupby(["side", "part", "kind"]):
@@ -533,7 +588,7 @@ def build_events(flags, frames, ts, tl, aspect, img, world, bridge_kinds=("bridg
     return events
 
 
-SEVERE = ("outlier", "bone_length", "lr_swap", "impossible_speed")
+SEVERE = ("outlier", "bone_length", "lr_swap", "impossible_speed", "inverted")
 
 
 def suspicious_frames_json(res: Result, fps: float, frames_total: int, params: Params | None = None) -> dict:
@@ -542,7 +597,8 @@ def suspicious_frames_json(res: Result, fps: float, frames_total: int, params: P
     severity "warn" = a landmark jumped / was swapped / moved impossibly fast (corrected unless
     corrected=false); "info" = tracking was weak or lost for a stretch.
     frames: sparse [frame_idx, confidence 0..100, flag bitmask] for frames with any flag
-    (bit0 corrected landmark, bit1 L/R swap, bit2 weak tracking, bit3 uncorrected speed).
+    (bit0 corrected landmark, bit1 L/R swap, bit2 weak tracking, bit3 uncorrected speed,
+    bit4 upside-down skeleton dropped).
     """
     p = params or Params()
     evs = res.events
@@ -552,7 +608,7 @@ def suspicious_frames_json(res: Result, fps: float, frames_total: int, params: P
     bits: dict[int, int] = {}
     for r in res.flags.itertuples():
         b = {"outlier": 1, "bone_length": 1, "lr_swap": 2, "isolated": 4, "unsupported": 4,
-             "impossible_speed": 8}.get(r.kind, 0)
+             "impossible_speed": 8, "inverted": 16}.get(r.kind, 0)
         bits[r.frame_idx] = bits.get(r.frame_idx, 0) | b
     frames = [[int(f), int(round(100 * float(conf.get(f, 0.0)))), int(b)] for f, b in sorted(bits.items()) if b]
     warn_frames = {f for e in evs if e["severity"] == "warn" for f in range(e["start_frame"], e["end_frame"] + 1)}

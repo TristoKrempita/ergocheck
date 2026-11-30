@@ -158,3 +158,45 @@ def test_score_all_frames_flags_not_measured_columns():
     assert s.loc[s.frame_idx == 21, "angles_not_measured"].iloc[0] == ""
     assert "upper_arm" in s.loc[s.frame_idx == 50, "angles_not_measured"].iloc[0]
     assert s.loc[s.frame_idx == 5, "angles_not_measured"].iloc[0] == ""
+
+
+def flip_torso(df, frames, shoulder_y=.70, hip_y=.45, dx=0.0):
+    """Put the shoulders below the hips on `frames` (an upside-down skeleton); dx leans them sideways."""
+    for t in frames:
+        for lid, y in ((11, shoulder_y), (12, shoulder_y), (23, hip_y), (24, hip_y)):
+            m = (df.frame_idx == t) & (df.landmark_id == lid)
+            df.loc[m, "img_y"] = y
+            if lid in (11, 12):
+                df.loc[m, "img_x"] += dx
+    return df
+
+
+def test_inverted_skeleton_dropped_and_flagged():
+    df = flip_torso(make_clip(T=150), range(40, 100))
+    res = apply_plausibility(df, ASPECT)
+    ev = [e for e in res.events if e["kind"] == "inverted"]
+    assert len(ev) == 1 and ev[0]["severity"] == "warn"
+    assert ev[0]["start_frame"] == 40 and ev[0]["end_frame"] == 99
+    sh = col(res.df, 11)
+    assert np.all(np.isnan(sh[40:100]))          # not scored
+    assert np.all(np.isfinite(sh[:36])) and np.all(np.isfinite(sh[104:]))
+    sj = suspicious_frames_json(res, FPS, 150)
+    assert sj["summary"]["warn_events"] >= 1
+    assert any(f[2] & 16 for f in sj["frames"])
+
+
+def test_deep_forward_bend_is_kept():
+    # a stoop: trunk about 125 deg from upright for 2 s, with a 150 deg moment (shoulders below the hips)
+    df = make_clip(T=150)
+    flip_torso(df, range(50, 100), shoulder_y=.648, hip_y=.55, dx=.249)
+    flip_torso(df, range(70, 80), shoulder_y=.654, hip_y=.55, dx=.107)
+    res = apply_plausibility(df, ASPECT)
+    assert not [e for e in res.events if e["kind"] == "inverted"]
+    assert np.all(np.isfinite(col(res.df, 11)[60:90]))
+
+
+def test_short_inverted_blip_is_bridged():
+    df = flip_torso(make_clip(T=120), range(60, 63))
+    res = apply_plausibility(df, ASPECT)
+    assert any(e["kind"] == "inverted" for e in res.events)
+    assert np.all(np.isfinite(col(res.df, 11)[55:70]))   # short run bridged by the smoother
