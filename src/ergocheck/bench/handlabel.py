@@ -54,7 +54,7 @@ def angles_from_points(pts: dict, aspect: float) -> dict[str, float]:
     if "elbow" in P:
         out["upper_arm"] = flexion_vs_trunk(P["hip"] - P["shoulder"], P["elbow"] - P["shoulder"], facing, trunk_down=True)
         if "wrist" in P:
-            out["lower_arm"] = float(joint_angle(P["shoulder"], P["elbow"], P["wrist"]))
+            out["lower_arm"] = 180.0 - float(joint_angle(P["shoulder"], P["elbow"], P["wrist"]))
             if "index" in P:
                 out["wrist"] = 180.0 - float(joint_angle(P["elbow"], P["wrist"], P["index"]))
     if "knee" in P and "ankle" in P:

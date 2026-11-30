@@ -41,21 +41,23 @@ SIDE_LANDMARKS = {
 
 
 # Version of the angle maths, written to summary.json so results can be told apart.
+# 5: the lower arm (elbow) angle is FLEXION, 180 - the interior angle (0 = straight arm), the convention REBA
+#    scores (1 for 60-100 deg, else 2). Methods 1-4 wrote and scored the interior angle (180 = straight) against
+#    that band, so flexion 60 scored 2 and flexion 120 scored 1. 2D and 3D paths both say 5.
 # 4: anatomical 3D angles (angles3d.py), both sides scored, worse side used; view-aware confidences;
-#    twist / side-bend / shoulder-raise / abduction adjustments. summary.json says 4 when the 3D or hybrid
-#    path ran (angle_method_for()); the 2D path stays 3.
+#    twist / side-bend / shoulder-raise / abduction adjustments (the 3D and hybrid paths; the 2D path was 3).
 # 3: upper arm is the signed angle between the trunk line and the upper arm (flexion +, extension -), with the
 #    facing direction taken from the 2D view; before, the unsigned trunk angle was subtracted from the
 #    unsigned arm angle, so a bent trunk with a hanging arm read as extension.
 # 2: angles measured in pixel-proportional space (x scaled by width/height).
 # 1: angles on raw normalised image coordinates (distorted on non-square video).
-ANGLE_METHOD_VERSION = 4
+ANGLE_METHOD_VERSION = 5
 ANGLE_PATHS = ("2d", "3d", "hybrid", "fit3d", "hybrid_fit")
 DEFAULT_ANGLES = "hybrid_fit"  # best overall on the benchmark (PR J2a); "2d" restores the old path
 
 
 def angle_method_for(angles: str) -> int:
-    return 3 if angles == "2d" else ANGLE_METHOD_VERSION
+    return ANGLE_METHOD_VERSION
 
 
 def _get_coords(frame_df: pd.DataFrame, landmark_name: str, aspect: float = 1.0) -> np.ndarray | None:
@@ -181,10 +183,12 @@ def extract_angles_for_frame(
     if elbow is not None:
         upper_arm_deg = flexion_vs_trunk(hip - shoulder, elbow - shoulder, facing, trunk_down=True)
 
-    # Lower arm / elbow angle (needs shoulder+elbow+wrist, default 80 = neutral)
+    # Lower arm / elbow FLEXION (needs shoulder+elbow+wrist; 0 = straight arm; default 80 = neutral). REBA scores
+    # 60-100 deg of flexion as 1, so this is 180 - the interior angle (angle method 5; before, the interior angle
+    # was scored against the same band).
     lower_arm_deg = 80.0
     if elbow is not None and wrist is not None:
-        lower_arm_deg = float(joint_angle(shoulder, elbow, wrist))
+        lower_arm_deg = 180.0 - float(joint_angle(shoulder, elbow, wrist))
 
     # Wrist flexion (needs elbow+wrist+index, default 0 = neutral)
     wrist_deg = 0.0

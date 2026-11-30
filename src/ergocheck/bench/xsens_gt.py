@@ -14,7 +14,7 @@ Definitions (3D, independent of where the camera is):
   upper_arm_elev     angle between the upper arm and the trunk's downward axis (0 = hanging)
   upper_arm_flexion  sagittal component of the same, positive forward
   upper_arm_abduction frontal component, positive away from the body
-  elbow              interior angle shoulder-elbow-wrist (180 = straight), as ergo.py measures
+  elbow              flexion = 180 - interior angle shoulder-elbow-wrist (0 = straight), as ergo.py measures
   knee               180 - interior angle hip-knee-ankle (0 = straight)
   wrist              magnitude of Xsens wrist deviation + flexion (joint angle), when supplied
 """
@@ -97,7 +97,7 @@ def arm_angles(pos: dict[str, np.ndarray], side: str) -> dict[str, np.ndarray]:
         "upper_arm_elev": elev,
         "upper_arm_flexion": flex,
         "upper_arm_abduction": abd,
-        "elbow": interior_angle(sh, el, wr),
+        "elbow": 180.0 - interior_angle(sh, el, wr),
     }
 
 

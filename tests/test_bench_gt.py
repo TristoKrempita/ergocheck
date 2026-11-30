@@ -35,7 +35,7 @@ def test_arm_and_leg_angles_recovered():
     assert g["right_upper_arm"] == pytest.approx(60, abs=1e-6)
     assert g["right_upper_arm_flexion"] == pytest.approx(60, abs=1e-6)
     assert g["right_upper_arm_abduction"] == pytest.approx(0, abs=1e-6)
-    assert g["right_lower_arm"] == pytest.approx(90, abs=1e-6)  # interior angle = 180 - bend
+    assert g["right_lower_arm"] == pytest.approx(90, abs=1e-6)  # flexion = the bend (180 - interior)
     assert g["left_knee"] == pytest.approx(40, abs=1e-6)
     assert g["neck"] == pytest.approx(25, abs=1e-6)
     g = synthetic.gt_from_skeleton(synthetic.skeleton(synthetic.Pose(arm_elev=70, arm_az=90)), 0.0)
