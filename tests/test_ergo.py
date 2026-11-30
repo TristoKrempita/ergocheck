@@ -153,7 +153,7 @@ class TestScoreAllFrames:
             lm = _upright_landmarks()
             frames.append(_make_frame(lm, frame_idx=i))
         df = pd.concat(frames, ignore_index=True)
-        result = score_all_frames(df)
+        result = score_all_frames(df, angles="2d")
         assert len(result) == 5
         assert "reba_final" in result.columns
         assert "risk_level" in result.columns
@@ -169,13 +169,13 @@ class TestScoreAllFrames:
         frames.append(_make_frame(lm, frame_idx=3))
         frames.append(_make_frame(_upright_landmarks(), frame_idx=4))
         df = pd.concat(frames, ignore_index=True)
-        result = score_all_frames(df)
+        result = score_all_frames(df, angles="2d")
         assert len(result) == 5  # frame 3 interpolated from nearest
         assert bool(result[result["frame_idx"] == 3]["interpolated"].iloc[0]) is True
 
     def test_empty_df(self):
         df = pd.DataFrame(columns=["frame_idx", "landmark_name", "img_x", "img_y", "img_visibility"])
-        result = score_all_frames(df)
+        result = score_all_frames(df, angles="2d")
         assert len(result) == 0
 
     def test_uses_visible_side(self):
@@ -184,7 +184,7 @@ class TestScoreAllFrames:
             lm = _upright_landmarks("left")
             frames.append(_make_frame(lm, frame_idx=i, primary_side="left"))
         df = pd.concat(frames, ignore_index=True)
-        result = score_all_frames(df)
+        result = score_all_frames(df, angles="2d")
         assert len(result) == 3
 
 

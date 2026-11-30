@@ -102,10 +102,41 @@ def reba_pairs(run: ClipRun) -> pd.DataFrame:
             neck_deg=vals["neck"], trunk_deg=vals["trunk"], knee_deg=vals["knee"],
             upper_arm_deg=vals["upper_arm"], lower_arm_deg=vals["lower_arm"], wrist_deg=vals["wrist"],
         )
+        full = _gt_full_reba(g)
         rec.append({"clip": clip.id, "frame_idx": fi, "pred": row["reba_final"], "gt": r.final,
                     "pred_level": row["risk_level"] and int(_LEVEL[row["risk_level"]]),
-                    "gt_level": int(r.risk_level)})
+                    "gt_level": int(r.risk_level),
+                    "gt_full": full.final if full is not None else np.nan,
+                    "gt_full_level": int(full.risk_level) if full is not None else np.nan})
     return pd.DataFrame(rec)
+
+
+GT_ADJ = {"twist": 20.0, "side_bend": 20.0, "abduction": 30.0}  # same cut-offs as ergo3d
+
+
+def _gt_full_reba(g):
+    """Fuller reference: both sides scored, the worse one kept, with the adjustments the ground truth can
+    supply (trunk twist, trunk side-bend, upper-arm abduction). Neck twist / side-bend and shoulder
+    raise have no ground truth, so they are not applied here."""
+    from ergocheck.reba import compute_reba
+
+    try:
+        twisted = abs(g["trunk_twist"]) > GT_ADJ["twist"]
+        bent = abs(g["trunk_side_bend_isb"]) > GT_ADJ["side_bend"]
+        best = None
+        for sd in ("left", "right"):
+            ua = g[f"{sd}_upper_arm"]
+            r = compute_reba(
+                neck_deg=g["neck"], trunk_deg=g["trunk"], knee_deg=g[f"{sd}_knee"], upper_arm_deg=ua,
+                lower_arm_deg=g[f"{sd}_lower_arm"], wrist_deg=g[f"{sd}_wrist"],
+                trunk_twisted=bool(twisted), trunk_side_bent=bool(bent),
+                upper_arm_abducted=bool(g[f"{sd}_upper_arm_abduction_isb"] > GT_ADJ["abduction"] and abs(ua) > 20),
+            )
+            if best is None or r.final > best.final:
+                best = r
+        return best
+    except KeyError:
+        return None
 
 
 _LEVEL = {"NEGLIGIBLE": 1, "LOW": 2, "MEDIUM": 3, "HIGH": 4, "VERY_HIGH": 5}

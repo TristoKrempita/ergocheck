@@ -259,6 +259,48 @@ def _draw_ergo_hud(
     cv2.rectangle(frame_bgr, (0, bar_y - 3), (bar_w, bar_y), color, -1)
 
 
+def _draw_angles_panel(frame_bgr: np.ndarray, row) -> None:
+    """Right-hand panel with the 3D path's angles: trunk / neck, then both sides (worse side marked *).
+    A value with confidence below 0.5 is shown in grey with a trailing ?."""
+    if "view_deg" not in row.index:
+        return
+    h, w = frame_bgr.shape[:2]
+    low = set(str(row.get("angles_low_conf", "") or "").split(","))
+    used = row.get("side_used")
+
+    def num(key, name=None, signed=False):
+        v = row.get(key)
+        if v is None or not np.isfinite(float(v)):
+            return "-", True
+        txt = f"{float(v):+.0f}" if signed else f"{float(v):.0f}"
+        bad = name in low
+        return txt + ("?" if bad else ""), bad
+
+    lines = []
+    view = row.get("view_deg")
+    lines.append((f"view {float(view):.0f} deg" if np.isfinite(float(view)) else "view ?", False))
+    t, b1 = num("angle_trunk_flexion_deg", "trunk", True)
+    sb, b2 = num("angle_trunk_side_bend_deg", None, True)
+    tw, b3 = num("angle_trunk_twist_deg", None, True)
+    lines.append((f"trunk {t} side {sb} twist {tw}", b1))
+    n, b4 = num("angle_neck_deg", "neck", True)
+    lines.append((f"neck {n}", b4))
+    for sd in ("left", "right"):
+        ua, b5 = num(f"angle_{sd}_upper_arm_deg", "upper_arm", True)
+        ab, _ = num(f"angle_{sd}_upper_arm_abduction_deg", None, True)
+        sr, _ = num(f"angle_{sd}_shoulder_raise_deg", None, True)
+        el, _ = num(f"angle_{sd}_lower_arm_deg", "lower_arm")
+        kn, _ = num(f"angle_{sd}_knee_deg", "knee")
+        mark = "*" if sd == used else " "
+        lines.append((f"{mark}{sd[0].upper()} arm {ua} abd {ab} sh {sr} elb {el} knee {kn}", b5))
+    y = 30
+    font = cv2.FONT_HERSHEY_SIMPLEX
+    for txt, grey in lines:
+        (tw_, th_), _ = cv2.getTextSize(txt, font, 0.45, 1)
+        _draw_text_with_bg(frame_bgr, txt, (max(w - tw_ - 14, 0), y), scale=0.45)
+        y += 20
+
+
 def draw_risk_skeleton(
     frame_bgr: np.ndarray,
     landmarks_for_frame: pd.DataFrame,
@@ -342,6 +384,7 @@ def render_ergo_video(
                     frame_num=idx,
                     total_frames=total,
                 )
+                _draw_angles_panel(frame_bgr, score_row)
 
             yield frame_bgr
             if (idx + 1) % 200 == 0:

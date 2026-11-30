@@ -67,7 +67,8 @@ def trunk_angles(pos: dict[str, np.ndarray]) -> dict[str, np.ndarray]:
     sh_line = _horiz(pos["RightUpperArm"] - pos["LeftUpperArm"])
     cross_z = np.cross(f["right"], sh_line)[..., 2]
     twist = np.degrees(np.arctan2(cross_z, np.sum(f["right"] * sh_line, -1)))
-    return {"trunk_flexion": flex, "trunk_side_bend": side, "trunk_twist": twist}
+    side_isb = np.degrees(np.arcsin(np.clip(np.sum(f["trunk"] * f["right"], -1), -1, 1)))
+    return {"trunk_flexion": flex, "trunk_side_bend": side, "trunk_twist": twist, "trunk_side_bend_isb": side_isb}
 
 
 def neck_flexion(pos: dict[str, np.ndarray]) -> np.ndarray:
@@ -90,7 +91,9 @@ def arm_angles(pos: dict[str, np.ndarray], side: str) -> dict[str, np.ndarray]:
     flex = np.degrees(np.arctan2(np.sum(a * fwd_t, -1), a_down))
     lateral = np.sum(a * right_t, -1) * (1.0 if side == "right" else -1.0)
     abd = np.degrees(np.arctan2(lateral, a_down))
+    abd_isb = np.degrees(np.arcsin(np.clip(np.sum(a * right_t, -1) * (1.0 if side == "right" else -1.0), -1, 1)))
     return {
+        "upper_arm_abduction_isb": abd_isb,
         "upper_arm_elev": elev,
         "upper_arm_flexion": flex,
         "upper_arm_abduction": abd,

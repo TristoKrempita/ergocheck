@@ -151,7 +151,7 @@ def test_score_all_frames_flags_not_measured_columns():
     df = make_clip(T=60)
     drop = list(range(20, 24)) + list(range(40, 60))
     df.loc[df.landmark_id.isin([13, 14, 15, 16]) & df.frame_idx.isin(drop), ["img_x", "img_y"]] = np.nan
-    s = score_all_frames(df)
+    s = score_all_frames(df, angles="2d")
     assert {"side_used", "angles_not_measured", "angles_held"} <= set(s.columns)
     s = s.fillna({"angles_not_measured": "", "angles_held": ""})
     assert "upper_arm" in s.loc[s.frame_idx == 21, "angles_held"].iloc[0]

@@ -189,7 +189,7 @@ def _world(pos: dict[str, np.ndarray], yaw_deg: float) -> dict[str, tuple[float,
     out = {}
     for k, v in pos.items():
         w = Rz @ (v - np.array([0, 0, 0.95]))
-        out[k] = (w[0], -w[2], -w[1])  # x right, y down, z towards the camera
+        out[k] = (w[0], -w[2], w[1])  # x right, y down, z away from the camera (a proper rotation, like MediaPipe)
     return out
 
 

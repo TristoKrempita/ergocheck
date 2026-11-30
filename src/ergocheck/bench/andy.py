@@ -228,6 +228,7 @@ def gt_frame_table(xs: pd.DataFrame) -> pd.DataFrame:
     t["trunk_flexion"] = ang["trunk_flexion"]
     t["trunk_side_bend"] = ang["trunk_side_bend"]
     t["trunk_twist"] = ang["trunk_twist"]
+    t["trunk_side_bend_isb"] = ang["trunk_side_bend_isb"]
     # neck: Xsens N-pose-calibrated joint angles (T1C7 + C1Head); the position-based neck axis
     # carries a ~10-25 deg natural forward-head offset that no 2D method sees as flexion
     t["neck"] = xs["ja_neck_z"].to_numpy(dtype=float)
@@ -236,6 +237,7 @@ def gt_frame_table(xs: pd.DataFrame) -> pd.DataFrame:
         t[f"{side}_upper_arm"] = ang[f"{side}_upper_arm_elev"]
         t[f"{side}_upper_arm_flexion"] = ang[f"{side}_upper_arm_flexion"]
         t[f"{side}_upper_arm_abduction"] = ang[f"{side}_upper_arm_abduction"]
+        t[f"{side}_upper_arm_abduction_isb"] = ang[f"{side}_upper_arm_abduction_isb"]
         t[f"{side}_lower_arm"] = ang[f"{side}_elbow"]
         t[f"{side}_wrist"] = ang[f"{side}_wrist"]
         t[f"{side}_knee"] = ang[f"{side}_knee"]
