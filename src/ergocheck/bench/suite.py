@@ -139,6 +139,8 @@ def run_suite(datasets: list[str], subset: str = "quick", pipelines: list[str] |
             if all_reba:
                 rb = pd.concat(all_reba, ignore_index=True)
                 entry["reba"] = M.reba_agreement(rb["pred"], rb["gt"], rb["pred_level"], rb["gt_level"])
+                if "gt_full" in rb and rb["gt_full"].notna().any():
+                    entry["reba_full"] = M.reba_agreement(rb["pred"], rb["gt_full"], rb["pred_level"], rb["gt_full_level"])
             if gl:
                 keys = [k for k in gl[0] if isinstance(gl[0][k], (int, float))]
                 tot = {k: float(np.nansum([g.get(k, 0) for g in gl])) for k in keys}

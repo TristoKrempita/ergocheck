@@ -41,12 +41,21 @@ SIDE_LANDMARKS = {
 
 
 # Version of the angle maths, written to summary.json so results can be told apart.
+# 4: anatomical 3D angles (angles3d.py), both sides scored, worse side used; view-aware confidences;
+#    twist / side-bend / shoulder-raise / abduction adjustments. summary.json says 4 when the 3D or hybrid
+#    path ran (angle_method_for()); the 2D path stays 3.
 # 3: upper arm is the signed angle between the trunk line and the upper arm (flexion +, extension -), with the
 #    facing direction taken from the 2D view; before, the unsigned trunk angle was subtracted from the
 #    unsigned arm angle, so a bent trunk with a hanging arm read as extension.
 # 2: angles measured in pixel-proportional space (x scaled by width/height).
 # 1: angles on raw normalised image coordinates (distorted on non-square video).
-ANGLE_METHOD_VERSION = 3
+ANGLE_METHOD_VERSION = 4
+ANGLE_PATHS = ("2d", "3d", "hybrid", "fit3d", "hybrid_fit")
+DEFAULT_ANGLES = "hybrid_fit"  # best overall on the benchmark (PR J2a); "2d" restores the old path
+
+
+def angle_method_for(angles: str) -> int:
+    return 3 if angles == "2d" else ANGLE_METHOD_VERSION
 
 
 def _get_coords(frame_df: pd.DataFrame, landmark_name: str, aspect: float = 1.0) -> np.ndarray | None:
@@ -287,8 +296,30 @@ def score_all_frames(
     load_kg: float = 0.0,
     grip: str = "good",
     aspect: float = 1.0,
+    angles: str = DEFAULT_ANGLES,
 ) -> pd.DataFrame:
-    """Compute per-frame REBA scores from a full landmark DataFrame.
+    """Per-frame REBA scores; `angles` picks the angle path: "2d" (image-plane angles, one side),
+    "3d" (anatomical angles from the 3D body geometry, both sides, worse side scored; see angles3d.py)
+    or "hybrid" (3D, with 2D knee / wrist and the 2D neck in side views). "fit3d" / "hybrid_fit" are the same
+    two with the 3D points taken from the kinematic body fit (fit3d.py) instead of the raw MediaPipe world
+    landmarks. Same columns either way, plus the 3D path's extra columns."""
+    if angles not in ANGLE_PATHS:
+        raise ValueError(f"angles must be one of {ANGLE_PATHS}")
+    if angles != "2d":
+        from ergocheck.ergo3d import score_all_frames_3d
+
+        return score_all_frames_3d(landmarks_df, load_kg, grip, aspect, hybrid=angles.startswith("hybrid"),
+                                   source="fit" if angles.endswith("fit3d") or angles == "hybrid_fit" else "world")
+    return _score_all_frames_2d(landmarks_df, load_kg, grip, aspect)
+
+
+def _score_all_frames_2d(
+    landmarks_df: pd.DataFrame,
+    load_kg: float = 0.0,
+    grip: str = "good",
+    aspect: float = 1.0,
+) -> pd.DataFrame:
+    """Compute per-frame REBA scores from a full landmark DataFrame (2D image-plane angles).
 
     Returns a DataFrame with columns: frame_idx, reba_final, risk_level,
     neck, trunk, legs, upper_arm, lower_arm, wrist, plus the raw angles.

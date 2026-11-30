@@ -27,6 +27,8 @@ def _main() -> None:
 
 DEFAULT_MAX_DURATION_S = 600.0
 
+from ergocheck.ergo import ANGLE_PATHS, DEFAULT_ANGLES  # noqa: E402
+
 
 def _check_duration(meta, max_duration: float) -> None:
     """Exit with a clear error if the video is longer than max_duration seconds."""
@@ -283,6 +285,7 @@ def ergo(
     max_duration: Annotated[float, typer.Option(help="Reject videos longer than this many seconds")] = DEFAULT_MAX_DURATION_S,
     plausibility: Annotated[bool, typer.Option("--plausibility/--no-plausibility", help="Temporal plausibility layer: outlier rejection, Kalman smoother, suspicious.json (replaces --smoother)")] = True,
     fit3d: Annotated[bool, typer.Option("--fit3d/--no-fit3d", help="Experimental: fit a 3D kinematic body model and write landmarks_fit3d.parquet (metres, y up; conf column)")] = False,
+    angles: Annotated[str, typer.Option(help="Angle path: 3d (anatomical 3D angles, both sides), 2d (image-plane angles, one side) hybrid (3D, with 2D knee/wrist and side-view neck), fit3d or hybrid_fit (the same on the kinematic body fit)")] = DEFAULT_ANGLES,
     verbose: Annotated[bool, typer.Option("--verbose", "-v")] = False,
 ) -> None:
     """Run an ergonomic assessment (REBA) on a workplace task video."""
@@ -297,11 +300,13 @@ def ergo(
     if assessment != "reba":
         typer.echo(f"Error: unknown assessment '{assessment}'. Available: reba", err=True)
         raise typer.Exit(1)
+    if angles not in ANGLE_PATHS:
+        raise typer.BadParameter(f"--angles must be one of: {', '.join(ANGLE_PATHS)}")
 
     from ergocheck.annotate import render_ergo_video
     from ergocheck.faces import read_faces
     from ergocheck.clean import clean_landmarks
-    from ergocheck.ergo import ANGLE_METHOD_VERSION, count_scored_frames, score_all_frames
+    from ergocheck.ergo import angle_method_for, count_scored_frames, score_all_frames
     from ergocheck.ingest import prepare_video
     from ergocheck.pose import estimate_subject_poses, save_landmarks, write_subjects
     from ergocheck.report import generate_ergo_report
@@ -364,7 +369,7 @@ def ergo(
 
     # 4. REBA scoring
     logger.info("Step 4/5: Computing REBA scores...")
-    scores_df = score_all_frames(cleaned_df, load_kg=load_kg, grip=grip, aspect=meta.aspect)
+    scores_df = score_all_frames(cleaned_df, load_kg=load_kg, grip=grip, aspect=meta.aspect, angles=angles)
 
     if scores_df.empty:
         typer.echo("Error: could not score any frames (landmark visibility too low?)", err=True)
@@ -418,7 +423,8 @@ def ergo(
         "frames_total": frames_total,
         "frames_scored": frames_scored,
         "aspect": round(meta.aspect, 6),
-        "angle_method": ANGLE_METHOD_VERSION,
+        "angle_method": angle_method_for(angles),
+        "angles": angles,
         "subject": {"id": selection.chosen_id, "method": selection.method, "reason": selection.reason},
         "side_scored": {
             "primary": str(scores_df["side_used"].mode().iloc[0]),

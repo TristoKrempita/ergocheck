@@ -73,11 +73,15 @@ def landmarks_for(clip: Clip, pose: str = "default", refresh: bool = False) -> t
 # ---------------------------------------------------------------------------
 # Pipelines: raw landmarks -> per-frame score table (what reba_scores.csv holds)
 # ---------------------------------------------------------------------------
-def _score(cleaned: pd.DataFrame, aspect: float) -> tuple[pd.DataFrame, pd.DataFrame]:
+def _score(cleaned: pd.DataFrame, aspect: float, angles: str | None = "2d") -> tuple[pd.DataFrame, pd.DataFrame]:
+    """The named pipelines pin their angle path ("2d" = the image-plane angles, so old and new commits stay
+    comparable); angles=None uses whatever the engine defaults to."""
     from ergocheck.ergo import score_all_frames
 
     try:
-        return cleaned, score_all_frames(cleaned, aspect=aspect)
+        if angles is None or angles == "2d" and "angles" not in score_all_frames.__code__.co_varnames:
+            return cleaned, score_all_frames(cleaned, aspect=aspect)  # older commits: no `angles` argument
+        return cleaned, score_all_frames(cleaned, aspect=aspect, angles=angles)
     except TypeError:  # commits before the aspect fix: no aspect argument
         return cleaned, score_all_frames(cleaned)
 
@@ -107,7 +111,47 @@ def pipeline_plausibility(lm: pd.DataFrame, aspect: float):
     return _score(apply_plausibility(lm, aspect).df, aspect)
 
 
+def pipeline_plaus_3d(lm: pd.DataFrame, aspect: float):
+    """Plausibility layer + anatomical 3D angles, both sides (stage 2a)."""
+    from ergocheck.plausibility import apply_plausibility
+
+    return _score(apply_plausibility(lm, aspect).df, aspect, "3d")
+
+
+def pipeline_plaus_default(lm: pd.DataFrame, aspect: float):
+    """Plausibility layer + the engine's default angle path (what `ergocheck ergo` does)."""
+    from ergocheck.plausibility import apply_plausibility
+
+    return _score(apply_plausibility(lm, aspect).df, aspect, None)
+
+
+def pipeline_plaus_hybrid(lm: pd.DataFrame, aspect: float):
+    """Plausibility layer + 3D angles with the 2D sagittal angles in side views."""
+    from ergocheck.plausibility import apply_plausibility
+
+    return _score(apply_plausibility(lm, aspect).df, aspect, "hybrid")
+
+
+def pipeline_plaus_fit3d(lm: pd.DataFrame, aspect: float):
+    """Plausibility layer + anatomical angles on the kinematic body fit (stage 2b)."""
+    from ergocheck.plausibility import apply_plausibility
+
+    return _score(apply_plausibility(lm, aspect).df, aspect, "fit3d")
+
+
+def pipeline_plaus_hybrid_fit(lm: pd.DataFrame, aspect: float):
+    """Plausibility layer + hybrid angles with the fitted 3D points."""
+    from ergocheck.plausibility import apply_plausibility
+
+    return _score(apply_plausibility(lm, aspect).df, aspect, "hybrid_fit")
+
+
 PIPELINES = {
+    "plaus_fit3d": pipeline_plaus_fit3d,
+    "plaus_hybrid_fit": pipeline_plaus_hybrid_fit,
+    "plaus_default": pipeline_plaus_default,
+    "plaus_3d": pipeline_plaus_3d,
+    "plaus_hybrid": pipeline_plaus_hybrid,
     "savgol": pipeline_savgol,
     "plausibility": pipeline_plausibility,
     "one_euro": pipeline_one_euro,

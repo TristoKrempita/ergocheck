@@ -58,6 +58,15 @@ def render_run(key: str, r: dict) -> list[str]:
                 f"| {rb['n']} | {_f(rb['score_exact'], pct=True)} | {_f(rb['score_within1'], pct=True)} | "
                 f"{_f(rb['score_mae'], 2)} | {_sgn(rb['score_bias'], 2)} | {_f(rb['level_exact'], pct=True)} | "
                 f"{_f(rb['kappa_lin'], 2)} | {_f(rb['kappa_quad'], 2)} |", ""]
+    rf = r.get("reba_full")
+    if rf and rf.get("n"):
+        out += ["### REBA agreement vs the full reference (both sides, worse side, with the trunk twist / side-bend / "
+                "arm-abduction adjustments the ground truth supplies)", "",
+                "| frames | score exact | within +-1 | score MAE | score bias | risk level exact | "
+                "weighted kappa (linear) | weighted kappa (quadratic) |", "|---|---|---|---|---|---|---|---|",
+                f"| {rf['n']} | {_f(rf['score_exact'], pct=True)} | {_f(rf['score_within1'], pct=True)} | "
+                f"{_f(rf['score_mae'], 2)} | {_sgn(rf['score_bias'], 2)} | {_f(rf['level_exact'], pct=True)} | "
+                f"{_f(rf['kappa_lin'], 2)} | {_f(rf['kappa_quad'], 2)} |", ""]
     st = r.get("strata", {})
     for dim, title in (("view", "view angle (0 = frontal, 90 = side)"), ("visibility", "landmark visibility"),
                        ("resolution", "resolution")):

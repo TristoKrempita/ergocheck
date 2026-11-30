@@ -61,6 +61,7 @@ uv run ergocheck ergo path\to\task_video.mp4
 --out PATH        Output directory (default: out/)
 --smoother TEXT    Landmark smoother: savgol or one_euro (default: savgol; only used with --no-plausibility)
 --plausibility/--no-plausibility  Temporal plausibility layer (default: on)
+--angles TEXT     Angle path: hybrid_fit (default), fit3d, hybrid, 3d or 2d; see "3D anatomical angles" below
 --subject TEXT    Person to analyse: auto, largest, or a track id (default: auto)
 --subject-point X,Y  Pick the person at normalised image coords (0-1), e.g. 0.4,0.6
 --subject-time SEC   Time for --subject-point (default: each person's first visible frame)
@@ -68,6 +69,14 @@ uv run ergocheck ergo path\to\task_video.mp4
 --num-poses INT   Max people detected per frame, 1-4 (default: 4)
 -v/--verbose      Debug logging
 ```
+
+### 3D anatomical angles (`--angles`, angle method 4)
+
+`--angles 3d` measures the ergonomic angles on the 3D body geometry (MediaPipe world landmarks, converted to a body frame x = left, y = up, z = forward) instead of in the image plane, scores **both sides** on every frame and reports the one with the higher REBA score (`side_used`). `--angles 2d` is the old image-plane path (angle method 3, one side). `--angles hybrid` is 3D with the 2D knee and wrist angles, and the 2D neck angle in side views, where those beat the raw-landmark 3D ones on the benchmark. `fit3d` and `hybrid_fit` (default) take the 3D points from the kinematic body fit (`fit3d.py`) instead of the raw MediaPipe world landmarks. `src/ergocheck/angles3d.py` documents every angle definition (ISB-style trunk and neck flexion / lateral bend / twist against the pelvis and thorax frames, upper arm elevation / flexion / abduction against the thorax, shoulder raise, elbow, knee). `angles3d.anatomical_angles(points3d, conf, view_deg)` takes any (33, 3) body-frame joint array, so a fitted skeleton can replace the raw landmarks.
+
+Each angle gets a confidence (0..1): the lowest joint visibility it uses times a camera-view factor (sagittal flexion needs a side-ish view, trunk twist needs the shoulder and hip lines along the camera axis, lateral bend and shoulder raise a frontal-ish view). The REBA adjustments (trunk / neck twist and side-bend, shoulder raised, arm abducted, +1 each) only apply when their own confidence is at least 0.5. A trunk reading beyond 110 degrees (an upside-down detection) is not scored.
+
+`reba_scores.csv` new columns (all append-only): `view_deg` (camera view, 0 frontal to 90 side), `angle_source`, `angle_trunk_flexion_deg` (signed), `angle_trunk_side_bend_deg`, `angle_trunk_twist_deg`, `angle_neck_side_bend_deg`, `angle_neck_twist_deg`, `angle_shoulder_raise_deg`, `angle_upper_arm_abduction_deg`, per side `angle_{left,right}_{upper_arm,lower_arm,wrist,knee,shoulder_raise,upper_arm_abduction}_deg` and `{left,right}_reba_final`, adjustments `adj_{trunk_twisted,trunk_side_bent,neck_twisted,neck_side_bent,shoulder_raised,upper_arm_abducted}` (0/1, selected side), confidences `conf_{trunk,neck,upper_arm,lower_arm,wrist,knee,trunk_side_bend,trunk_twist,neck_side_bend,neck_twist}` and `angles_low_conf` (angles under 0.5). The existing `angle_*_deg` columns hold the scored side's values; `angle_upper_arm_deg` is the elevation against the trunk (negative behind it). `summary.json` has `angle_method` 4 and `angles`.
 
 ### Temporal plausibility layer and `suspicious.json`
 

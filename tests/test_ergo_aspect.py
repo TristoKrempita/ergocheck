@@ -78,7 +78,7 @@ def test_score_all_frames_uses_aspect():
     df = _frame(w, h, {
         "right_shoulder": s, "right_hip": (s[0], s[1] + 400), "right_elbow": (s[0] + 100, s[1] + 100),
     })
-    out = score_all_frames(df, aspect=w / h)
+    out = score_all_frames(df, aspect=w / h, angles="2d")
     assert out["angle_upper_arm_deg"].iloc[0] == pytest.approx(45, abs=0.01)
 
 
