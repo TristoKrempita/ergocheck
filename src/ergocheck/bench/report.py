@@ -9,7 +9,7 @@ from ergocheck.bench.metrics import JOINT_FLAG_TEXT
 JOINT_ORDER = ["trunk", "neck", "upper_arm", "lower_arm", "wrist", "knee"]
 JOINT_LABEL = {
     "trunk": "Trunk flexion", "neck": "Neck flexion", "upper_arm": "Upper-arm elevation",
-    "lower_arm": "Elbow (interior angle)", "wrist": "Wrist deflection", "knee": "Knee flexion",
+    "lower_arm": "Elbow (flexion)", "wrist": "Wrist deflection", "knee": "Knee flexion",
 }
 
 

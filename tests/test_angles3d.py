@@ -154,8 +154,8 @@ def test_shoulder_raise_elbow_knee(nu):
     a = angles_of(pose(tilt=12, elbow_l=70, elbow_r=150, knee_l=40, knee_r=5), nu)[0]["angles"]
     assert a["left_shoulder_raise"] == pytest.approx(12, abs=0.01)
     assert a["right_shoulder_raise"] == pytest.approx(-12, abs=0.01)
-    assert a["left_elbow"] == pytest.approx(70, abs=0.01)
-    assert a["right_elbow"] == pytest.approx(150, abs=0.01)
+    assert a["left_elbow"] == pytest.approx(110, abs=0.01)  # flexion = 180 - interior (70)
+    assert a["right_elbow"] == pytest.approx(30, abs=0.01)
     assert a["left_knee"] == pytest.approx(40, abs=0.01)
     assert a["right_knee"] == pytest.approx(5, abs=0.01)
 

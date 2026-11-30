@@ -123,12 +123,8 @@ TABLE_C = np.array([
 # --- Segment scoring functions ---
 
 def score_neck(flexion_deg: float, is_twisted: bool = False, is_side_bent: bool = False) -> int:
-    if flexion_deg < 0:  # extension
-        score = 2
-    elif flexion_deg <= 20:
-        score = 1
-    else:
-        score = 2
+    # A value exactly on a cut-point takes the higher score (same rule as the platform's Go/TS engines)
+    score = 2 if flexion_deg < 0 or flexion_deg >= 20 else 1
     if is_twisted:
         score += 1
     if is_side_bent:
@@ -137,19 +133,15 @@ def score_neck(flexion_deg: float, is_twisted: bool = False, is_side_bent: bool 
 
 
 def score_trunk(flexion_deg: float, is_twisted: bool = False, is_side_bent: bool = False) -> int:
-    abs_flex = abs(flexion_deg)
-    if abs_flex < 1:
+    # Exactly on a cut-point takes the higher score; +-1 deg of upright is score 1
+    if abs(flexion_deg) < 1:
         score = 1
-    elif flexion_deg < 0 and abs_flex <= 20:  # extension
-        score = 2
-    elif flexion_deg >= 0 and abs_flex <= 20:
-        score = 2
-    elif flexion_deg >= 0 and abs_flex <= 60:
+    elif flexion_deg <= -20 or 20 <= flexion_deg < 60:
         score = 3
-    elif flexion_deg < 0 and abs_flex > 20:  # extension > 20
-        score = 3
-    else:
+    elif flexion_deg >= 60:
         score = 4
+    else:
+        score = 2
     if is_twisted:
         score += 1
     if is_side_bent:
@@ -172,14 +164,14 @@ def score_upper_arm(
     is_shoulder_raised: bool = False,
     is_supported: bool = False,
 ) -> int:
-    if -20 <= flexion_deg <= 20:
-        score = 1
-    elif flexion_deg < -20 or (20 < flexion_deg <= 45):
-        score = 2
-    elif 45 < flexion_deg <= 90:
-        score = 3
-    else:
+    if flexion_deg >= 90:
         score = 4
+    elif flexion_deg >= 45:
+        score = 3
+    elif flexion_deg >= 20 or flexion_deg <= -20:
+        score = 2
+    else:
+        score = 1
     if is_shoulder_raised:
         score += 1
     if is_abducted:
@@ -190,13 +182,14 @@ def score_upper_arm(
 
 
 def score_lower_arm(flexion_deg: float) -> int:
-    if 60 <= flexion_deg <= 100:
+    # Elbow flexion strictly between the cut-points scores 1; exactly 60 or 100 takes the higher score
+    if 60 < flexion_deg < 100:
         return 1
     return 2
 
 
 def score_wrist(flexion_deg: float, is_deviated: bool = False) -> int:
-    if abs(flexion_deg) <= 15:
+    if abs(flexion_deg) < 15:
         score = 1
     else:
         score = 2

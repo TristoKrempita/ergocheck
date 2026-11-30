@@ -1,0 +1,8127 @@
+{
+ "description": "Shared REBA vectors for internal/reba (Go) and web/src/lib/reba.ts. 'expect' is a subset match. Load/coupling/activity and random expectations come from the Python CLI reference (formcheck ergocheck.reba); boundary cases are hand-written.",
+ "cases": [
+  {
+   "name": "trunk_upright_0",
+   "input": {
+    "trunk_deg": 0.0,
+    "neck_deg": 10.0,
+    "knee_deg": 10.0,
+    "upper_arm_deg": 10.0,
+    "lower_arm_deg": 80.0,
+    "wrist_deg": 0.0,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 0.0,
+    "shock": false,
+    "coupling": "good",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "trunk": 1
+    }
+   }
+  },
+  {
+   "name": "trunk_neg_0_5",
+   "input": {
+    "trunk_deg": -0.5,
+    "neck_deg": 10.0,
+    "knee_deg": 10.0,
+    "upper_arm_deg": 10.0,
+    "lower_arm_deg": 80.0,
+    "wrist_deg": 0.0,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 0.0,
+    "shock": false,
+    "coupling": "good",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "trunk": 1
+    }
+   }
+  },
+  {
+   "name": "trunk_1",
+   "input": {
+    "trunk_deg": 1.0,
+    "neck_deg": 10.0,
+    "knee_deg": 10.0,
+    "upper_arm_deg": 10.0,
+    "lower_arm_deg": 80.0,
+    "wrist_deg": 0.0,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 0.0,
+    "shock": false,
+    "coupling": "good",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "trunk": 2
+    }
+   }
+  },
+  {
+   "name": "trunk_19_99",
+   "input": {
+    "trunk_deg": 19.99,
+    "neck_deg": 10.0,
+    "knee_deg": 10.0,
+    "upper_arm_deg": 10.0,
+    "lower_arm_deg": 80.0,
+    "wrist_deg": 0.0,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 0.0,
+    "shock": false,
+    "coupling": "good",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "trunk": 2
+    }
+   }
+  },
+  {
+   "name": "trunk_20",
+   "input": {
+    "trunk_deg": 20.0,
+    "neck_deg": 10.0,
+    "knee_deg": 10.0,
+    "upper_arm_deg": 10.0,
+    "lower_arm_deg": 80.0,
+    "wrist_deg": 0.0,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 0.0,
+    "shock": false,
+    "coupling": "good",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "trunk": 3
+    }
+   }
+  },
+  {
+   "name": "trunk_59_99",
+   "input": {
+    "trunk_deg": 59.99,
+    "neck_deg": 10.0,
+    "knee_deg": 10.0,
+    "upper_arm_deg": 10.0,
+    "lower_arm_deg": 80.0,
+    "wrist_deg": 0.0,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 0.0,
+    "shock": false,
+    "coupling": "good",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "trunk": 3
+    }
+   }
+  },
+  {
+   "name": "trunk_60",
+   "input": {
+    "trunk_deg": 60.0,
+    "neck_deg": 10.0,
+    "knee_deg": 10.0,
+    "upper_arm_deg": 10.0,
+    "lower_arm_deg": 80.0,
+    "wrist_deg": 0.0,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 0.0,
+    "shock": false,
+    "coupling": "good",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "trunk": 4
+    }
+   }
+  },
+  {
+   "name": "trunk_ext_neg19",
+   "input": {
+    "trunk_deg": -19.0,
+    "neck_deg": 10.0,
+    "knee_deg": 10.0,
+    "upper_arm_deg": 10.0,
+    "lower_arm_deg": 80.0,
+    "wrist_deg": 0.0,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 0.0,
+    "shock": false,
+    "coupling": "good",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "trunk": 2
+    }
+   }
+  },
+  {
+   "name": "trunk_ext_neg20",
+   "input": {
+    "trunk_deg": -20.0,
+    "neck_deg": 10.0,
+    "knee_deg": 10.0,
+    "upper_arm_deg": 10.0,
+    "lower_arm_deg": 80.0,
+    "wrist_deg": 0.0,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 0.0,
+    "shock": false,
+    "coupling": "good",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "trunk": 3
+    }
+   }
+  },
+  {
+   "name": "neck_0",
+   "input": {
+    "trunk_deg": 10.0,
+    "neck_deg": 0.0,
+    "knee_deg": 10.0,
+    "upper_arm_deg": 10.0,
+    "lower_arm_deg": 80.0,
+    "wrist_deg": 0.0,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 0.0,
+    "shock": false,
+    "coupling": "good",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 1
+    }
+   }
+  },
+  {
+   "name": "neck_19_99",
+   "input": {
+    "trunk_deg": 10.0,
+    "neck_deg": 19.99,
+    "knee_deg": 10.0,
+    "upper_arm_deg": 10.0,
+    "lower_arm_deg": 80.0,
+    "wrist_deg": 0.0,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 0.0,
+    "shock": false,
+    "coupling": "good",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 1
+    }
+   }
+  },
+  {
+   "name": "neck_20",
+   "input": {
+    "trunk_deg": 10.0,
+    "neck_deg": 20.0,
+    "knee_deg": 10.0,
+    "upper_arm_deg": 10.0,
+    "lower_arm_deg": 80.0,
+    "wrist_deg": 0.0,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 0.0,
+    "shock": false,
+    "coupling": "good",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 2
+    }
+   }
+  },
+  {
+   "name": "neck_ext",
+   "input": {
+    "trunk_deg": 10.0,
+    "neck_deg": -5.0,
+    "knee_deg": 10.0,
+    "upper_arm_deg": 10.0,
+    "lower_arm_deg": 80.0,
+    "wrist_deg": 0.0,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 0.0,
+    "shock": false,
+    "coupling": "good",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 2
+    }
+   }
+  },
+  {
+   "name": "knee_29_99",
+   "input": {
+    "trunk_deg": 10.0,
+    "neck_deg": 10.0,
+    "knee_deg": 29.99,
+    "upper_arm_deg": 10.0,
+    "lower_arm_deg": 80.0,
+    "wrist_deg": 0.0,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 0.0,
+    "shock": false,
+    "coupling": "good",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "legs": 1
+    }
+   }
+  },
+  {
+   "name": "knee_30",
+   "input": {
+    "trunk_deg": 10.0,
+    "neck_deg": 10.0,
+    "knee_deg": 30.0,
+    "upper_arm_deg": 10.0,
+    "lower_arm_deg": 80.0,
+    "wrist_deg": 0.0,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 0.0,
+    "shock": false,
+    "coupling": "good",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "legs": 2
+    }
+   }
+  },
+  {
+   "name": "knee_59_99",
+   "input": {
+    "trunk_deg": 10.0,
+    "neck_deg": 10.0,
+    "knee_deg": 59.99,
+    "upper_arm_deg": 10.0,
+    "lower_arm_deg": 80.0,
+    "wrist_deg": 0.0,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 0.0,
+    "shock": false,
+    "coupling": "good",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "legs": 2
+    }
+   }
+  },
+  {
+   "name": "knee_60",
+   "input": {
+    "trunk_deg": 10.0,
+    "neck_deg": 10.0,
+    "knee_deg": 60.0,
+    "upper_arm_deg": 10.0,
+    "lower_arm_deg": 80.0,
+    "wrist_deg": 0.0,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 0.0,
+    "shock": false,
+    "coupling": "good",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "legs": 3
+    }
+   }
+  },
+  {
+   "name": "ua_19_99",
+   "input": {
+    "trunk_deg": 10.0,
+    "neck_deg": 10.0,
+    "knee_deg": 10.0,
+    "upper_arm_deg": 19.99,
+    "lower_arm_deg": 80.0,
+    "wrist_deg": 0.0,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 0.0,
+    "shock": false,
+    "coupling": "good",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "upper_arm": 1
+    }
+   }
+  },
+  {
+   "name": "ua_20",
+   "input": {
+    "trunk_deg": 10.0,
+    "neck_deg": 10.0,
+    "knee_deg": 10.0,
+    "upper_arm_deg": 20.0,
+    "lower_arm_deg": 80.0,
+    "wrist_deg": 0.0,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 0.0,
+    "shock": false,
+    "coupling": "good",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "upper_arm": 2
+    }
+   }
+  },
+  {
+   "name": "ua_44_99",
+   "input": {
+    "trunk_deg": 10.0,
+    "neck_deg": 10.0,
+    "knee_deg": 10.0,
+    "upper_arm_deg": 44.99,
+    "lower_arm_deg": 80.0,
+    "wrist_deg": 0.0,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 0.0,
+    "shock": false,
+    "coupling": "good",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "upper_arm": 2
+    }
+   }
+  },
+  {
+   "name": "ua_45",
+   "input": {
+    "trunk_deg": 10.0,
+    "neck_deg": 10.0,
+    "knee_deg": 10.0,
+    "upper_arm_deg": 45.0,
+    "lower_arm_deg": 80.0,
+    "wrist_deg": 0.0,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 0.0,
+    "shock": false,
+    "coupling": "good",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "upper_arm": 3
+    }
+   }
+  },
+  {
+   "name": "ua_89_99",
+   "input": {
+    "trunk_deg": 10.0,
+    "neck_deg": 10.0,
+    "knee_deg": 10.0,
+    "upper_arm_deg": 89.99,
+    "lower_arm_deg": 80.0,
+    "wrist_deg": 0.0,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 0.0,
+    "shock": false,
+    "coupling": "good",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "upper_arm": 3
+    }
+   }
+  },
+  {
+   "name": "ua_90",
+   "input": {
+    "trunk_deg": 10.0,
+    "neck_deg": 10.0,
+    "knee_deg": 10.0,
+    "upper_arm_deg": 90.0,
+    "lower_arm_deg": 80.0,
+    "wrist_deg": 0.0,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 0.0,
+    "shock": false,
+    "coupling": "good",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "upper_arm": 4
+    }
+   }
+  },
+  {
+   "name": "ua_ext_neg19",
+   "input": {
+    "trunk_deg": 10.0,
+    "neck_deg": 10.0,
+    "knee_deg": 10.0,
+    "upper_arm_deg": -19.0,
+    "lower_arm_deg": 80.0,
+    "wrist_deg": 0.0,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 0.0,
+    "shock": false,
+    "coupling": "good",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "upper_arm": 1
+    }
+   }
+  },
+  {
+   "name": "ua_ext_neg20",
+   "input": {
+    "trunk_deg": 10.0,
+    "neck_deg": 10.0,
+    "knee_deg": 10.0,
+    "upper_arm_deg": -20.0,
+    "lower_arm_deg": 80.0,
+    "wrist_deg": 0.0,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 0.0,
+    "shock": false,
+    "coupling": "good",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "upper_arm": 2
+    }
+   }
+  },
+  {
+   "name": "la_59_99",
+   "input": {
+    "trunk_deg": 10.0,
+    "neck_deg": 10.0,
+    "knee_deg": 10.0,
+    "upper_arm_deg": 10.0,
+    "lower_arm_deg": 59.99,
+    "wrist_deg": 0.0,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 0.0,
+    "shock": false,
+    "coupling": "good",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "lower_arm": 2
+    }
+   }
+  },
+  {
+   "name": "la_60",
+   "input": {
+    "trunk_deg": 10.0,
+    "neck_deg": 10.0,
+    "knee_deg": 10.0,
+    "upper_arm_deg": 10.0,
+    "lower_arm_deg": 60.0,
+    "wrist_deg": 0.0,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 0.0,
+    "shock": false,
+    "coupling": "good",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "lower_arm": 2
+    }
+   }
+  },
+  {
+   "name": "la_60_01",
+   "input": {
+    "trunk_deg": 10.0,
+    "neck_deg": 10.0,
+    "knee_deg": 10.0,
+    "upper_arm_deg": 10.0,
+    "lower_arm_deg": 60.01,
+    "wrist_deg": 0.0,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 0.0,
+    "shock": false,
+    "coupling": "good",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "lower_arm": 1
+    }
+   }
+  },
+  {
+   "name": "la_99_99",
+   "input": {
+    "trunk_deg": 10.0,
+    "neck_deg": 10.0,
+    "knee_deg": 10.0,
+    "upper_arm_deg": 10.0,
+    "lower_arm_deg": 99.99,
+    "wrist_deg": 0.0,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 0.0,
+    "shock": false,
+    "coupling": "good",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "lower_arm": 1
+    }
+   }
+  },
+  {
+   "name": "la_100",
+   "input": {
+    "trunk_deg": 10.0,
+    "neck_deg": 10.0,
+    "knee_deg": 10.0,
+    "upper_arm_deg": 10.0,
+    "lower_arm_deg": 100.0,
+    "wrist_deg": 0.0,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 0.0,
+    "shock": false,
+    "coupling": "good",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "lower_arm": 2
+    }
+   }
+  },
+  {
+   "name": "wrist_14_99",
+   "input": {
+    "trunk_deg": 10.0,
+    "neck_deg": 10.0,
+    "knee_deg": 10.0,
+    "upper_arm_deg": 10.0,
+    "lower_arm_deg": 80.0,
+    "wrist_deg": 14.99,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 0.0,
+    "shock": false,
+    "coupling": "good",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "wrist": 1
+    }
+   }
+  },
+  {
+   "name": "wrist_15",
+   "input": {
+    "trunk_deg": 10.0,
+    "neck_deg": 10.0,
+    "knee_deg": 10.0,
+    "upper_arm_deg": 10.0,
+    "lower_arm_deg": 80.0,
+    "wrist_deg": 15.0,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 0.0,
+    "shock": false,
+    "coupling": "good",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "wrist": 2
+    }
+   }
+  },
+  {
+   "name": "wrist_neg_15",
+   "input": {
+    "trunk_deg": 10.0,
+    "neck_deg": 10.0,
+    "knee_deg": 10.0,
+    "upper_arm_deg": 10.0,
+    "lower_arm_deg": 80.0,
+    "wrist_deg": -15.0,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 0.0,
+    "shock": false,
+    "coupling": "good",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "wrist": 2
+    }
+   }
+  },
+  {
+   "name": "wrist_neg_14_99",
+   "input": {
+    "trunk_deg": 10.0,
+    "neck_deg": 10.0,
+    "knee_deg": 10.0,
+    "upper_arm_deg": 10.0,
+    "lower_arm_deg": 80.0,
+    "wrist_deg": -14.99,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 0.0,
+    "shock": false,
+    "coupling": "good",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "wrist": 1
+    }
+   }
+  },
+  {
+   "name": "ua_supported_floor",
+   "input": {
+    "trunk_deg": 10.0,
+    "neck_deg": 10.0,
+    "knee_deg": 10.0,
+    "upper_arm_deg": 10.0,
+    "lower_arm_deg": 80.0,
+    "wrist_deg": 0.0,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": true,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 0.0,
+    "shock": false,
+    "coupling": "good",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "upper_arm": 1
+    }
+   }
+  },
+  {
+   "name": "ua_all_adj",
+   "input": {
+    "trunk_deg": 10.0,
+    "neck_deg": 10.0,
+    "knee_deg": 10.0,
+    "upper_arm_deg": 95.0,
+    "lower_arm_deg": 80.0,
+    "wrist_deg": 0.0,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": true,
+     "arm_abducted": true,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 0.0,
+    "shock": false,
+    "coupling": "good",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "upper_arm": 6
+    }
+   }
+  },
+  {
+   "name": "trunk_twist_sidebend",
+   "input": {
+    "trunk_deg": 30.0,
+    "neck_deg": 10.0,
+    "knee_deg": 10.0,
+    "upper_arm_deg": 10.0,
+    "lower_arm_deg": 80.0,
+    "wrist_deg": 0.0,
+    "adjustments": {
+     "trunk_twist": true,
+     "trunk_side_bend": true,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 0.0,
+    "shock": false,
+    "coupling": "good",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "trunk": 5
+    }
+   }
+  },
+  {
+   "name": "neck_twist_sidebend",
+   "input": {
+    "trunk_deg": 10.0,
+    "neck_deg": 30.0,
+    "knee_deg": 10.0,
+    "upper_arm_deg": 10.0,
+    "lower_arm_deg": 80.0,
+    "wrist_deg": 0.0,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": true,
+     "neck_side_bend": true,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 0.0,
+    "shock": false,
+    "coupling": "good",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 4
+    }
+   }
+  },
+  {
+   "name": "legs_unilateral_knee60",
+   "input": {
+    "trunk_deg": 10.0,
+    "neck_deg": 10.0,
+    "knee_deg": 60.0,
+    "upper_arm_deg": 10.0,
+    "lower_arm_deg": 80.0,
+    "wrist_deg": 0.0,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": true,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 0.0,
+    "shock": false,
+    "coupling": "good",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "legs": 4
+    }
+   }
+  },
+  {
+   "name": "wrist_dev",
+   "input": {
+    "trunk_deg": 10.0,
+    "neck_deg": 10.0,
+    "knee_deg": 10.0,
+    "upper_arm_deg": 10.0,
+    "lower_arm_deg": 80.0,
+    "wrist_deg": 20.0,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": true
+    },
+    "load_kg": 0.0,
+    "shock": false,
+    "coupling": "good",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "wrist": 3
+    }
+   }
+  },
+  {
+   "name": "load_4_99",
+   "input": {
+    "trunk_deg": 10.0,
+    "neck_deg": 10.0,
+    "knee_deg": 10.0,
+    "upper_arm_deg": 10.0,
+    "lower_arm_deg": 80.0,
+    "wrist_deg": 0.0,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 4.99,
+    "shock": false,
+    "coupling": "good",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 1,
+     "trunk": 2,
+     "legs": 1,
+     "upper_arm": 1,
+     "lower_arm": 1,
+     "wrist": 1
+    },
+    "table_a": 2,
+    "table_b": 1,
+    "score_a": 2,
+    "score_b": 1,
+    "table_c": 1,
+    "activity_score": 0,
+    "final": 1,
+    "action_level": 0,
+    "risk_label": "Negligible"
+   }
+  },
+  {
+   "name": "load_5",
+   "input": {
+    "trunk_deg": 10.0,
+    "neck_deg": 10.0,
+    "knee_deg": 10.0,
+    "upper_arm_deg": 10.0,
+    "lower_arm_deg": 80.0,
+    "wrist_deg": 0.0,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 5.0,
+    "shock": false,
+    "coupling": "good",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 1,
+     "trunk": 2,
+     "legs": 1,
+     "upper_arm": 1,
+     "lower_arm": 1,
+     "wrist": 1
+    },
+    "table_a": 2,
+    "table_b": 1,
+    "score_a": 3,
+    "score_b": 1,
+    "table_c": 2,
+    "activity_score": 0,
+    "final": 2,
+    "action_level": 1,
+    "risk_label": "Low"
+   }
+  },
+  {
+   "name": "load_10",
+   "input": {
+    "trunk_deg": 10.0,
+    "neck_deg": 10.0,
+    "knee_deg": 10.0,
+    "upper_arm_deg": 10.0,
+    "lower_arm_deg": 80.0,
+    "wrist_deg": 0.0,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 10.0,
+    "shock": false,
+    "coupling": "good",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 1,
+     "trunk": 2,
+     "legs": 1,
+     "upper_arm": 1,
+     "lower_arm": 1,
+     "wrist": 1
+    },
+    "table_a": 2,
+    "table_b": 1,
+    "score_a": 3,
+    "score_b": 1,
+    "table_c": 2,
+    "activity_score": 0,
+    "final": 2,
+    "action_level": 1,
+    "risk_label": "Low"
+   }
+  },
+  {
+   "name": "load_10_01",
+   "input": {
+    "trunk_deg": 10.0,
+    "neck_deg": 10.0,
+    "knee_deg": 10.0,
+    "upper_arm_deg": 10.0,
+    "lower_arm_deg": 80.0,
+    "wrist_deg": 0.0,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 10.01,
+    "shock": false,
+    "coupling": "good",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 1,
+     "trunk": 2,
+     "legs": 1,
+     "upper_arm": 1,
+     "lower_arm": 1,
+     "wrist": 1
+    },
+    "table_a": 2,
+    "table_b": 1,
+    "score_a": 4,
+    "score_b": 1,
+    "table_c": 3,
+    "activity_score": 0,
+    "final": 3,
+    "action_level": 1,
+    "risk_label": "Low"
+   }
+  },
+  {
+   "name": "load_shock",
+   "input": {
+    "trunk_deg": 10.0,
+    "neck_deg": 10.0,
+    "knee_deg": 10.0,
+    "upper_arm_deg": 10.0,
+    "lower_arm_deg": 80.0,
+    "wrist_deg": 0.0,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 12.0,
+    "shock": true,
+    "coupling": "good",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 1,
+     "trunk": 2,
+     "legs": 1,
+     "upper_arm": 1,
+     "lower_arm": 1,
+     "wrist": 1
+    },
+    "table_a": 2,
+    "table_b": 1,
+    "score_a": 5,
+    "score_b": 1,
+    "table_c": 4,
+    "activity_score": 0,
+    "final": 4,
+    "action_level": 2,
+    "risk_label": "Medium"
+   }
+  },
+  {
+   "name": "coupling_fair",
+   "input": {
+    "trunk_deg": 10.0,
+    "neck_deg": 10.0,
+    "knee_deg": 10.0,
+    "upper_arm_deg": 10.0,
+    "lower_arm_deg": 80.0,
+    "wrist_deg": 0.0,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 0.0,
+    "shock": false,
+    "coupling": "fair",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 1,
+     "trunk": 2,
+     "legs": 1,
+     "upper_arm": 1,
+     "lower_arm": 1,
+     "wrist": 1
+    },
+    "table_a": 2,
+    "table_b": 1,
+    "score_a": 2,
+    "score_b": 2,
+    "table_c": 2,
+    "activity_score": 0,
+    "final": 2,
+    "action_level": 1,
+    "risk_label": "Low"
+   }
+  },
+  {
+   "name": "coupling_poor",
+   "input": {
+    "trunk_deg": 10.0,
+    "neck_deg": 10.0,
+    "knee_deg": 10.0,
+    "upper_arm_deg": 10.0,
+    "lower_arm_deg": 80.0,
+    "wrist_deg": 0.0,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 0.0,
+    "shock": false,
+    "coupling": "poor",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 1,
+     "trunk": 2,
+     "legs": 1,
+     "upper_arm": 1,
+     "lower_arm": 1,
+     "wrist": 1
+    },
+    "table_a": 2,
+    "table_b": 1,
+    "score_a": 2,
+    "score_b": 3,
+    "table_c": 2,
+    "activity_score": 0,
+    "final": 2,
+    "action_level": 1,
+    "risk_label": "Low"
+   }
+  },
+  {
+   "name": "coupling_unacceptable",
+   "input": {
+    "trunk_deg": 10.0,
+    "neck_deg": 10.0,
+    "knee_deg": 10.0,
+    "upper_arm_deg": 10.0,
+    "lower_arm_deg": 80.0,
+    "wrist_deg": 0.0,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 0.0,
+    "shock": false,
+    "coupling": "unacceptable",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 1,
+     "trunk": 2,
+     "legs": 1,
+     "upper_arm": 1,
+     "lower_arm": 1,
+     "wrist": 1
+    },
+    "table_a": 2,
+    "table_b": 1,
+    "score_a": 2,
+    "score_b": 4,
+    "table_c": 3,
+    "activity_score": 0,
+    "final": 3,
+    "action_level": 1,
+    "risk_label": "Low"
+   }
+  },
+  {
+   "name": "activity_all",
+   "input": {
+    "trunk_deg": 10.0,
+    "neck_deg": 10.0,
+    "knee_deg": 10.0,
+    "upper_arm_deg": 10.0,
+    "lower_arm_deg": 80.0,
+    "wrist_deg": 0.0,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 0.0,
+    "shock": false,
+    "coupling": "good",
+    "activity": {
+     "static_1min": true,
+     "repeated_4pm": true,
+     "rapid_change": true
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 1,
+     "trunk": 2,
+     "legs": 1,
+     "upper_arm": 1,
+     "lower_arm": 1,
+     "wrist": 1
+    },
+    "table_a": 2,
+    "table_b": 1,
+    "score_a": 2,
+    "score_b": 1,
+    "table_c": 1,
+    "activity_score": 3,
+    "final": 4,
+    "action_level": 2,
+    "risk_label": "Medium"
+   }
+  },
+  {
+   "name": "activity_static",
+   "input": {
+    "trunk_deg": 10.0,
+    "neck_deg": 10.0,
+    "knee_deg": 10.0,
+    "upper_arm_deg": 10.0,
+    "lower_arm_deg": 80.0,
+    "wrist_deg": 0.0,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 0.0,
+    "shock": false,
+    "coupling": "good",
+    "activity": {
+     "static_1min": true,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 1,
+     "trunk": 2,
+     "legs": 1,
+     "upper_arm": 1,
+     "lower_arm": 1,
+     "wrist": 1
+    },
+    "table_a": 2,
+    "table_b": 1,
+    "score_a": 2,
+    "score_b": 1,
+    "table_c": 1,
+    "activity_score": 1,
+    "final": 2,
+    "action_level": 1,
+    "risk_label": "Low"
+   }
+  },
+  {
+   "name": "worst_case",
+   "input": {
+    "trunk_deg": 70.0,
+    "neck_deg": 30.0,
+    "knee_deg": 70.0,
+    "upper_arm_deg": 100.0,
+    "lower_arm_deg": 30.0,
+    "wrist_deg": 30.0,
+    "adjustments": {
+     "trunk_twist": true,
+     "trunk_side_bend": true,
+     "neck_twist": true,
+     "neck_side_bend": true,
+     "leg_unilateral": true,
+     "shoulder_raised": true,
+     "arm_abducted": true,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": true
+    },
+    "load_kg": 20.0,
+    "shock": true,
+    "coupling": "unacceptable",
+    "activity": {
+     "static_1min": true,
+     "repeated_4pm": true,
+     "rapid_change": true
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 4,
+     "trunk": 6,
+     "legs": 4,
+     "upper_arm": 6,
+     "lower_arm": 2,
+     "wrist": 3
+    },
+    "table_a": 9,
+    "table_b": 9,
+    "score_a": 12,
+    "score_b": 12,
+    "table_c": 12,
+    "activity_score": 3,
+    "final": 15,
+    "action_level": 4,
+    "risk_label": "Very High"
+   }
+  },
+  {
+   "name": "neutral",
+   "input": {
+    "trunk_deg": 10.0,
+    "neck_deg": 10.0,
+    "knee_deg": 10.0,
+    "upper_arm_deg": 10.0,
+    "lower_arm_deg": 80.0,
+    "wrist_deg": 0.0,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 0.0,
+    "shock": false,
+    "coupling": "good",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 1,
+     "trunk": 2,
+     "legs": 1,
+     "upper_arm": 1,
+     "lower_arm": 1,
+     "wrist": 1
+    },
+    "table_a": 2,
+    "table_b": 1,
+    "score_a": 2,
+    "score_b": 1,
+    "table_c": 1,
+    "activity_score": 0,
+    "final": 1,
+    "action_level": 0,
+    "risk_label": "Negligible"
+   }
+  },
+  {
+   "name": "random_000",
+   "input": {
+    "trunk_deg": 2.1,
+    "neck_deg": -9.44,
+    "knee_deg": 58.58,
+    "upper_arm_deg": -44.79,
+    "lower_arm_deg": 85.74,
+    "wrist_deg": -10.74,
+    "adjustments": {
+     "trunk_twist": true,
+     "trunk_side_bend": false,
+     "neck_twist": true,
+     "neck_side_bend": true,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": true,
+     "arm_supported": true,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 0,
+    "shock": false,
+    "coupling": "fair",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 4,
+     "trunk": 3,
+     "legs": 2,
+     "upper_arm": 2,
+     "lower_arm": 1,
+     "wrist": 1
+    },
+    "table_a": 6,
+    "table_b": 1,
+    "score_a": 6,
+    "score_b": 2,
+    "table_c": 6,
+    "activity_score": 0,
+    "final": 6,
+    "action_level": 2,
+    "risk_label": "Medium"
+   }
+  },
+  {
+   "name": "random_001",
+   "input": {
+    "trunk_deg": 86.91,
+    "neck_deg": -16.74,
+    "knee_deg": 77.26,
+    "upper_arm_deg": 0.82,
+    "lower_arm_deg": 23.08,
+    "wrist_deg": -30.58,
+    "adjustments": {
+     "trunk_twist": true,
+     "trunk_side_bend": false,
+     "neck_twist": true,
+     "neck_side_bend": true,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 7,
+    "shock": false,
+    "coupling": "fair",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 4,
+     "trunk": 5,
+     "legs": 3,
+     "upper_arm": 1,
+     "lower_arm": 2,
+     "wrist": 2
+    },
+    "table_a": 9,
+    "table_b": 2,
+    "score_a": 10,
+    "score_b": 3,
+    "table_c": 10,
+    "activity_score": 0,
+    "final": 10,
+    "action_level": 3,
+    "risk_label": "High"
+   }
+  },
+  {
+   "name": "random_002",
+   "input": {
+    "trunk_deg": 7.01,
+    "neck_deg": -2.61,
+    "knee_deg": 16.18,
+    "upper_arm_deg": 103.76,
+    "lower_arm_deg": 13.1,
+    "wrist_deg": -15.98,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": true,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": true,
+     "arm_abducted": false,
+     "arm_supported": true,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 15,
+    "shock": false,
+    "coupling": "unacceptable",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 3,
+     "trunk": 2,
+     "legs": 1,
+     "upper_arm": 4,
+     "lower_arm": 2,
+     "wrist": 2
+    },
+    "table_a": 4,
+    "table_b": 6,
+    "score_a": 6,
+    "score_b": 9,
+    "table_c": 10,
+    "activity_score": 0,
+    "final": 10,
+    "action_level": 3,
+    "risk_label": "High"
+   }
+  },
+  {
+   "name": "random_003",
+   "input": {
+    "trunk_deg": 0.79,
+    "neck_deg": 28.67,
+    "knee_deg": 53.49,
+    "upper_arm_deg": 61.78,
+    "lower_arm_deg": 72.99,
+    "wrist_deg": 27.2,
+    "adjustments": {
+     "trunk_twist": true,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": true
+    },
+    "load_kg": 7,
+    "shock": false,
+    "coupling": "good",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": true,
+     "rapid_change": true
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 2,
+     "trunk": 2,
+     "legs": 2,
+     "upper_arm": 3,
+     "lower_arm": 1,
+     "wrist": 3
+    },
+    "table_a": 4,
+    "table_b": 5,
+    "score_a": 5,
+    "score_b": 5,
+    "table_c": 6,
+    "activity_score": 2,
+    "final": 8,
+    "action_level": 3,
+    "risk_label": "High"
+   }
+  },
+  {
+   "name": "random_004",
+   "input": {
+    "trunk_deg": -32.34,
+    "neck_deg": 33.78,
+    "knee_deg": 11.64,
+    "upper_arm_deg": -8.0,
+    "lower_arm_deg": 62.55,
+    "wrist_deg": 29.71,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 0,
+    "shock": true,
+    "coupling": "unacceptable",
+    "activity": {
+     "static_1min": true,
+     "repeated_4pm": true,
+     "rapid_change": true
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 2,
+     "trunk": 3,
+     "legs": 1,
+     "upper_arm": 1,
+     "lower_arm": 1,
+     "wrist": 2
+    },
+    "table_a": 4,
+    "table_b": 2,
+    "score_a": 5,
+    "score_b": 5,
+    "table_c": 6,
+    "activity_score": 3,
+    "final": 9,
+    "action_level": 3,
+    "risk_label": "High"
+   }
+  },
+  {
+   "name": "random_005",
+   "input": {
+    "trunk_deg": -9.67,
+    "neck_deg": 13.95,
+    "knee_deg": 53.02,
+    "upper_arm_deg": -4.82,
+    "lower_arm_deg": 0.65,
+    "wrist_deg": -6.48,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": true,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 7,
+    "shock": false,
+    "coupling": "poor",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 1,
+     "trunk": 2,
+     "legs": 2,
+     "upper_arm": 2,
+     "lower_arm": 2,
+     "wrist": 1
+    },
+    "table_a": 3,
+    "table_b": 2,
+    "score_a": 4,
+    "score_b": 4,
+    "table_c": 4,
+    "activity_score": 0,
+    "final": 4,
+    "action_level": 2,
+    "risk_label": "Medium"
+   }
+  },
+  {
+   "name": "random_006",
+   "input": {
+    "trunk_deg": -26.54,
+    "neck_deg": 24.4,
+    "knee_deg": 5.6,
+    "upper_arm_deg": -45.86,
+    "lower_arm_deg": 33.4,
+    "wrist_deg": -27.02,
+    "adjustments": {
+     "trunk_twist": true,
+     "trunk_side_bend": true,
+     "neck_twist": true,
+     "neck_side_bend": false,
+     "leg_unilateral": true,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": true,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 7,
+    "shock": false,
+    "coupling": "good",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": true
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 3,
+     "trunk": 5,
+     "legs": 2,
+     "upper_arm": 1,
+     "lower_arm": 2,
+     "wrist": 2
+    },
+    "table_a": 8,
+    "table_b": 2,
+    "score_a": 9,
+    "score_b": 2,
+    "table_c": 9,
+    "activity_score": 1,
+    "final": 10,
+    "action_level": 3,
+    "risk_label": "High"
+   }
+  },
+  {
+   "name": "random_007",
+   "input": {
+    "trunk_deg": 70.36,
+    "neck_deg": 49.52,
+    "knee_deg": 41.94,
+    "upper_arm_deg": 41.61,
+    "lower_arm_deg": 13.74,
+    "wrist_deg": -31.82,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": true,
+     "neck_twist": true,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": true,
+     "arm_abducted": false,
+     "arm_supported": true,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 7,
+    "shock": false,
+    "coupling": "unacceptable",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 3,
+     "trunk": 5,
+     "legs": 2,
+     "upper_arm": 2,
+     "lower_arm": 2,
+     "wrist": 2
+    },
+    "table_a": 8,
+    "table_b": 3,
+    "score_a": 9,
+    "score_b": 6,
+    "table_c": 10,
+    "activity_score": 0,
+    "final": 10,
+    "action_level": 3,
+    "risk_label": "High"
+   }
+  },
+  {
+   "name": "random_008",
+   "input": {
+    "trunk_deg": -6.06,
+    "neck_deg": 5.67,
+    "knee_deg": 69.47,
+    "upper_arm_deg": 51.84,
+    "lower_arm_deg": 124.65,
+    "wrist_deg": -13.63,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": true,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": true,
+     "arm_supported": true,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 3,
+    "shock": false,
+    "coupling": "fair",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 2,
+     "trunk": 2,
+     "legs": 3,
+     "upper_arm": 3,
+     "lower_arm": 2,
+     "wrist": 1
+    },
+    "table_a": 5,
+    "table_b": 4,
+    "score_a": 5,
+    "score_b": 5,
+    "table_c": 6,
+    "activity_score": 0,
+    "final": 6,
+    "action_level": 2,
+    "risk_label": "Medium"
+   }
+  },
+  {
+   "name": "random_009",
+   "input": {
+    "trunk_deg": 18.14,
+    "neck_deg": 45.59,
+    "knee_deg": 88.92,
+    "upper_arm_deg": 140.55,
+    "lower_arm_deg": 58.34,
+    "wrist_deg": -22.36,
+    "adjustments": {
+     "trunk_twist": true,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": true,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 3,
+    "shock": false,
+    "coupling": "poor",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 2,
+     "trunk": 3,
+     "legs": 3,
+     "upper_arm": 3,
+     "lower_arm": 2,
+     "wrist": 2
+    },
+    "table_a": 6,
+    "table_b": 5,
+    "score_a": 6,
+    "score_b": 7,
+    "table_c": 9,
+    "activity_score": 0,
+    "final": 9,
+    "action_level": 3,
+    "risk_label": "High"
+   }
+  },
+  {
+   "name": "random_010",
+   "input": {
+    "trunk_deg": 22.14,
+    "neck_deg": -7.5,
+    "knee_deg": 71.02,
+    "upper_arm_deg": 9.83,
+    "lower_arm_deg": 128.13,
+    "wrist_deg": 37.73,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": true,
+     "neck_twist": true,
+     "neck_side_bend": true,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": true,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 15,
+    "shock": false,
+    "coupling": "good",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 4,
+     "trunk": 4,
+     "legs": 3,
+     "upper_arm": 2,
+     "lower_arm": 2,
+     "wrist": 2
+    },
+    "table_a": 8,
+    "table_b": 3,
+    "score_a": 10,
+    "score_b": 3,
+    "table_c": 10,
+    "activity_score": 0,
+    "final": 10,
+    "action_level": 3,
+    "risk_label": "High"
+   }
+  },
+  {
+   "name": "random_011",
+   "input": {
+    "trunk_deg": -22.97,
+    "neck_deg": -19.0,
+    "knee_deg": 87.38,
+    "upper_arm_deg": 76.43,
+    "lower_arm_deg": 84.25,
+    "wrist_deg": 34.69,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": true,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": true,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": true
+    },
+    "load_kg": 15,
+    "shock": false,
+    "coupling": "fair",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 2,
+     "trunk": 4,
+     "legs": 4,
+     "upper_arm": 3,
+     "lower_arm": 1,
+     "wrist": 3
+    },
+    "table_a": 8,
+    "table_b": 5,
+    "score_a": 10,
+    "score_b": 6,
+    "table_c": 11,
+    "activity_score": 0,
+    "final": 11,
+    "action_level": 4,
+    "risk_label": "Very High"
+   }
+  },
+  {
+   "name": "random_012",
+   "input": {
+    "trunk_deg": 35.84,
+    "neck_deg": 43.3,
+    "knee_deg": 37.86,
+    "upper_arm_deg": 132.72,
+    "lower_arm_deg": 80.26,
+    "wrist_deg": 2.55,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": true,
+     "neck_side_bend": true,
+     "leg_unilateral": false,
+     "shoulder_raised": true,
+     "arm_abducted": true,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 0,
+    "shock": false,
+    "coupling": "fair",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 4,
+     "trunk": 3,
+     "legs": 2,
+     "upper_arm": 6,
+     "lower_arm": 1,
+     "wrist": 1
+    },
+    "table_a": 6,
+    "table_b": 7,
+    "score_a": 6,
+    "score_b": 8,
+    "table_c": 9,
+    "activity_score": 0,
+    "final": 9,
+    "action_level": 3,
+    "risk_label": "High"
+   }
+  },
+  {
+   "name": "random_013",
+   "input": {
+    "trunk_deg": -32.61,
+    "neck_deg": -6.61,
+    "knee_deg": 3.8,
+    "upper_arm_deg": -39.47,
+    "lower_arm_deg": 72.35,
+    "wrist_deg": -37.77,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 0,
+    "shock": false,
+    "coupling": "fair",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 2,
+     "trunk": 3,
+     "legs": 1,
+     "upper_arm": 2,
+     "lower_arm": 1,
+     "wrist": 2
+    },
+    "table_a": 4,
+    "table_b": 2,
+    "score_a": 4,
+    "score_b": 3,
+    "table_c": 4,
+    "activity_score": 0,
+    "final": 4,
+    "action_level": 2,
+    "risk_label": "Medium"
+   }
+  },
+  {
+   "name": "random_014",
+   "input": {
+    "trunk_deg": -22.17,
+    "neck_deg": -11.49,
+    "knee_deg": 39.79,
+    "upper_arm_deg": -44.77,
+    "lower_arm_deg": 38.5,
+    "wrist_deg": -34.15,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": true,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": true,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 7,
+    "shock": false,
+    "coupling": "fair",
+    "activity": {
+     "static_1min": true,
+     "repeated_4pm": false,
+     "rapid_change": true
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 2,
+     "trunk": 3,
+     "legs": 3,
+     "upper_arm": 1,
+     "lower_arm": 2,
+     "wrist": 2
+    },
+    "table_a": 6,
+    "table_b": 2,
+    "score_a": 7,
+    "score_b": 3,
+    "table_c": 7,
+    "activity_score": 2,
+    "final": 9,
+    "action_level": 3,
+    "risk_label": "High"
+   }
+  },
+  {
+   "name": "random_015",
+   "input": {
+    "trunk_deg": 51.82,
+    "neck_deg": 49.59,
+    "knee_deg": 36.34,
+    "upper_arm_deg": 28.47,
+    "lower_arm_deg": 57.06,
+    "wrist_deg": -32.62,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": true,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": true,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 7,
+    "shock": true,
+    "coupling": "unacceptable",
+    "activity": {
+     "static_1min": true,
+     "repeated_4pm": false,
+     "rapid_change": true
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 2,
+     "trunk": 4,
+     "legs": 2,
+     "upper_arm": 3,
+     "lower_arm": 2,
+     "wrist": 2
+    },
+    "table_a": 6,
+    "table_b": 5,
+    "score_a": 8,
+    "score_b": 8,
+    "table_c": 10,
+    "activity_score": 2,
+    "final": 12,
+    "action_level": 4,
+    "risk_label": "Very High"
+   }
+  },
+  {
+   "name": "random_016",
+   "input": {
+    "trunk_deg": 61.27,
+    "neck_deg": -1.07,
+    "knee_deg": 11.66,
+    "upper_arm_deg": 28.67,
+    "lower_arm_deg": 145.83,
+    "wrist_deg": 25.52,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": true,
+     "neck_twist": true,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": true,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 7,
+    "shock": false,
+    "coupling": "unacceptable",
+    "activity": {
+     "static_1min": true,
+     "repeated_4pm": false,
+     "rapid_change": true
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 3,
+     "trunk": 5,
+     "legs": 1,
+     "upper_arm": 3,
+     "lower_arm": 2,
+     "wrist": 2
+    },
+    "table_a": 7,
+    "table_b": 5,
+    "score_a": 8,
+    "score_b": 8,
+    "table_c": 10,
+    "activity_score": 2,
+    "final": 12,
+    "action_level": 4,
+    "risk_label": "Very High"
+   }
+  },
+  {
+   "name": "random_017",
+   "input": {
+    "trunk_deg": 72.16,
+    "neck_deg": 11.76,
+    "knee_deg": 30.52,
+    "upper_arm_deg": 56.14,
+    "lower_arm_deg": 148.27,
+    "wrist_deg": -18.57,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": true,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": true,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 3,
+    "shock": true,
+    "coupling": "fair",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 2,
+     "trunk": 4,
+     "legs": 2,
+     "upper_arm": 2,
+     "lower_arm": 2,
+     "wrist": 2
+    },
+    "table_a": 6,
+    "table_b": 3,
+    "score_a": 7,
+    "score_b": 4,
+    "table_c": 8,
+    "activity_score": 0,
+    "final": 8,
+    "action_level": 3,
+    "risk_label": "High"
+   }
+  },
+  {
+   "name": "random_018",
+   "input": {
+    "trunk_deg": 89.28,
+    "neck_deg": -17.41,
+    "knee_deg": 1.66,
+    "upper_arm_deg": 46.19,
+    "lower_arm_deg": 156.49,
+    "wrist_deg": 1.14,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": true,
+     "wrist_twist_or_deviation": true
+    },
+    "load_kg": 3,
+    "shock": false,
+    "coupling": "good",
+    "activity": {
+     "static_1min": true,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 2,
+     "trunk": 4,
+     "legs": 1,
+     "upper_arm": 2,
+     "lower_arm": 2,
+     "wrist": 2
+    },
+    "table_a": 5,
+    "table_b": 3,
+    "score_a": 5,
+    "score_b": 3,
+    "table_c": 4,
+    "activity_score": 1,
+    "final": 5,
+    "action_level": 2,
+    "risk_label": "Medium"
+   }
+  },
+  {
+   "name": "random_019",
+   "input": {
+    "trunk_deg": -21.84,
+    "neck_deg": 49.26,
+    "knee_deg": 88.37,
+    "upper_arm_deg": 115.77,
+    "lower_arm_deg": 2.28,
+    "wrist_deg": 10.04,
+    "adjustments": {
+     "trunk_twist": true,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": true,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": true
+    },
+    "load_kg": 7,
+    "shock": false,
+    "coupling": "good",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 2,
+     "trunk": 4,
+     "legs": 3,
+     "upper_arm": 5,
+     "lower_arm": 2,
+     "wrist": 2
+    },
+    "table_a": 7,
+    "table_b": 8,
+    "score_a": 8,
+    "score_b": 8,
+    "table_c": 10,
+    "activity_score": 0,
+    "final": 10,
+    "action_level": 3,
+    "risk_label": "High"
+   }
+  },
+  {
+   "name": "random_020",
+   "input": {
+    "trunk_deg": 86.44,
+    "neck_deg": 18.3,
+    "knee_deg": 22.0,
+    "upper_arm_deg": 142.79,
+    "lower_arm_deg": 49.53,
+    "wrist_deg": -11.47,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": true,
+     "neck_side_bend": false,
+     "leg_unilateral": true,
+     "shoulder_raised": false,
+     "arm_abducted": true,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": true
+    },
+    "load_kg": 0,
+    "shock": false,
+    "coupling": "good",
+    "activity": {
+     "static_1min": true,
+     "repeated_4pm": false,
+     "rapid_change": true
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 2,
+     "trunk": 4,
+     "legs": 2,
+     "upper_arm": 5,
+     "lower_arm": 2,
+     "wrist": 2
+    },
+    "table_a": 6,
+    "table_b": 8,
+    "score_a": 6,
+    "score_b": 8,
+    "table_c": 9,
+    "activity_score": 2,
+    "final": 11,
+    "action_level": 4,
+    "risk_label": "Very High"
+   }
+  },
+  {
+   "name": "random_021",
+   "input": {
+    "trunk_deg": 36.13,
+    "neck_deg": 17.04,
+    "knee_deg": 67.55,
+    "upper_arm_deg": 78.08,
+    "lower_arm_deg": 114.56,
+    "wrist_deg": 30.33,
+    "adjustments": {
+     "trunk_twist": true,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": true,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 15,
+    "shock": false,
+    "coupling": "unacceptable",
+    "activity": {
+     "static_1min": true,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 2,
+     "trunk": 4,
+     "legs": 3,
+     "upper_arm": 3,
+     "lower_arm": 2,
+     "wrist": 2
+    },
+    "table_a": 7,
+    "table_b": 5,
+    "score_a": 9,
+    "score_b": 8,
+    "table_c": 11,
+    "activity_score": 1,
+    "final": 12,
+    "action_level": 4,
+    "risk_label": "Very High"
+   }
+  },
+  {
+   "name": "random_022",
+   "input": {
+    "trunk_deg": 68.54,
+    "neck_deg": 36.33,
+    "knee_deg": 74.38,
+    "upper_arm_deg": 62.65,
+    "lower_arm_deg": 142.85,
+    "wrist_deg": 14.63,
+    "adjustments": {
+     "trunk_twist": true,
+     "trunk_side_bend": false,
+     "neck_twist": true,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 3,
+    "shock": true,
+    "coupling": "good",
+    "activity": {
+     "static_1min": true,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 3,
+     "trunk": 5,
+     "legs": 3,
+     "upper_arm": 3,
+     "lower_arm": 2,
+     "wrist": 1
+    },
+    "table_a": 9,
+    "table_b": 4,
+    "score_a": 10,
+    "score_b": 4,
+    "table_c": 11,
+    "activity_score": 1,
+    "final": 12,
+    "action_level": 4,
+    "risk_label": "Very High"
+   }
+  },
+  {
+   "name": "random_023",
+   "input": {
+    "trunk_deg": 25.39,
+    "neck_deg": 17.46,
+    "knee_deg": 59.34,
+    "upper_arm_deg": -46.13,
+    "lower_arm_deg": 117.89,
+    "wrist_deg": -19.82,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": true,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 0,
+    "shock": false,
+    "coupling": "fair",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": true
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 1,
+     "trunk": 4,
+     "legs": 2,
+     "upper_arm": 2,
+     "lower_arm": 2,
+     "wrist": 2
+    },
+    "table_a": 5,
+    "table_b": 3,
+    "score_a": 5,
+    "score_b": 4,
+    "table_c": 5,
+    "activity_score": 1,
+    "final": 6,
+    "action_level": 2,
+    "risk_label": "Medium"
+   }
+  },
+  {
+   "name": "random_024",
+   "input": {
+    "trunk_deg": -20.83,
+    "neck_deg": -2.22,
+    "knee_deg": 66.89,
+    "upper_arm_deg": 3.93,
+    "lower_arm_deg": 90.84,
+    "wrist_deg": -39.0,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": true,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": true
+    },
+    "load_kg": 0,
+    "shock": false,
+    "coupling": "good",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": true
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 2,
+     "trunk": 3,
+     "legs": 3,
+     "upper_arm": 2,
+     "lower_arm": 1,
+     "wrist": 3
+    },
+    "table_a": 6,
+    "table_b": 3,
+    "score_a": 6,
+    "score_b": 3,
+    "table_c": 6,
+    "activity_score": 1,
+    "final": 7,
+    "action_level": 2,
+    "risk_label": "Medium"
+   }
+  },
+  {
+   "name": "random_025",
+   "input": {
+    "trunk_deg": 19.67,
+    "neck_deg": 37.39,
+    "knee_deg": 87.13,
+    "upper_arm_deg": 34.38,
+    "lower_arm_deg": 42.99,
+    "wrist_deg": -23.21,
+    "adjustments": {
+     "trunk_twist": true,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": true,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": true
+    },
+    "load_kg": 3,
+    "shock": true,
+    "coupling": "good",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": true
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 3,
+     "trunk": 3,
+     "legs": 3,
+     "upper_arm": 2,
+     "lower_arm": 2,
+     "wrist": 3
+    },
+    "table_a": 7,
+    "table_b": 4,
+    "score_a": 8,
+    "score_b": 4,
+    "table_c": 9,
+    "activity_score": 1,
+    "final": 10,
+    "action_level": 3,
+    "risk_label": "High"
+   }
+  },
+  {
+   "name": "random_026",
+   "input": {
+    "trunk_deg": -39.53,
+    "neck_deg": 14.42,
+    "knee_deg": 40.57,
+    "upper_arm_deg": 3.41,
+    "lower_arm_deg": 22.51,
+    "wrist_deg": -12.48,
+    "adjustments": {
+     "trunk_twist": true,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": true,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 7,
+    "shock": true,
+    "coupling": "poor",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 2,
+     "trunk": 4,
+     "legs": 2,
+     "upper_arm": 1,
+     "lower_arm": 2,
+     "wrist": 1
+    },
+    "table_a": 6,
+    "table_b": 1,
+    "score_a": 8,
+    "score_b": 3,
+    "table_c": 8,
+    "activity_score": 0,
+    "final": 8,
+    "action_level": 3,
+    "risk_label": "High"
+   }
+  },
+  {
+   "name": "random_027",
+   "input": {
+    "trunk_deg": 6.89,
+    "neck_deg": 9.96,
+    "knee_deg": 24.76,
+    "upper_arm_deg": -49.86,
+    "lower_arm_deg": 16.27,
+    "wrist_deg": 26.77,
+    "adjustments": {
+     "trunk_twist": true,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": true,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 7,
+    "shock": false,
+    "coupling": "fair",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 2,
+     "trunk": 3,
+     "legs": 1,
+     "upper_arm": 2,
+     "lower_arm": 2,
+     "wrist": 2
+    },
+    "table_a": 4,
+    "table_b": 3,
+    "score_a": 5,
+    "score_b": 4,
+    "table_c": 5,
+    "activity_score": 0,
+    "final": 5,
+    "action_level": 2,
+    "risk_label": "Medium"
+   }
+  },
+  {
+   "name": "random_028",
+   "input": {
+    "trunk_deg": 53.54,
+    "neck_deg": -16.54,
+    "knee_deg": 65.91,
+    "upper_arm_deg": 34.68,
+    "lower_arm_deg": 120.43,
+    "wrist_deg": 11.56,
+    "adjustments": {
+     "trunk_twist": true,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": true,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 7,
+    "shock": false,
+    "coupling": "fair",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": true,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 2,
+     "trunk": 4,
+     "legs": 3,
+     "upper_arm": 1,
+     "lower_arm": 2,
+     "wrist": 1
+    },
+    "table_a": 7,
+    "table_b": 1,
+    "score_a": 8,
+    "score_b": 2,
+    "table_c": 8,
+    "activity_score": 1,
+    "final": 9,
+    "action_level": 3,
+    "risk_label": "High"
+   }
+  },
+  {
+   "name": "random_029",
+   "input": {
+    "trunk_deg": -30.23,
+    "neck_deg": 36.83,
+    "knee_deg": 49.53,
+    "upper_arm_deg": 35.13,
+    "lower_arm_deg": 53.25,
+    "wrist_deg": 20.74,
+    "adjustments": {
+     "trunk_twist": true,
+     "trunk_side_bend": true,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": true,
+     "arm_supported": true,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 15,
+    "shock": true,
+    "coupling": "fair",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": true
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 2,
+     "trunk": 5,
+     "legs": 2,
+     "upper_arm": 2,
+     "lower_arm": 2,
+     "wrist": 2
+    },
+    "table_a": 7,
+    "table_b": 3,
+    "score_a": 10,
+    "score_b": 4,
+    "table_c": 11,
+    "activity_score": 1,
+    "final": 12,
+    "action_level": 4,
+    "risk_label": "Very High"
+   }
+  },
+  {
+   "name": "random_030",
+   "input": {
+    "trunk_deg": -4.87,
+    "neck_deg": 32.65,
+    "knee_deg": 44.83,
+    "upper_arm_deg": 60.6,
+    "lower_arm_deg": 57.62,
+    "wrist_deg": 14.94,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": true,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 3,
+    "shock": true,
+    "coupling": "fair",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 2,
+     "trunk": 2,
+     "legs": 2,
+     "upper_arm": 4,
+     "lower_arm": 2,
+     "wrist": 1
+    },
+    "table_a": 4,
+    "table_b": 5,
+    "score_a": 5,
+    "score_b": 6,
+    "table_c": 7,
+    "activity_score": 0,
+    "final": 7,
+    "action_level": 2,
+    "risk_label": "Medium"
+   }
+  },
+  {
+   "name": "random_031",
+   "input": {
+    "trunk_deg": -30.49,
+    "neck_deg": 45.12,
+    "knee_deg": 83.53,
+    "upper_arm_deg": 50.85,
+    "lower_arm_deg": 74.9,
+    "wrist_deg": -4.08,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": true
+    },
+    "load_kg": 0,
+    "shock": false,
+    "coupling": "fair",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": true,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 2,
+     "trunk": 3,
+     "legs": 3,
+     "upper_arm": 3,
+     "lower_arm": 1,
+     "wrist": 2
+    },
+    "table_a": 6,
+    "table_b": 4,
+    "score_a": 6,
+    "score_b": 5,
+    "table_c": 8,
+    "activity_score": 1,
+    "final": 9,
+    "action_level": 3,
+    "risk_label": "High"
+   }
+  },
+  {
+   "name": "random_032",
+   "input": {
+    "trunk_deg": 43.92,
+    "neck_deg": 1.26,
+    "knee_deg": 11.52,
+    "upper_arm_deg": -7.12,
+    "lower_arm_deg": 101.81,
+    "wrist_deg": 15.89,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": true,
+     "leg_unilateral": false,
+     "shoulder_raised": true,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 0,
+    "shock": true,
+    "coupling": "poor",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 2,
+     "trunk": 3,
+     "legs": 1,
+     "upper_arm": 2,
+     "lower_arm": 2,
+     "wrist": 2
+    },
+    "table_a": 4,
+    "table_b": 3,
+    "score_a": 5,
+    "score_b": 5,
+    "table_c": 6,
+    "activity_score": 0,
+    "final": 6,
+    "action_level": 2,
+    "risk_label": "Medium"
+   }
+  },
+  {
+   "name": "random_033",
+   "input": {
+    "trunk_deg": -9.48,
+    "neck_deg": -2.71,
+    "knee_deg": 86.46,
+    "upper_arm_deg": 87.98,
+    "lower_arm_deg": 49.18,
+    "wrist_deg": -38.26,
+    "adjustments": {
+     "trunk_twist": true,
+     "trunk_side_bend": true,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 15,
+    "shock": false,
+    "coupling": "unacceptable",
+    "activity": {
+     "static_1min": true,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 2,
+     "trunk": 4,
+     "legs": 3,
+     "upper_arm": 3,
+     "lower_arm": 2,
+     "wrist": 2
+    },
+    "table_a": 7,
+    "table_b": 5,
+    "score_a": 9,
+    "score_b": 8,
+    "table_c": 11,
+    "activity_score": 1,
+    "final": 12,
+    "action_level": 4,
+    "risk_label": "Very High"
+   }
+  },
+  {
+   "name": "random_034",
+   "input": {
+    "trunk_deg": -31.23,
+    "neck_deg": 14.7,
+    "knee_deg": 18.04,
+    "upper_arm_deg": 100.83,
+    "lower_arm_deg": 31.03,
+    "wrist_deg": -2.79,
+    "adjustments": {
+     "trunk_twist": true,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": true,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 7,
+    "shock": false,
+    "coupling": "poor",
+    "activity": {
+     "static_1min": true,
+     "repeated_4pm": true,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 1,
+     "trunk": 4,
+     "legs": 1,
+     "upper_arm": 5,
+     "lower_arm": 2,
+     "wrist": 1
+    },
+    "table_a": 3,
+    "table_b": 7,
+    "score_a": 4,
+    "score_b": 9,
+    "table_c": 8,
+    "activity_score": 2,
+    "final": 10,
+    "action_level": 3,
+    "risk_label": "High"
+   }
+  },
+  {
+   "name": "random_035",
+   "input": {
+    "trunk_deg": 14.0,
+    "neck_deg": 29.69,
+    "knee_deg": 16.57,
+    "upper_arm_deg": 34.42,
+    "lower_arm_deg": 113.93,
+    "wrist_deg": -14.86,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": true,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": true,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 0,
+    "shock": false,
+    "coupling": "fair",
+    "activity": {
+     "static_1min": true,
+     "repeated_4pm": true,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 2,
+     "trunk": 3,
+     "legs": 2,
+     "upper_arm": 2,
+     "lower_arm": 2,
+     "wrist": 1
+    },
+    "table_a": 5,
+    "table_b": 2,
+    "score_a": 5,
+    "score_b": 3,
+    "table_c": 4,
+    "activity_score": 2,
+    "final": 6,
+    "action_level": 2,
+    "risk_label": "Medium"
+   }
+  },
+  {
+   "name": "random_036",
+   "input": {
+    "trunk_deg": 5.69,
+    "neck_deg": 46.89,
+    "knee_deg": 11.13,
+    "upper_arm_deg": 142.5,
+    "lower_arm_deg": 33.18,
+    "wrist_deg": -11.47,
+    "adjustments": {
+     "trunk_twist": true,
+     "trunk_side_bend": false,
+     "neck_twist": true,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 7,
+    "shock": false,
+    "coupling": "unacceptable",
+    "activity": {
+     "static_1min": true,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 3,
+     "trunk": 3,
+     "legs": 1,
+     "upper_arm": 4,
+     "lower_arm": 2,
+     "wrist": 1
+    },
+    "table_a": 5,
+    "table_b": 5,
+    "score_a": 6,
+    "score_b": 8,
+    "table_c": 9,
+    "activity_score": 1,
+    "final": 10,
+    "action_level": 3,
+    "risk_label": "High"
+   }
+  },
+  {
+   "name": "random_037",
+   "input": {
+    "trunk_deg": 8.82,
+    "neck_deg": 12.48,
+    "knee_deg": 72.3,
+    "upper_arm_deg": -46.98,
+    "lower_arm_deg": 31.19,
+    "wrist_deg": -34.97,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": true,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 7,
+    "shock": false,
+    "coupling": "poor",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": true
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 1,
+     "trunk": 2,
+     "legs": 3,
+     "upper_arm": 3,
+     "lower_arm": 2,
+     "wrist": 2
+    },
+    "table_a": 4,
+    "table_b": 5,
+    "score_a": 5,
+    "score_b": 7,
+    "table_c": 8,
+    "activity_score": 1,
+    "final": 9,
+    "action_level": 3,
+    "risk_label": "High"
+   }
+  },
+  {
+   "name": "random_038",
+   "input": {
+    "trunk_deg": -9.6,
+    "neck_deg": 13.26,
+    "knee_deg": 86.11,
+    "upper_arm_deg": 140.32,
+    "lower_arm_deg": 61.84,
+    "wrist_deg": -19.92,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": true,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 15,
+    "shock": false,
+    "coupling": "fair",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": true
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 1,
+     "trunk": 3,
+     "legs": 3,
+     "upper_arm": 4,
+     "lower_arm": 1,
+     "wrist": 2
+    },
+    "table_a": 5,
+    "table_b": 5,
+    "score_a": 7,
+    "score_b": 6,
+    "table_c": 9,
+    "activity_score": 1,
+    "final": 10,
+    "action_level": 3,
+    "risk_label": "High"
+   }
+  },
+  {
+   "name": "random_039",
+   "input": {
+    "trunk_deg": -14.35,
+    "neck_deg": 32.7,
+    "knee_deg": 22.26,
+    "upper_arm_deg": -46.41,
+    "lower_arm_deg": 5.42,
+    "wrist_deg": 4.21,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": true,
+     "leg_unilateral": true,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": true
+    },
+    "load_kg": 7,
+    "shock": true,
+    "coupling": "unacceptable",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 3,
+     "trunk": 2,
+     "legs": 2,
+     "upper_arm": 2,
+     "lower_arm": 2,
+     "wrist": 2
+    },
+    "table_a": 5,
+    "table_b": 3,
+    "score_a": 7,
+    "score_b": 6,
+    "table_c": 9,
+    "activity_score": 0,
+    "final": 9,
+    "action_level": 3,
+    "risk_label": "High"
+   }
+  },
+  {
+   "name": "random_040",
+   "input": {
+    "trunk_deg": 57.24,
+    "neck_deg": 39.29,
+    "knee_deg": 59.8,
+    "upper_arm_deg": -34.56,
+    "lower_arm_deg": 134.54,
+    "wrist_deg": -16.5,
+    "adjustments": {
+     "trunk_twist": true,
+     "trunk_side_bend": true,
+     "neck_twist": true,
+     "neck_side_bend": true,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 7,
+    "shock": false,
+    "coupling": "poor",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": true,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 4,
+     "trunk": 5,
+     "legs": 2,
+     "upper_arm": 2,
+     "lower_arm": 2,
+     "wrist": 2
+    },
+    "table_a": 8,
+    "table_b": 3,
+    "score_a": 9,
+    "score_b": 5,
+    "table_c": 10,
+    "activity_score": 1,
+    "final": 11,
+    "action_level": 4,
+    "risk_label": "Very High"
+   }
+  },
+  {
+   "name": "random_041",
+   "input": {
+    "trunk_deg": 44.93,
+    "neck_deg": 49.37,
+    "knee_deg": 9.21,
+    "upper_arm_deg": 39.7,
+    "lower_arm_deg": 131.06,
+    "wrist_deg": 27.24,
+    "adjustments": {
+     "trunk_twist": true,
+     "trunk_side_bend": true,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": true,
+     "shoulder_raised": true,
+     "arm_abducted": false,
+     "arm_supported": true,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 7,
+    "shock": true,
+    "coupling": "poor",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": true
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 2,
+     "trunk": 5,
+     "legs": 2,
+     "upper_arm": 2,
+     "lower_arm": 2,
+     "wrist": 2
+    },
+    "table_a": 7,
+    "table_b": 3,
+    "score_a": 9,
+    "score_b": 5,
+    "table_c": 10,
+    "activity_score": 1,
+    "final": 11,
+    "action_level": 4,
+    "risk_label": "Very High"
+   }
+  },
+  {
+   "name": "random_042",
+   "input": {
+    "trunk_deg": 42.87,
+    "neck_deg": 29.68,
+    "knee_deg": 31.47,
+    "upper_arm_deg": -52.13,
+    "lower_arm_deg": 54.4,
+    "wrist_deg": -36.47,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": true,
+     "arm_abducted": true,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 7,
+    "shock": true,
+    "coupling": "fair",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 2,
+     "trunk": 3,
+     "legs": 2,
+     "upper_arm": 4,
+     "lower_arm": 2,
+     "wrist": 2
+    },
+    "table_a": 5,
+    "table_b": 6,
+    "score_a": 7,
+    "score_b": 7,
+    "table_c": 9,
+    "activity_score": 0,
+    "final": 9,
+    "action_level": 3,
+    "risk_label": "High"
+   }
+  },
+  {
+   "name": "random_043",
+   "input": {
+    "trunk_deg": -19.91,
+    "neck_deg": 17.38,
+    "knee_deg": 58.78,
+    "upper_arm_deg": 23.53,
+    "lower_arm_deg": 43.39,
+    "wrist_deg": 39.06,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": true,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 7,
+    "shock": false,
+    "coupling": "good",
+    "activity": {
+     "static_1min": true,
+     "repeated_4pm": true,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 1,
+     "trunk": 2,
+     "legs": 2,
+     "upper_arm": 1,
+     "lower_arm": 2,
+     "wrist": 2
+    },
+    "table_a": 3,
+    "table_b": 2,
+    "score_a": 4,
+    "score_b": 2,
+    "table_c": 4,
+    "activity_score": 2,
+    "final": 6,
+    "action_level": 2,
+    "risk_label": "Medium"
+   }
+  },
+  {
+   "name": "random_044",
+   "input": {
+    "trunk_deg": 15.09,
+    "neck_deg": 37.43,
+    "knee_deg": 36.56,
+    "upper_arm_deg": 125.4,
+    "lower_arm_deg": 73.74,
+    "wrist_deg": -27.0,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": true,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": true,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 0,
+    "shock": true,
+    "coupling": "fair",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": true,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 3,
+     "trunk": 2,
+     "legs": 2,
+     "upper_arm": 5,
+     "lower_arm": 1,
+     "wrist": 2
+    },
+    "table_a": 5,
+    "table_b": 7,
+    "score_a": 6,
+    "score_b": 8,
+    "table_c": 9,
+    "activity_score": 1,
+    "final": 10,
+    "action_level": 3,
+    "risk_label": "High"
+   }
+  },
+  {
+   "name": "random_045",
+   "input": {
+    "trunk_deg": 64.63,
+    "neck_deg": 47.68,
+    "knee_deg": 17.76,
+    "upper_arm_deg": -33.4,
+    "lower_arm_deg": 150.89,
+    "wrist_deg": 38.04,
+    "adjustments": {
+     "trunk_twist": true,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": true
+    },
+    "load_kg": 15,
+    "shock": false,
+    "coupling": "unacceptable",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": true
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 2,
+     "trunk": 5,
+     "legs": 1,
+     "upper_arm": 2,
+     "lower_arm": 2,
+     "wrist": 3
+    },
+    "table_a": 6,
+    "table_b": 4,
+    "score_a": 8,
+    "score_b": 7,
+    "table_c": 10,
+    "activity_score": 1,
+    "final": 11,
+    "action_level": 4,
+    "risk_label": "Very High"
+   }
+  },
+  {
+   "name": "random_046",
+   "input": {
+    "trunk_deg": 82.01,
+    "neck_deg": -9.05,
+    "knee_deg": 32.33,
+    "upper_arm_deg": -28.61,
+    "lower_arm_deg": 155.31,
+    "wrist_deg": 25.25,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": true
+    },
+    "load_kg": 3,
+    "shock": true,
+    "coupling": "good",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 2,
+     "trunk": 4,
+     "legs": 2,
+     "upper_arm": 2,
+     "lower_arm": 2,
+     "wrist": 3
+    },
+    "table_a": 6,
+    "table_b": 4,
+    "score_a": 7,
+    "score_b": 4,
+    "table_c": 8,
+    "activity_score": 0,
+    "final": 8,
+    "action_level": 3,
+    "risk_label": "High"
+   }
+  },
+  {
+   "name": "random_047",
+   "input": {
+    "trunk_deg": -16.76,
+    "neck_deg": -19.75,
+    "knee_deg": 88.75,
+    "upper_arm_deg": 37.71,
+    "lower_arm_deg": 71.49,
+    "wrist_deg": 9.49,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": true,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": true,
+     "wrist_twist_or_deviation": true
+    },
+    "load_kg": 15,
+    "shock": false,
+    "coupling": "unacceptable",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 2,
+     "trunk": 3,
+     "legs": 3,
+     "upper_arm": 1,
+     "lower_arm": 1,
+     "wrist": 2
+    },
+    "table_a": 6,
+    "table_b": 2,
+    "score_a": 8,
+    "score_b": 5,
+    "table_c": 10,
+    "activity_score": 0,
+    "final": 10,
+    "action_level": 3,
+    "risk_label": "High"
+   }
+  },
+  {
+   "name": "random_048",
+   "input": {
+    "trunk_deg": -29.6,
+    "neck_deg": 32.64,
+    "knee_deg": 80.54,
+    "upper_arm_deg": 77.08,
+    "lower_arm_deg": 125.48,
+    "wrist_deg": -37.93,
+    "adjustments": {
+     "trunk_twist": true,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": true,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": true
+    },
+    "load_kg": 0,
+    "shock": false,
+    "coupling": "good",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": true
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 2,
+     "trunk": 4,
+     "legs": 3,
+     "upper_arm": 4,
+     "lower_arm": 2,
+     "wrist": 3
+    },
+    "table_a": 7,
+    "table_b": 7,
+    "score_a": 7,
+    "score_b": 7,
+    "table_c": 9,
+    "activity_score": 1,
+    "final": 10,
+    "action_level": 3,
+    "risk_label": "High"
+   }
+  },
+  {
+   "name": "random_049",
+   "input": {
+    "trunk_deg": 76.55,
+    "neck_deg": -0.75,
+    "knee_deg": 73.41,
+    "upper_arm_deg": -29.85,
+    "lower_arm_deg": 80.35,
+    "wrist_deg": 33.59,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": true,
+     "neck_twist": true,
+     "neck_side_bend": true,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": true,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 3,
+    "shock": false,
+    "coupling": "fair",
+    "activity": {
+     "static_1min": true,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 4,
+     "trunk": 5,
+     "legs": 3,
+     "upper_arm": 1,
+     "lower_arm": 1,
+     "wrist": 2
+    },
+    "table_a": 9,
+    "table_b": 2,
+    "score_a": 9,
+    "score_b": 3,
+    "table_c": 9,
+    "activity_score": 1,
+    "final": 10,
+    "action_level": 3,
+    "risk_label": "High"
+   }
+  },
+  {
+   "name": "random_050",
+   "input": {
+    "trunk_deg": 6.77,
+    "neck_deg": 41.11,
+    "knee_deg": 49.97,
+    "upper_arm_deg": 61.81,
+    "lower_arm_deg": 141.21,
+    "wrist_deg": -31.63,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": true,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": true
+    },
+    "load_kg": 15,
+    "shock": false,
+    "coupling": "poor",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 2,
+     "trunk": 2,
+     "legs": 2,
+     "upper_arm": 4,
+     "lower_arm": 2,
+     "wrist": 3
+    },
+    "table_a": 4,
+    "table_b": 7,
+    "score_a": 6,
+    "score_b": 9,
+    "table_c": 10,
+    "activity_score": 0,
+    "final": 10,
+    "action_level": 3,
+    "risk_label": "High"
+   }
+  },
+  {
+   "name": "random_051",
+   "input": {
+    "trunk_deg": 87.93,
+    "neck_deg": 21.01,
+    "knee_deg": 59.73,
+    "upper_arm_deg": 5.66,
+    "lower_arm_deg": 0.29,
+    "wrist_deg": -37.3,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": true,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": true,
+     "arm_abducted": true,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 3,
+    "shock": false,
+    "coupling": "unacceptable",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 3,
+     "trunk": 4,
+     "legs": 2,
+     "upper_arm": 3,
+     "lower_arm": 2,
+     "wrist": 2
+    },
+    "table_a": 7,
+    "table_b": 5,
+    "score_a": 7,
+    "score_b": 8,
+    "table_c": 10,
+    "activity_score": 0,
+    "final": 10,
+    "action_level": 3,
+    "risk_label": "High"
+   }
+  },
+  {
+   "name": "random_052",
+   "input": {
+    "trunk_deg": -0.85,
+    "neck_deg": -10.64,
+    "knee_deg": 32.96,
+    "upper_arm_deg": 113.98,
+    "lower_arm_deg": 25.38,
+    "wrist_deg": -38.87,
+    "adjustments": {
+     "trunk_twist": true,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": true,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 3,
+    "shock": false,
+    "coupling": "unacceptable",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 2,
+     "trunk": 2,
+     "legs": 2,
+     "upper_arm": 5,
+     "lower_arm": 2,
+     "wrist": 2
+    },
+    "table_a": 4,
+    "table_b": 8,
+    "score_a": 4,
+    "score_b": 11,
+    "table_c": 9,
+    "activity_score": 0,
+    "final": 9,
+    "action_level": 3,
+    "risk_label": "High"
+   }
+  },
+  {
+   "name": "random_053",
+   "input": {
+    "trunk_deg": 81.83,
+    "neck_deg": 31.35,
+    "knee_deg": 22.36,
+    "upper_arm_deg": 129.74,
+    "lower_arm_deg": 7.04,
+    "wrist_deg": 2.52,
+    "adjustments": {
+     "trunk_twist": true,
+     "trunk_side_bend": false,
+     "neck_twist": true,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": true,
+     "arm_abducted": true,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 15,
+    "shock": true,
+    "coupling": "fair",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": true
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 3,
+     "trunk": 5,
+     "legs": 1,
+     "upper_arm": 6,
+     "lower_arm": 2,
+     "wrist": 1
+    },
+    "table_a": 7,
+    "table_b": 8,
+    "score_a": 10,
+    "score_b": 9,
+    "table_c": 12,
+    "activity_score": 1,
+    "final": 13,
+    "action_level": 4,
+    "risk_label": "Very High"
+   }
+  },
+  {
+   "name": "random_054",
+   "input": {
+    "trunk_deg": 0.22,
+    "neck_deg": -16.61,
+    "knee_deg": 80.04,
+    "upper_arm_deg": 104.42,
+    "lower_arm_deg": 114.46,
+    "wrist_deg": -39.49,
+    "adjustments": {
+     "trunk_twist": true,
+     "trunk_side_bend": false,
+     "neck_twist": true,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": true,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 15,
+    "shock": false,
+    "coupling": "unacceptable",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": true
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 3,
+     "trunk": 2,
+     "legs": 3,
+     "upper_arm": 5,
+     "lower_arm": 2,
+     "wrist": 2
+    },
+    "table_a": 6,
+    "table_b": 8,
+    "score_a": 8,
+    "score_b": 11,
+    "table_c": 11,
+    "activity_score": 1,
+    "final": 12,
+    "action_level": 4,
+    "risk_label": "Very High"
+   }
+  },
+  {
+   "name": "random_055",
+   "input": {
+    "trunk_deg": 42.66,
+    "neck_deg": 27.55,
+    "knee_deg": 61.72,
+    "upper_arm_deg": 132.63,
+    "lower_arm_deg": 155.5,
+    "wrist_deg": -16.35,
+    "adjustments": {
+     "trunk_twist": true,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": true,
+     "leg_unilateral": true,
+     "shoulder_raised": false,
+     "arm_abducted": true,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 3,
+    "shock": true,
+    "coupling": "good",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 3,
+     "trunk": 4,
+     "legs": 4,
+     "upper_arm": 5,
+     "lower_arm": 2,
+     "wrist": 2
+    },
+    "table_a": 9,
+    "table_b": 8,
+    "score_a": 10,
+    "score_b": 8,
+    "table_c": 12,
+    "activity_score": 0,
+    "final": 12,
+    "action_level": 4,
+    "risk_label": "Very High"
+   }
+  },
+  {
+   "name": "random_056",
+   "input": {
+    "trunk_deg": 87.62,
+    "neck_deg": 38.91,
+    "knee_deg": 48.27,
+    "upper_arm_deg": 39.15,
+    "lower_arm_deg": 84.9,
+    "wrist_deg": -39.49,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": true,
+     "neck_side_bend": false,
+     "leg_unilateral": true,
+     "shoulder_raised": false,
+     "arm_abducted": true,
+     "arm_supported": true,
+     "wrist_twist_or_deviation": true
+    },
+    "load_kg": 0,
+    "shock": false,
+    "coupling": "fair",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": true
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 3,
+     "trunk": 4,
+     "legs": 3,
+     "upper_arm": 2,
+     "lower_arm": 1,
+     "wrist": 3
+    },
+    "table_a": 8,
+    "table_b": 3,
+    "score_a": 8,
+    "score_b": 4,
+    "table_c": 9,
+    "activity_score": 1,
+    "final": 10,
+    "action_level": 3,
+    "risk_label": "High"
+   }
+  },
+  {
+   "name": "random_057",
+   "input": {
+    "trunk_deg": -36.26,
+    "neck_deg": -17.08,
+    "knee_deg": 62.34,
+    "upper_arm_deg": 73.11,
+    "lower_arm_deg": 111.52,
+    "wrist_deg": 18.94,
+    "adjustments": {
+     "trunk_twist": true,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": true
+    },
+    "load_kg": 0,
+    "shock": false,
+    "coupling": "poor",
+    "activity": {
+     "static_1min": true,
+     "repeated_4pm": true,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 2,
+     "trunk": 4,
+     "legs": 3,
+     "upper_arm": 3,
+     "lower_arm": 2,
+     "wrist": 3
+    },
+    "table_a": 7,
+    "table_b": 5,
+    "score_a": 7,
+    "score_b": 7,
+    "table_c": 9,
+    "activity_score": 2,
+    "final": 11,
+    "action_level": 4,
+    "risk_label": "Very High"
+   }
+  },
+  {
+   "name": "random_058",
+   "input": {
+    "trunk_deg": 78.44,
+    "neck_deg": 32.76,
+    "knee_deg": 7.87,
+    "upper_arm_deg": 97.8,
+    "lower_arm_deg": 101.16,
+    "wrist_deg": -1.83,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": true,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 3,
+    "shock": true,
+    "coupling": "fair",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 2,
+     "trunk": 4,
+     "legs": 1,
+     "upper_arm": 5,
+     "lower_arm": 2,
+     "wrist": 1
+    },
+    "table_a": 5,
+    "table_b": 7,
+    "score_a": 6,
+    "score_b": 8,
+    "table_c": 9,
+    "activity_score": 0,
+    "final": 9,
+    "action_level": 3,
+    "risk_label": "High"
+   }
+  },
+  {
+   "name": "random_059",
+   "input": {
+    "trunk_deg": 56.94,
+    "neck_deg": 35.23,
+    "knee_deg": 2.81,
+    "upper_arm_deg": 48.91,
+    "lower_arm_deg": 15.73,
+    "wrist_deg": -2.48,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": true
+    },
+    "load_kg": 0,
+    "shock": false,
+    "coupling": "fair",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": true,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 2,
+     "trunk": 3,
+     "legs": 1,
+     "upper_arm": 3,
+     "lower_arm": 2,
+     "wrist": 2
+    },
+    "table_a": 4,
+    "table_b": 5,
+    "score_a": 4,
+    "score_b": 6,
+    "table_c": 6,
+    "activity_score": 1,
+    "final": 7,
+    "action_level": 2,
+    "risk_label": "Medium"
+   }
+  },
+  {
+   "name": "random_060",
+   "input": {
+    "trunk_deg": 67.29,
+    "neck_deg": 47.7,
+    "knee_deg": 53.33,
+    "upper_arm_deg": 141.01,
+    "lower_arm_deg": 82.42,
+    "wrist_deg": 6.24,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": true,
+     "neck_twist": true,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": true
+    },
+    "load_kg": 3,
+    "shock": false,
+    "coupling": "fair",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": true,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 3,
+     "trunk": 5,
+     "legs": 2,
+     "upper_arm": 4,
+     "lower_arm": 1,
+     "wrist": 2
+    },
+    "table_a": 8,
+    "table_b": 5,
+    "score_a": 8,
+    "score_b": 6,
+    "table_c": 10,
+    "activity_score": 1,
+    "final": 11,
+    "action_level": 4,
+    "risk_label": "Very High"
+   }
+  },
+  {
+   "name": "random_061",
+   "input": {
+    "trunk_deg": 75.94,
+    "neck_deg": 32.17,
+    "knee_deg": 37.99,
+    "upper_arm_deg": 75.63,
+    "lower_arm_deg": 59.51,
+    "wrist_deg": -15.75,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": true,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 15,
+    "shock": false,
+    "coupling": "fair",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": true,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 3,
+     "trunk": 4,
+     "legs": 2,
+     "upper_arm": 3,
+     "lower_arm": 2,
+     "wrist": 2
+    },
+    "table_a": 7,
+    "table_b": 5,
+    "score_a": 9,
+    "score_b": 6,
+    "table_c": 10,
+    "activity_score": 1,
+    "final": 11,
+    "action_level": 4,
+    "risk_label": "Very High"
+   }
+  },
+  {
+   "name": "random_062",
+   "input": {
+    "trunk_deg": 46.07,
+    "neck_deg": 31.94,
+    "knee_deg": 15.26,
+    "upper_arm_deg": 32.15,
+    "lower_arm_deg": 123.75,
+    "wrist_deg": 6.33,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 3,
+    "shock": false,
+    "coupling": "fair",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": true,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 2,
+     "trunk": 3,
+     "legs": 1,
+     "upper_arm": 2,
+     "lower_arm": 2,
+     "wrist": 1
+    },
+    "table_a": 4,
+    "table_b": 2,
+    "score_a": 4,
+    "score_b": 3,
+    "table_c": 4,
+    "activity_score": 1,
+    "final": 5,
+    "action_level": 2,
+    "risk_label": "Medium"
+   }
+  },
+  {
+   "name": "random_063",
+   "input": {
+    "trunk_deg": -6.37,
+    "neck_deg": 46.85,
+    "knee_deg": 89.54,
+    "upper_arm_deg": -25.43,
+    "lower_arm_deg": 105.26,
+    "wrist_deg": -24.37,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": true,
+     "neck_side_bend": false,
+     "leg_unilateral": true,
+     "shoulder_raised": true,
+     "arm_abducted": false,
+     "arm_supported": true,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 3,
+    "shock": false,
+    "coupling": "poor",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 3,
+     "trunk": 2,
+     "legs": 4,
+     "upper_arm": 2,
+     "lower_arm": 2,
+     "wrist": 2
+    },
+    "table_a": 7,
+    "table_b": 3,
+    "score_a": 7,
+    "score_b": 5,
+    "table_c": 9,
+    "activity_score": 0,
+    "final": 9,
+    "action_level": 3,
+    "risk_label": "High"
+   }
+  },
+  {
+   "name": "random_064",
+   "input": {
+    "trunk_deg": 42.21,
+    "neck_deg": 12.43,
+    "knee_deg": 12.76,
+    "upper_arm_deg": 66.78,
+    "lower_arm_deg": 64.75,
+    "wrist_deg": 19.28,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": true,
+     "arm_supported": true,
+     "wrist_twist_or_deviation": true
+    },
+    "load_kg": 15,
+    "shock": false,
+    "coupling": "unacceptable",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 1,
+     "trunk": 3,
+     "legs": 1,
+     "upper_arm": 3,
+     "lower_arm": 1,
+     "wrist": 3
+    },
+    "table_a": 2,
+    "table_b": 5,
+    "score_a": 4,
+    "score_b": 8,
+    "table_c": 8,
+    "activity_score": 0,
+    "final": 8,
+    "action_level": 3,
+    "risk_label": "High"
+   }
+  },
+  {
+   "name": "random_065",
+   "input": {
+    "trunk_deg": 76.32,
+    "neck_deg": -3.03,
+    "knee_deg": 36.01,
+    "upper_arm_deg": 89.65,
+    "lower_arm_deg": 25.03,
+    "wrist_deg": 27.96,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": true,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": true
+    },
+    "load_kg": 15,
+    "shock": false,
+    "coupling": "unacceptable",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": true,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 2,
+     "trunk": 4,
+     "legs": 2,
+     "upper_arm": 4,
+     "lower_arm": 2,
+     "wrist": 3
+    },
+    "table_a": 6,
+    "table_b": 7,
+    "score_a": 8,
+    "score_b": 10,
+    "table_c": 11,
+    "activity_score": 1,
+    "final": 12,
+    "action_level": 4,
+    "risk_label": "Very High"
+   }
+  },
+  {
+   "name": "random_066",
+   "input": {
+    "trunk_deg": 83.67,
+    "neck_deg": -6.01,
+    "knee_deg": 31.34,
+    "upper_arm_deg": 117.9,
+    "lower_arm_deg": 73.09,
+    "wrist_deg": -23.6,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": true,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": true,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 15,
+    "shock": false,
+    "coupling": "poor",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": true,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 3,
+     "trunk": 4,
+     "legs": 2,
+     "upper_arm": 3,
+     "lower_arm": 1,
+     "wrist": 2
+    },
+    "table_a": 7,
+    "table_b": 4,
+    "score_a": 9,
+    "score_b": 6,
+    "table_c": 10,
+    "activity_score": 1,
+    "final": 11,
+    "action_level": 4,
+    "risk_label": "Very High"
+   }
+  },
+  {
+   "name": "random_067",
+   "input": {
+    "trunk_deg": 11.96,
+    "neck_deg": -19.07,
+    "knee_deg": 37.67,
+    "upper_arm_deg": 28.31,
+    "lower_arm_deg": 111.72,
+    "wrist_deg": -11.83,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": true,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": true,
+     "arm_supported": true,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 7,
+    "shock": true,
+    "coupling": "poor",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 3,
+     "trunk": 2,
+     "legs": 2,
+     "upper_arm": 2,
+     "lower_arm": 2,
+     "wrist": 1
+    },
+    "table_a": 5,
+    "table_b": 2,
+    "score_a": 7,
+    "score_b": 4,
+    "table_c": 8,
+    "activity_score": 0,
+    "final": 8,
+    "action_level": 3,
+    "risk_label": "High"
+   }
+  },
+  {
+   "name": "random_068",
+   "input": {
+    "trunk_deg": 33.07,
+    "neck_deg": -4.18,
+    "knee_deg": 86.75,
+    "upper_arm_deg": 14.16,
+    "lower_arm_deg": 102.21,
+    "wrist_deg": 25.5,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": true,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 15,
+    "shock": false,
+    "coupling": "poor",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 2,
+     "trunk": 3,
+     "legs": 3,
+     "upper_arm": 2,
+     "lower_arm": 2,
+     "wrist": 2
+    },
+    "table_a": 6,
+    "table_b": 3,
+    "score_a": 8,
+    "score_b": 5,
+    "table_c": 10,
+    "activity_score": 0,
+    "final": 10,
+    "action_level": 3,
+    "risk_label": "High"
+   }
+  },
+  {
+   "name": "random_069",
+   "input": {
+    "trunk_deg": 63.86,
+    "neck_deg": 5.06,
+    "knee_deg": 58.9,
+    "upper_arm_deg": 7.27,
+    "lower_arm_deg": 77.59,
+    "wrist_deg": 9.87,
+    "adjustments": {
+     "trunk_twist": true,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": true,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 0,
+    "shock": false,
+    "coupling": "poor",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": true
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 2,
+     "trunk": 5,
+     "legs": 2,
+     "upper_arm": 1,
+     "lower_arm": 1,
+     "wrist": 1
+    },
+    "table_a": 7,
+    "table_b": 1,
+    "score_a": 7,
+    "score_b": 3,
+    "table_c": 7,
+    "activity_score": 1,
+    "final": 8,
+    "action_level": 3,
+    "risk_label": "High"
+   }
+  },
+  {
+   "name": "random_070",
+   "input": {
+    "trunk_deg": -30.64,
+    "neck_deg": 0.51,
+    "knee_deg": 54.74,
+    "upper_arm_deg": 61.48,
+    "lower_arm_deg": 136.67,
+    "wrist_deg": -25.15,
+    "adjustments": {
+     "trunk_twist": true,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": true,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 15,
+    "shock": false,
+    "coupling": "fair",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 1,
+     "trunk": 4,
+     "legs": 2,
+     "upper_arm": 4,
+     "lower_arm": 2,
+     "wrist": 2
+    },
+    "table_a": 5,
+    "table_b": 6,
+    "score_a": 7,
+    "score_b": 7,
+    "table_c": 9,
+    "activity_score": 0,
+    "final": 9,
+    "action_level": 3,
+    "risk_label": "High"
+   }
+  },
+  {
+   "name": "random_071",
+   "input": {
+    "trunk_deg": -12.3,
+    "neck_deg": -14.5,
+    "knee_deg": 75.54,
+    "upper_arm_deg": 80.96,
+    "lower_arm_deg": 18.72,
+    "wrist_deg": -30.53,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": true,
+     "arm_abducted": true,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 15,
+    "shock": false,
+    "coupling": "fair",
+    "activity": {
+     "static_1min": true,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 2,
+     "trunk": 2,
+     "legs": 3,
+     "upper_arm": 5,
+     "lower_arm": 2,
+     "wrist": 2
+    },
+    "table_a": 5,
+    "table_b": 8,
+    "score_a": 7,
+    "score_b": 9,
+    "table_c": 10,
+    "activity_score": 1,
+    "final": 11,
+    "action_level": 4,
+    "risk_label": "Very High"
+   }
+  },
+  {
+   "name": "random_072",
+   "input": {
+    "trunk_deg": 24.69,
+    "neck_deg": 0.78,
+    "knee_deg": 41.92,
+    "upper_arm_deg": 29.42,
+    "lower_arm_deg": 159.99,
+    "wrist_deg": 14.08,
+    "adjustments": {
+     "trunk_twist": true,
+     "trunk_side_bend": true,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": true,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": true
+    },
+    "load_kg": 3,
+    "shock": false,
+    "coupling": "good",
+    "activity": {
+     "static_1min": true,
+     "repeated_4pm": false,
+     "rapid_change": true
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 1,
+     "trunk": 5,
+     "legs": 2,
+     "upper_arm": 3,
+     "lower_arm": 2,
+     "wrist": 2
+    },
+    "table_a": 6,
+    "table_b": 5,
+    "score_a": 6,
+    "score_b": 5,
+    "table_c": 8,
+    "activity_score": 2,
+    "final": 10,
+    "action_level": 3,
+    "risk_label": "High"
+   }
+  },
+  {
+   "name": "random_073",
+   "input": {
+    "trunk_deg": -27.72,
+    "neck_deg": 26.13,
+    "knee_deg": 30.72,
+    "upper_arm_deg": 103.49,
+    "lower_arm_deg": 88.66,
+    "wrist_deg": 32.99,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": true,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 7,
+    "shock": false,
+    "coupling": "unacceptable",
+    "activity": {
+     "static_1min": true,
+     "repeated_4pm": false,
+     "rapid_change": true
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 2,
+     "trunk": 4,
+     "legs": 2,
+     "upper_arm": 4,
+     "lower_arm": 1,
+     "wrist": 2
+    },
+    "table_a": 6,
+    "table_b": 5,
+    "score_a": 7,
+    "score_b": 8,
+    "table_c": 10,
+    "activity_score": 2,
+    "final": 12,
+    "action_level": 4,
+    "risk_label": "Very High"
+   }
+  },
+  {
+   "name": "random_074",
+   "input": {
+    "trunk_deg": 52.71,
+    "neck_deg": -11.07,
+    "knee_deg": 87.55,
+    "upper_arm_deg": -41.61,
+    "lower_arm_deg": 159.44,
+    "wrist_deg": -8.09,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": true,
+     "neck_twist": true,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": true,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 15,
+    "shock": false,
+    "coupling": "good",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": true,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 3,
+     "trunk": 4,
+     "legs": 3,
+     "upper_arm": 3,
+     "lower_arm": 2,
+     "wrist": 1
+    },
+    "table_a": 8,
+    "table_b": 4,
+    "score_a": 10,
+    "score_b": 4,
+    "table_c": 11,
+    "activity_score": 1,
+    "final": 12,
+    "action_level": 4,
+    "risk_label": "Very High"
+   }
+  },
+  {
+   "name": "random_075",
+   "input": {
+    "trunk_deg": 49.59,
+    "neck_deg": 41.34,
+    "knee_deg": 7.47,
+    "upper_arm_deg": -51.71,
+    "lower_arm_deg": 101.37,
+    "wrist_deg": 10.02,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": true,
+     "neck_side_bend": false,
+     "leg_unilateral": true,
+     "shoulder_raised": false,
+     "arm_abducted": true,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 3,
+    "shock": true,
+    "coupling": "fair",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": true,
+     "rapid_change": true
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 3,
+     "trunk": 3,
+     "legs": 2,
+     "upper_arm": 3,
+     "lower_arm": 2,
+     "wrist": 1
+    },
+    "table_a": 6,
+    "table_b": 4,
+    "score_a": 7,
+    "score_b": 5,
+    "table_c": 9,
+    "activity_score": 2,
+    "final": 11,
+    "action_level": 4,
+    "risk_label": "Very High"
+   }
+  },
+  {
+   "name": "random_076",
+   "input": {
+    "trunk_deg": -37.35,
+    "neck_deg": 19.64,
+    "knee_deg": 52.05,
+    "upper_arm_deg": 131.9,
+    "lower_arm_deg": 79.64,
+    "wrist_deg": 1.77,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": true,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 0,
+    "shock": false,
+    "coupling": "unacceptable",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": true,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 2,
+     "trunk": 3,
+     "legs": 2,
+     "upper_arm": 4,
+     "lower_arm": 1,
+     "wrist": 1
+    },
+    "table_a": 5,
+    "table_b": 4,
+    "score_a": 5,
+    "score_b": 7,
+    "table_c": 8,
+    "activity_score": 1,
+    "final": 9,
+    "action_level": 3,
+    "risk_label": "High"
+   }
+  },
+  {
+   "name": "random_077",
+   "input": {
+    "trunk_deg": -12.4,
+    "neck_deg": -9.38,
+    "knee_deg": 1.4,
+    "upper_arm_deg": -59.0,
+    "lower_arm_deg": 109.4,
+    "wrist_deg": -30.27,
+    "adjustments": {
+     "trunk_twist": true,
+     "trunk_side_bend": true,
+     "neck_twist": false,
+     "neck_side_bend": true,
+     "leg_unilateral": false,
+     "shoulder_raised": true,
+     "arm_abducted": true,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 0,
+    "shock": false,
+    "coupling": "good",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": true
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 3,
+     "trunk": 4,
+     "legs": 1,
+     "upper_arm": 4,
+     "lower_arm": 2,
+     "wrist": 2
+    },
+    "table_a": 6,
+    "table_b": 6,
+    "score_a": 6,
+    "score_b": 6,
+    "table_c": 8,
+    "activity_score": 1,
+    "final": 9,
+    "action_level": 3,
+    "risk_label": "High"
+   }
+  },
+  {
+   "name": "random_078",
+   "input": {
+    "trunk_deg": 41.72,
+    "neck_deg": 29.65,
+    "knee_deg": 41.45,
+    "upper_arm_deg": 135.79,
+    "lower_arm_deg": 40.65,
+    "wrist_deg": 37.15,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 0,
+    "shock": true,
+    "coupling": "good",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 2,
+     "trunk": 3,
+     "legs": 2,
+     "upper_arm": 4,
+     "lower_arm": 2,
+     "wrist": 2
+    },
+    "table_a": 5,
+    "table_b": 6,
+    "score_a": 6,
+    "score_b": 6,
+    "table_c": 8,
+    "activity_score": 0,
+    "final": 8,
+    "action_level": 3,
+    "risk_label": "High"
+   }
+  },
+  {
+   "name": "random_079",
+   "input": {
+    "trunk_deg": 21.07,
+    "neck_deg": -8.35,
+    "knee_deg": 86.97,
+    "upper_arm_deg": -35.49,
+    "lower_arm_deg": 152.62,
+    "wrist_deg": -26.88,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": true,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 15,
+    "shock": false,
+    "coupling": "unacceptable",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 2,
+     "trunk": 3,
+     "legs": 4,
+     "upper_arm": 2,
+     "lower_arm": 2,
+     "wrist": 2
+    },
+    "table_a": 7,
+    "table_b": 3,
+    "score_a": 9,
+    "score_b": 6,
+    "table_c": 10,
+    "activity_score": 0,
+    "final": 10,
+    "action_level": 3,
+    "risk_label": "High"
+   }
+  },
+  {
+   "name": "random_080",
+   "input": {
+    "trunk_deg": 38.15,
+    "neck_deg": 1.6,
+    "knee_deg": 38.57,
+    "upper_arm_deg": 126.51,
+    "lower_arm_deg": 60.27,
+    "wrist_deg": 14.79,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": true,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": true
+    },
+    "load_kg": 3,
+    "shock": false,
+    "coupling": "poor",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": true
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 2,
+     "trunk": 3,
+     "legs": 2,
+     "upper_arm": 4,
+     "lower_arm": 1,
+     "wrist": 2
+    },
+    "table_a": 5,
+    "table_b": 5,
+    "score_a": 5,
+    "score_b": 7,
+    "table_c": 8,
+    "activity_score": 1,
+    "final": 9,
+    "action_level": 3,
+    "risk_label": "High"
+   }
+  },
+  {
+   "name": "random_081",
+   "input": {
+    "trunk_deg": 86.8,
+    "neck_deg": 35.81,
+    "knee_deg": 49.31,
+    "upper_arm_deg": 103.18,
+    "lower_arm_deg": 80.0,
+    "wrist_deg": 2.76,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": true,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 15,
+    "shock": false,
+    "coupling": "fair",
+    "activity": {
+     "static_1min": true,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 2,
+     "trunk": 4,
+     "legs": 3,
+     "upper_arm": 4,
+     "lower_arm": 1,
+     "wrist": 1
+    },
+    "table_a": 7,
+    "table_b": 4,
+    "score_a": 9,
+    "score_b": 5,
+    "table_c": 10,
+    "activity_score": 1,
+    "final": 11,
+    "action_level": 4,
+    "risk_label": "Very High"
+   }
+  },
+  {
+   "name": "random_082",
+   "input": {
+    "trunk_deg": 29.7,
+    "neck_deg": 4.86,
+    "knee_deg": 5.64,
+    "upper_arm_deg": 23.62,
+    "lower_arm_deg": 83.37,
+    "wrist_deg": -19.24,
+    "adjustments": {
+     "trunk_twist": true,
+     "trunk_side_bend": true,
+     "neck_twist": true,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": true
+    },
+    "load_kg": 7,
+    "shock": false,
+    "coupling": "fair",
+    "activity": {
+     "static_1min": true,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 2,
+     "trunk": 5,
+     "legs": 1,
+     "upper_arm": 2,
+     "lower_arm": 1,
+     "wrist": 3
+    },
+    "table_a": 6,
+    "table_b": 3,
+    "score_a": 7,
+    "score_b": 4,
+    "table_c": 8,
+    "activity_score": 1,
+    "final": 9,
+    "action_level": 3,
+    "risk_label": "High"
+   }
+  },
+  {
+   "name": "random_083",
+   "input": {
+    "trunk_deg": -26.2,
+    "neck_deg": 24.29,
+    "knee_deg": 70.86,
+    "upper_arm_deg": -27.21,
+    "lower_arm_deg": 95.55,
+    "wrist_deg": -12.41,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 0,
+    "shock": true,
+    "coupling": "fair",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 2,
+     "trunk": 3,
+     "legs": 3,
+     "upper_arm": 2,
+     "lower_arm": 1,
+     "wrist": 1
+    },
+    "table_a": 6,
+    "table_b": 1,
+    "score_a": 7,
+    "score_b": 2,
+    "table_c": 7,
+    "activity_score": 0,
+    "final": 7,
+    "action_level": 2,
+    "risk_label": "Medium"
+   }
+  },
+  {
+   "name": "random_084",
+   "input": {
+    "trunk_deg": -35.08,
+    "neck_deg": -5.93,
+    "knee_deg": 16.27,
+    "upper_arm_deg": -42.43,
+    "lower_arm_deg": 8.16,
+    "wrist_deg": 4.59,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": true,
+     "shoulder_raised": false,
+     "arm_abducted": true,
+     "arm_supported": true,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 15,
+    "shock": false,
+    "coupling": "good",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": true,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 2,
+     "trunk": 3,
+     "legs": 2,
+     "upper_arm": 2,
+     "lower_arm": 2,
+     "wrist": 1
+    },
+    "table_a": 5,
+    "table_b": 2,
+    "score_a": 7,
+    "score_b": 2,
+    "table_c": 7,
+    "activity_score": 1,
+    "final": 8,
+    "action_level": 3,
+    "risk_label": "High"
+   }
+  },
+  {
+   "name": "random_085",
+   "input": {
+    "trunk_deg": 8.22,
+    "neck_deg": -3.54,
+    "knee_deg": 64.86,
+    "upper_arm_deg": -23.85,
+    "lower_arm_deg": 150.67,
+    "wrist_deg": 35.29,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": true,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": true,
+     "arm_supported": true,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 0,
+    "shock": false,
+    "coupling": "good",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 2,
+     "trunk": 3,
+     "legs": 3,
+     "upper_arm": 2,
+     "lower_arm": 2,
+     "wrist": 2
+    },
+    "table_a": 6,
+    "table_b": 3,
+    "score_a": 6,
+    "score_b": 3,
+    "table_c": 6,
+    "activity_score": 0,
+    "final": 6,
+    "action_level": 2,
+    "risk_label": "Medium"
+   }
+  },
+  {
+   "name": "random_086",
+   "input": {
+    "trunk_deg": 36.89,
+    "neck_deg": 33.05,
+    "knee_deg": 9.49,
+    "upper_arm_deg": 8.02,
+    "lower_arm_deg": 41.12,
+    "wrist_deg": -30.07,
+    "adjustments": {
+     "trunk_twist": true,
+     "trunk_side_bend": true,
+     "neck_twist": false,
+     "neck_side_bend": true,
+     "leg_unilateral": false,
+     "shoulder_raised": true,
+     "arm_abducted": true,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": true
+    },
+    "load_kg": 15,
+    "shock": false,
+    "coupling": "unacceptable",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 3,
+     "trunk": 5,
+     "legs": 1,
+     "upper_arm": 3,
+     "lower_arm": 2,
+     "wrist": 3
+    },
+    "table_a": 7,
+    "table_b": 5,
+    "score_a": 9,
+    "score_b": 8,
+    "table_c": 11,
+    "activity_score": 0,
+    "final": 11,
+    "action_level": 4,
+    "risk_label": "Very High"
+   }
+  },
+  {
+   "name": "random_087",
+   "input": {
+    "trunk_deg": -21.83,
+    "neck_deg": 11.31,
+    "knee_deg": 8.73,
+    "upper_arm_deg": 135.04,
+    "lower_arm_deg": 134.76,
+    "wrist_deg": 10.27,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": true,
+     "leg_unilateral": true,
+     "shoulder_raised": true,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": true
+    },
+    "load_kg": 15,
+    "shock": false,
+    "coupling": "poor",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 2,
+     "trunk": 3,
+     "legs": 2,
+     "upper_arm": 5,
+     "lower_arm": 2,
+     "wrist": 2
+    },
+    "table_a": 5,
+    "table_b": 8,
+    "score_a": 7,
+    "score_b": 10,
+    "table_c": 11,
+    "activity_score": 0,
+    "final": 11,
+    "action_level": 4,
+    "risk_label": "Very High"
+   }
+  },
+  {
+   "name": "random_088",
+   "input": {
+    "trunk_deg": -19.76,
+    "neck_deg": 38.77,
+    "knee_deg": 30.11,
+    "upper_arm_deg": -24.76,
+    "lower_arm_deg": 78.56,
+    "wrist_deg": -14.55,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": true,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 15,
+    "shock": true,
+    "coupling": "good",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": true,
+     "rapid_change": true
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 2,
+     "trunk": 2,
+     "legs": 2,
+     "upper_arm": 3,
+     "lower_arm": 1,
+     "wrist": 1
+    },
+    "table_a": 4,
+    "table_b": 3,
+    "score_a": 7,
+    "score_b": 3,
+    "table_c": 7,
+    "activity_score": 2,
+    "final": 9,
+    "action_level": 3,
+    "risk_label": "High"
+   }
+  },
+  {
+   "name": "random_089",
+   "input": {
+    "trunk_deg": 10.72,
+    "neck_deg": 9.09,
+    "knee_deg": 14.6,
+    "upper_arm_deg": 114.79,
+    "lower_arm_deg": 156.57,
+    "wrist_deg": -28.45,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": true,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 0,
+    "shock": false,
+    "coupling": "poor",
+    "activity": {
+     "static_1min": true,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 1,
+     "trunk": 2,
+     "legs": 1,
+     "upper_arm": 5,
+     "lower_arm": 2,
+     "wrist": 2
+    },
+    "table_a": 2,
+    "table_b": 8,
+    "score_a": 2,
+    "score_b": 10,
+    "table_c": 7,
+    "activity_score": 1,
+    "final": 8,
+    "action_level": 3,
+    "risk_label": "High"
+   }
+  },
+  {
+   "name": "random_090",
+   "input": {
+    "trunk_deg": -10.05,
+    "neck_deg": -7.71,
+    "knee_deg": 54.06,
+    "upper_arm_deg": 114.08,
+    "lower_arm_deg": 142.29,
+    "wrist_deg": 18.47,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": true,
+     "shoulder_raised": true,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 7,
+    "shock": true,
+    "coupling": "fair",
+    "activity": {
+     "static_1min": true,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 2,
+     "trunk": 2,
+     "legs": 3,
+     "upper_arm": 5,
+     "lower_arm": 2,
+     "wrist": 2
+    },
+    "table_a": 5,
+    "table_b": 8,
+    "score_a": 7,
+    "score_b": 9,
+    "table_c": 10,
+    "activity_score": 1,
+    "final": 11,
+    "action_level": 4,
+    "risk_label": "Very High"
+   }
+  },
+  {
+   "name": "random_091",
+   "input": {
+    "trunk_deg": 69.45,
+    "neck_deg": 40.52,
+    "knee_deg": 44.37,
+    "upper_arm_deg": -56.76,
+    "lower_arm_deg": 145.63,
+    "wrist_deg": -1.87,
+    "adjustments": {
+     "trunk_twist": true,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": true,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 7,
+    "shock": false,
+    "coupling": "poor",
+    "activity": {
+     "static_1min": true,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 2,
+     "trunk": 5,
+     "legs": 2,
+     "upper_arm": 1,
+     "lower_arm": 2,
+     "wrist": 1
+    },
+    "table_a": 7,
+    "table_b": 1,
+    "score_a": 8,
+    "score_b": 3,
+    "table_c": 8,
+    "activity_score": 1,
+    "final": 9,
+    "action_level": 3,
+    "risk_label": "High"
+   }
+  },
+  {
+   "name": "random_092",
+   "input": {
+    "trunk_deg": 61.29,
+    "neck_deg": 40.77,
+    "knee_deg": 51.87,
+    "upper_arm_deg": 128.59,
+    "lower_arm_deg": 46.65,
+    "wrist_deg": -31.38,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": true,
+     "neck_side_bend": false,
+     "leg_unilateral": true,
+     "shoulder_raised": true,
+     "arm_abducted": true,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 15,
+    "shock": false,
+    "coupling": "good",
+    "activity": {
+     "static_1min": true,
+     "repeated_4pm": true,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 3,
+     "trunk": 4,
+     "legs": 3,
+     "upper_arm": 6,
+     "lower_arm": 2,
+     "wrist": 2
+    },
+    "table_a": 8,
+    "table_b": 9,
+    "score_a": 10,
+    "score_b": 9,
+    "table_c": 12,
+    "activity_score": 2,
+    "final": 14,
+    "action_level": 4,
+    "risk_label": "Very High"
+   }
+  },
+  {
+   "name": "random_093",
+   "input": {
+    "trunk_deg": -14.64,
+    "neck_deg": -18.76,
+    "knee_deg": 53.95,
+    "upper_arm_deg": 61.06,
+    "lower_arm_deg": 83.67,
+    "wrist_deg": 16.21,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": true,
+     "neck_twist": true,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": true,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": true
+    },
+    "load_kg": 0,
+    "shock": false,
+    "coupling": "good",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": true
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 3,
+     "trunk": 3,
+     "legs": 2,
+     "upper_arm": 4,
+     "lower_arm": 1,
+     "wrist": 3
+    },
+    "table_a": 6,
+    "table_b": 5,
+    "score_a": 6,
+    "score_b": 5,
+    "table_c": 8,
+    "activity_score": 1,
+    "final": 9,
+    "action_level": 3,
+    "risk_label": "High"
+   }
+  },
+  {
+   "name": "random_094",
+   "input": {
+    "trunk_deg": 34.47,
+    "neck_deg": 32.26,
+    "knee_deg": 14.79,
+    "upper_arm_deg": 113.46,
+    "lower_arm_deg": 150.01,
+    "wrist_deg": -8.9,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": true,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 15,
+    "shock": false,
+    "coupling": "good",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 2,
+     "trunk": 3,
+     "legs": 2,
+     "upper_arm": 4,
+     "lower_arm": 2,
+     "wrist": 1
+    },
+    "table_a": 5,
+    "table_b": 5,
+    "score_a": 7,
+    "score_b": 5,
+    "table_c": 9,
+    "activity_score": 0,
+    "final": 9,
+    "action_level": 3,
+    "risk_label": "High"
+   }
+  },
+  {
+   "name": "random_095",
+   "input": {
+    "trunk_deg": -33.04,
+    "neck_deg": 16.22,
+    "knee_deg": 86.21,
+    "upper_arm_deg": 136.21,
+    "lower_arm_deg": 39.89,
+    "wrist_deg": -6.23,
+    "adjustments": {
+     "trunk_twist": true,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": true,
+     "leg_unilateral": true,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 0,
+    "shock": false,
+    "coupling": "fair",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 2,
+     "trunk": 4,
+     "legs": 4,
+     "upper_arm": 4,
+     "lower_arm": 2,
+     "wrist": 1
+    },
+    "table_a": 8,
+    "table_b": 5,
+    "score_a": 8,
+    "score_b": 6,
+    "table_c": 10,
+    "activity_score": 0,
+    "final": 10,
+    "action_level": 3,
+    "risk_label": "High"
+   }
+  },
+  {
+   "name": "random_096",
+   "input": {
+    "trunk_deg": -35.53,
+    "neck_deg": 24.91,
+    "knee_deg": 23.92,
+    "upper_arm_deg": 82.47,
+    "lower_arm_deg": 43.75,
+    "wrist_deg": 3.38,
+    "adjustments": {
+     "trunk_twist": true,
+     "trunk_side_bend": true,
+     "neck_twist": true,
+     "neck_side_bend": true,
+     "leg_unilateral": true,
+     "shoulder_raised": false,
+     "arm_abducted": true,
+     "arm_supported": true,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 0,
+    "shock": false,
+    "coupling": "poor",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": true
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 4,
+     "trunk": 5,
+     "legs": 2,
+     "upper_arm": 3,
+     "lower_arm": 2,
+     "wrist": 1
+    },
+    "table_a": 8,
+    "table_b": 4,
+    "score_a": 8,
+    "score_b": 6,
+    "table_c": 10,
+    "activity_score": 1,
+    "final": 11,
+    "action_level": 4,
+    "risk_label": "Very High"
+   }
+  },
+  {
+   "name": "random_097",
+   "input": {
+    "trunk_deg": 36.73,
+    "neck_deg": 45.23,
+    "knee_deg": 39.6,
+    "upper_arm_deg": 47.44,
+    "lower_arm_deg": 141.63,
+    "wrist_deg": 33.25,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": true,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 7,
+    "shock": false,
+    "coupling": "good",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 2,
+     "trunk": 3,
+     "legs": 3,
+     "upper_arm": 3,
+     "lower_arm": 2,
+     "wrist": 2
+    },
+    "table_a": 6,
+    "table_b": 5,
+    "score_a": 7,
+    "score_b": 5,
+    "table_c": 9,
+    "activity_score": 0,
+    "final": 9,
+    "action_level": 3,
+    "risk_label": "High"
+   }
+  },
+  {
+   "name": "random_098",
+   "input": {
+    "trunk_deg": -35.97,
+    "neck_deg": 3.36,
+    "knee_deg": 16.99,
+    "upper_arm_deg": 54.64,
+    "lower_arm_deg": 155.14,
+    "wrist_deg": -8.28,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": true,
+     "shoulder_raised": true,
+     "arm_abducted": true,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 7,
+    "shock": true,
+    "coupling": "fair",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 1,
+     "trunk": 3,
+     "legs": 2,
+     "upper_arm": 5,
+     "lower_arm": 2,
+     "wrist": 1
+    },
+    "table_a": 4,
+    "table_b": 7,
+    "score_a": 6,
+    "score_b": 8,
+    "table_c": 9,
+    "activity_score": 0,
+    "final": 9,
+    "action_level": 3,
+    "risk_label": "High"
+   }
+  },
+  {
+   "name": "random_099",
+   "input": {
+    "trunk_deg": 68.46,
+    "neck_deg": 4.79,
+    "knee_deg": 68.66,
+    "upper_arm_deg": 49.4,
+    "lower_arm_deg": 158.29,
+    "wrist_deg": 14.21,
+    "adjustments": {
+     "trunk_twist": true,
+     "trunk_side_bend": true,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": true,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 3,
+    "shock": false,
+    "coupling": "poor",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 1,
+     "trunk": 6,
+     "legs": 3,
+     "upper_arm": 4,
+     "lower_arm": 2,
+     "wrist": 1
+    },
+    "table_a": 7,
+    "table_b": 5,
+    "score_a": 7,
+    "score_b": 7,
+    "table_c": 9,
+    "activity_score": 0,
+    "final": 9,
+    "action_level": 3,
+    "risk_label": "High"
+   }
+  },
+  {
+   "name": "random_100",
+   "input": {
+    "trunk_deg": 51.46,
+    "neck_deg": 8.91,
+    "knee_deg": 9.3,
+    "upper_arm_deg": 26.19,
+    "lower_arm_deg": 87.99,
+    "wrist_deg": -30.6,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 15,
+    "shock": false,
+    "coupling": "fair",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 1,
+     "trunk": 3,
+     "legs": 1,
+     "upper_arm": 2,
+     "lower_arm": 1,
+     "wrist": 2
+    },
+    "table_a": 2,
+    "table_b": 2,
+    "score_a": 4,
+    "score_b": 3,
+    "table_c": 4,
+    "activity_score": 0,
+    "final": 4,
+    "action_level": 2,
+    "risk_label": "Medium"
+   }
+  },
+  {
+   "name": "random_101",
+   "input": {
+    "trunk_deg": 1.86,
+    "neck_deg": 35.1,
+    "knee_deg": 76.46,
+    "upper_arm_deg": 44.91,
+    "lower_arm_deg": 71.04,
+    "wrist_deg": -25.26,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": true,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": true
+    },
+    "load_kg": 7,
+    "shock": false,
+    "coupling": "unacceptable",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": true
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 3,
+     "trunk": 2,
+     "legs": 3,
+     "upper_arm": 2,
+     "lower_arm": 1,
+     "wrist": 3
+    },
+    "table_a": 6,
+    "table_b": 3,
+    "score_a": 7,
+    "score_b": 6,
+    "table_c": 9,
+    "activity_score": 1,
+    "final": 10,
+    "action_level": 3,
+    "risk_label": "High"
+   }
+  },
+  {
+   "name": "random_102",
+   "input": {
+    "trunk_deg": -33.83,
+    "neck_deg": 19.55,
+    "knee_deg": 44.76,
+    "upper_arm_deg": 133.27,
+    "lower_arm_deg": 123.76,
+    "wrist_deg": 3.08,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": true,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 15,
+    "shock": false,
+    "coupling": "unacceptable",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 1,
+     "trunk": 3,
+     "legs": 2,
+     "upper_arm": 3,
+     "lower_arm": 2,
+     "wrist": 1
+    },
+    "table_a": 4,
+    "table_b": 4,
+    "score_a": 6,
+    "score_b": 7,
+    "table_c": 9,
+    "activity_score": 0,
+    "final": 9,
+    "action_level": 3,
+    "risk_label": "High"
+   }
+  },
+  {
+   "name": "random_103",
+   "input": {
+    "trunk_deg": 74.38,
+    "neck_deg": 47.51,
+    "knee_deg": 43.8,
+    "upper_arm_deg": 32.43,
+    "lower_arm_deg": 99.94,
+    "wrist_deg": 39.69,
+    "adjustments": {
+     "trunk_twist": true,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": true,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 7,
+    "shock": false,
+    "coupling": "good",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 2,
+     "trunk": 5,
+     "legs": 2,
+     "upper_arm": 3,
+     "lower_arm": 1,
+     "wrist": 2
+    },
+    "table_a": 7,
+    "table_b": 4,
+    "score_a": 8,
+    "score_b": 4,
+    "table_c": 9,
+    "activity_score": 0,
+    "final": 9,
+    "action_level": 3,
+    "risk_label": "High"
+   }
+  },
+  {
+   "name": "random_104",
+   "input": {
+    "trunk_deg": -19.67,
+    "neck_deg": 0.29,
+    "knee_deg": 46.04,
+    "upper_arm_deg": 46.03,
+    "lower_arm_deg": 30.1,
+    "wrist_deg": -25.41,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": true,
+     "neck_twist": true,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": true,
+     "wrist_twist_or_deviation": true
+    },
+    "load_kg": 0,
+    "shock": false,
+    "coupling": "good",
+    "activity": {
+     "static_1min": true,
+     "repeated_4pm": true,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 2,
+     "trunk": 3,
+     "legs": 2,
+     "upper_arm": 2,
+     "lower_arm": 2,
+     "wrist": 3
+    },
+    "table_a": 5,
+    "table_b": 4,
+    "score_a": 5,
+    "score_b": 4,
+    "table_c": 5,
+    "activity_score": 2,
+    "final": 7,
+    "action_level": 2,
+    "risk_label": "Medium"
+   }
+  },
+  {
+   "name": "random_105",
+   "input": {
+    "trunk_deg": 33.71,
+    "neck_deg": 40.98,
+    "knee_deg": 80.6,
+    "upper_arm_deg": 48.01,
+    "lower_arm_deg": 22.99,
+    "wrist_deg": -24.12,
+    "adjustments": {
+     "trunk_twist": true,
+     "trunk_side_bend": true,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 0,
+    "shock": true,
+    "coupling": "good",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": true,
+     "rapid_change": true
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 2,
+     "trunk": 5,
+     "legs": 3,
+     "upper_arm": 3,
+     "lower_arm": 2,
+     "wrist": 2
+    },
+    "table_a": 8,
+    "table_b": 5,
+    "score_a": 9,
+    "score_b": 5,
+    "table_c": 10,
+    "activity_score": 2,
+    "final": 12,
+    "action_level": 4,
+    "risk_label": "Very High"
+   }
+  },
+  {
+   "name": "random_106",
+   "input": {
+    "trunk_deg": -4.19,
+    "neck_deg": -17.7,
+    "knee_deg": 56.58,
+    "upper_arm_deg": 120.46,
+    "lower_arm_deg": 151.63,
+    "wrist_deg": -34.96,
+    "adjustments": {
+     "trunk_twist": true,
+     "trunk_side_bend": true,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": true,
+     "shoulder_raised": true,
+     "arm_abducted": true,
+     "arm_supported": true,
+     "wrist_twist_or_deviation": true
+    },
+    "load_kg": 3,
+    "shock": false,
+    "coupling": "unacceptable",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": true,
+     "rapid_change": true
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 2,
+     "trunk": 4,
+     "legs": 3,
+     "upper_arm": 5,
+     "lower_arm": 2,
+     "wrist": 3
+    },
+    "table_a": 7,
+    "table_b": 8,
+    "score_a": 7,
+    "score_b": 11,
+    "table_c": 11,
+    "activity_score": 2,
+    "final": 13,
+    "action_level": 4,
+    "risk_label": "Very High"
+   }
+  },
+  {
+   "name": "random_107",
+   "input": {
+    "trunk_deg": 72.71,
+    "neck_deg": 11.88,
+    "knee_deg": 37.65,
+    "upper_arm_deg": -7.09,
+    "lower_arm_deg": 141.89,
+    "wrist_deg": 38.36,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": true,
+     "arm_abducted": false,
+     "arm_supported": true,
+     "wrist_twist_or_deviation": true
+    },
+    "load_kg": 0,
+    "shock": false,
+    "coupling": "unacceptable",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": true,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 1,
+     "trunk": 4,
+     "legs": 2,
+     "upper_arm": 1,
+     "lower_arm": 2,
+     "wrist": 3
+    },
+    "table_a": 5,
+    "table_b": 3,
+    "score_a": 5,
+    "score_b": 6,
+    "table_c": 7,
+    "activity_score": 1,
+    "final": 8,
+    "action_level": 3,
+    "risk_label": "High"
+   }
+  },
+  {
+   "name": "random_108",
+   "input": {
+    "trunk_deg": 11.48,
+    "neck_deg": 5.41,
+    "knee_deg": 30.15,
+    "upper_arm_deg": 123.01,
+    "lower_arm_deg": 53.74,
+    "wrist_deg": 12.1,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": true,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": true
+    },
+    "load_kg": 0,
+    "shock": false,
+    "coupling": "poor",
+    "activity": {
+     "static_1min": true,
+     "repeated_4pm": true,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 1,
+     "trunk": 2,
+     "legs": 2,
+     "upper_arm": 5,
+     "lower_arm": 2,
+     "wrist": 2
+    },
+    "table_a": 3,
+    "table_b": 8,
+    "score_a": 3,
+    "score_b": 10,
+    "table_c": 8,
+    "activity_score": 2,
+    "final": 10,
+    "action_level": 3,
+    "risk_label": "High"
+   }
+  },
+  {
+   "name": "random_109",
+   "input": {
+    "trunk_deg": 62.37,
+    "neck_deg": 18.85,
+    "knee_deg": 42.03,
+    "upper_arm_deg": 106.94,
+    "lower_arm_deg": 38.43,
+    "wrist_deg": -10.57,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": true,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 3,
+    "shock": false,
+    "coupling": "unacceptable",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 1,
+     "trunk": 4,
+     "legs": 3,
+     "upper_arm": 4,
+     "lower_arm": 2,
+     "wrist": 1
+    },
+    "table_a": 6,
+    "table_b": 5,
+    "score_a": 6,
+    "score_b": 8,
+    "table_c": 9,
+    "activity_score": 0,
+    "final": 9,
+    "action_level": 3,
+    "risk_label": "High"
+   }
+  },
+  {
+   "name": "random_110",
+   "input": {
+    "trunk_deg": 29.51,
+    "neck_deg": 8.29,
+    "knee_deg": 45.92,
+    "upper_arm_deg": -33.64,
+    "lower_arm_deg": 120.11,
+    "wrist_deg": 14.23,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": true,
+     "neck_side_bend": false,
+     "leg_unilateral": true,
+     "shoulder_raised": true,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 0,
+    "shock": false,
+    "coupling": "poor",
+    "activity": {
+     "static_1min": true,
+     "repeated_4pm": true,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 2,
+     "trunk": 3,
+     "legs": 3,
+     "upper_arm": 3,
+     "lower_arm": 2,
+     "wrist": 1
+    },
+    "table_a": 6,
+    "table_b": 4,
+    "score_a": 6,
+    "score_b": 6,
+    "table_c": 8,
+    "activity_score": 2,
+    "final": 10,
+    "action_level": 3,
+    "risk_label": "High"
+   }
+  },
+  {
+   "name": "random_111",
+   "input": {
+    "trunk_deg": -31.15,
+    "neck_deg": 43.97,
+    "knee_deg": 72.47,
+    "upper_arm_deg": 99.28,
+    "lower_arm_deg": 30.85,
+    "wrist_deg": 17.5,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 0,
+    "shock": false,
+    "coupling": "fair",
+    "activity": {
+     "static_1min": true,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 2,
+     "trunk": 3,
+     "legs": 3,
+     "upper_arm": 4,
+     "lower_arm": 2,
+     "wrist": 2
+    },
+    "table_a": 6,
+    "table_b": 6,
+    "score_a": 6,
+    "score_b": 7,
+    "table_c": 9,
+    "activity_score": 1,
+    "final": 10,
+    "action_level": 3,
+    "risk_label": "High"
+   }
+  },
+  {
+   "name": "random_112",
+   "input": {
+    "trunk_deg": 49.82,
+    "neck_deg": 42.79,
+    "knee_deg": 2.27,
+    "upper_arm_deg": 87.8,
+    "lower_arm_deg": 74.01,
+    "wrist_deg": 40.0,
+    "adjustments": {
+     "trunk_twist": true,
+     "trunk_side_bend": true,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": true,
+     "arm_abducted": true,
+     "arm_supported": true,
+     "wrist_twist_or_deviation": true
+    },
+    "load_kg": 15,
+    "shock": false,
+    "coupling": "good",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": true
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 2,
+     "trunk": 5,
+     "legs": 1,
+     "upper_arm": 4,
+     "lower_arm": 1,
+     "wrist": 3
+    },
+    "table_a": 6,
+    "table_b": 5,
+    "score_a": 8,
+    "score_b": 5,
+    "table_c": 10,
+    "activity_score": 1,
+    "final": 11,
+    "action_level": 4,
+    "risk_label": "Very High"
+   }
+  },
+  {
+   "name": "random_113",
+   "input": {
+    "trunk_deg": 0.42,
+    "neck_deg": 24.68,
+    "knee_deg": 16.17,
+    "upper_arm_deg": 116.29,
+    "lower_arm_deg": 91.23,
+    "wrist_deg": 17.33,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": true,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 7,
+    "shock": false,
+    "coupling": "poor",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": true,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 2,
+     "trunk": 2,
+     "legs": 1,
+     "upper_arm": 4,
+     "lower_arm": 1,
+     "wrist": 2
+    },
+    "table_a": 3,
+    "table_b": 5,
+    "score_a": 4,
+    "score_b": 7,
+    "table_c": 7,
+    "activity_score": 1,
+    "final": 8,
+    "action_level": 3,
+    "risk_label": "High"
+   }
+  },
+  {
+   "name": "random_114",
+   "input": {
+    "trunk_deg": 61.03,
+    "neck_deg": 4.2,
+    "knee_deg": 82.23,
+    "upper_arm_deg": 27.62,
+    "lower_arm_deg": 119.03,
+    "wrist_deg": 39.85,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 3,
+    "shock": false,
+    "coupling": "good",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": true,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 1,
+     "trunk": 4,
+     "legs": 3,
+     "upper_arm": 2,
+     "lower_arm": 2,
+     "wrist": 2
+    },
+    "table_a": 6,
+    "table_b": 3,
+    "score_a": 6,
+    "score_b": 3,
+    "table_c": 6,
+    "activity_score": 1,
+    "final": 7,
+    "action_level": 2,
+    "risk_label": "Medium"
+   }
+  },
+  {
+   "name": "random_115",
+   "input": {
+    "trunk_deg": 70.05,
+    "neck_deg": 34.48,
+    "knee_deg": 44.06,
+    "upper_arm_deg": -20.25,
+    "lower_arm_deg": 152.37,
+    "wrist_deg": 26.01,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": true,
+     "leg_unilateral": true,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": true,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 7,
+    "shock": true,
+    "coupling": "fair",
+    "activity": {
+     "static_1min": true,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 3,
+     "trunk": 4,
+     "legs": 3,
+     "upper_arm": 1,
+     "lower_arm": 2,
+     "wrist": 2
+    },
+    "table_a": 8,
+    "table_b": 2,
+    "score_a": 10,
+    "score_b": 3,
+    "table_c": 10,
+    "activity_score": 1,
+    "final": 11,
+    "action_level": 4,
+    "risk_label": "Very High"
+   }
+  },
+  {
+   "name": "random_116",
+   "input": {
+    "trunk_deg": -9.08,
+    "neck_deg": -3.08,
+    "knee_deg": 46.38,
+    "upper_arm_deg": 33.46,
+    "lower_arm_deg": 149.73,
+    "wrist_deg": -11.88,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": true,
+     "neck_twist": false,
+     "neck_side_bend": true,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": false,
+     "arm_supported": true,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 7,
+    "shock": true,
+    "coupling": "fair",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": true
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 3,
+     "trunk": 3,
+     "legs": 2,
+     "upper_arm": 1,
+     "lower_arm": 2,
+     "wrist": 1
+    },
+    "table_a": 6,
+    "table_b": 1,
+    "score_a": 8,
+    "score_b": 2,
+    "table_c": 8,
+    "activity_score": 1,
+    "final": 9,
+    "action_level": 3,
+    "risk_label": "High"
+   }
+  },
+  {
+   "name": "random_117",
+   "input": {
+    "trunk_deg": 49.72,
+    "neck_deg": -19.13,
+    "knee_deg": 43.79,
+    "upper_arm_deg": -50.89,
+    "lower_arm_deg": 143.33,
+    "wrist_deg": -15.69,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": true,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": false,
+     "arm_abducted": true,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 0,
+    "shock": false,
+    "coupling": "unacceptable",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 2,
+     "trunk": 4,
+     "legs": 2,
+     "upper_arm": 3,
+     "lower_arm": 2,
+     "wrist": 2
+    },
+    "table_a": 6,
+    "table_b": 5,
+    "score_a": 6,
+    "score_b": 8,
+    "table_c": 9,
+    "activity_score": 0,
+    "final": 9,
+    "action_level": 3,
+    "risk_label": "High"
+   }
+  },
+  {
+   "name": "random_118",
+   "input": {
+    "trunk_deg": 56.07,
+    "neck_deg": -1.49,
+    "knee_deg": 58.06,
+    "upper_arm_deg": 140.91,
+    "lower_arm_deg": 78.13,
+    "wrist_deg": 22.71,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": true,
+     "arm_abducted": true,
+     "arm_supported": true,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 7,
+    "shock": true,
+    "coupling": "good",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": true
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 2,
+     "trunk": 3,
+     "legs": 2,
+     "upper_arm": 5,
+     "lower_arm": 1,
+     "wrist": 2
+    },
+    "table_a": 5,
+    "table_b": 7,
+    "score_a": 7,
+    "score_b": 7,
+    "table_c": 9,
+    "activity_score": 1,
+    "final": 10,
+    "action_level": 3,
+    "risk_label": "High"
+   }
+  },
+  {
+   "name": "random_119",
+   "input": {
+    "trunk_deg": 42.95,
+    "neck_deg": 39.2,
+    "knee_deg": 83.4,
+    "upper_arm_deg": -24.62,
+    "lower_arm_deg": 125.54,
+    "wrist_deg": 26.43,
+    "adjustments": {
+     "trunk_twist": false,
+     "trunk_side_bend": false,
+     "neck_twist": false,
+     "neck_side_bend": false,
+     "leg_unilateral": false,
+     "shoulder_raised": true,
+     "arm_abducted": true,
+     "arm_supported": false,
+     "wrist_twist_or_deviation": false
+    },
+    "load_kg": 7,
+    "shock": false,
+    "coupling": "poor",
+    "activity": {
+     "static_1min": false,
+     "repeated_4pm": false,
+     "rapid_change": false
+    }
+   },
+   "expect": {
+    "scores": {
+     "neck": 2,
+     "trunk": 3,
+     "legs": 3,
+     "upper_arm": 4,
+     "lower_arm": 2,
+     "wrist": 2
+    },
+    "table_a": 6,
+    "table_b": 6,
+    "score_a": 7,
+    "score_b": 8,
+    "table_c": 10,
+    "activity_score": 0,
+    "final": 10,
+    "action_level": 3,
+    "risk_label": "High"
+   }
+  }
+ ],
+ "nearest_cutpoint": [
+  {
+   "joint": "trunk",
+   "deg": -30,
+   "cutpoint": -20,
+   "distance": 10
+  },
+  {
+   "joint": "trunk",
+   "deg": -20,
+   "cutpoint": -20,
+   "distance": 0
+  },
+  {
+   "joint": "trunk",
+   "deg": -10,
+   "cutpoint": -20,
+   "distance": 10
+  },
+  {
+   "joint": "trunk",
+   "deg": 0,
+   "cutpoint": 0,
+   "distance": 0
+  },
+  {
+   "joint": "trunk",
+   "deg": 0.4,
+   "cutpoint": 0,
+   "distance": 0.4
+  },
+  {
+   "joint": "trunk",
+   "deg": 5,
+   "cutpoint": 0,
+   "distance": 5
+  },
+  {
+   "joint": "trunk",
+   "deg": 19,
+   "cutpoint": 20,
+   "distance": 1
+  },
+  {
+   "joint": "trunk",
+   "deg": 20,
+   "cutpoint": 20,
+   "distance": 0
+  },
+  {
+   "joint": "trunk",
+   "deg": 59,
+   "cutpoint": 60,
+   "distance": 1
+  },
+  {
+   "joint": "trunk",
+   "deg": 60,
+   "cutpoint": 60,
+   "distance": 0
+  },
+  {
+   "joint": "trunk",
+   "deg": 80,
+   "cutpoint": 60,
+   "distance": 20
+  },
+  {
+   "joint": "neck",
+   "deg": -5,
+   "cutpoint": 20,
+   "distance": 25
+  },
+  {
+   "joint": "neck",
+   "deg": 0,
+   "cutpoint": 20,
+   "distance": 20
+  },
+  {
+   "joint": "neck",
+   "deg": 19,
+   "cutpoint": 20,
+   "distance": 1
+  },
+  {
+   "joint": "neck",
+   "deg": 20,
+   "cutpoint": 20,
+   "distance": 0
+  },
+  {
+   "joint": "neck",
+   "deg": 25,
+   "cutpoint": 20,
+   "distance": 5
+  },
+  {
+   "joint": "knee",
+   "deg": 0,
+   "cutpoint": 30,
+   "distance": 30
+  },
+  {
+   "joint": "knee",
+   "deg": 29,
+   "cutpoint": 30,
+   "distance": 1
+  },
+  {
+   "joint": "knee",
+   "deg": 30,
+   "cutpoint": 30,
+   "distance": 0
+  },
+  {
+   "joint": "knee",
+   "deg": 45,
+   "cutpoint": 30,
+   "distance": 15
+  },
+  {
+   "joint": "knee",
+   "deg": 60,
+   "cutpoint": 60,
+   "distance": 0
+  },
+  {
+   "joint": "knee",
+   "deg": 80,
+   "cutpoint": 60,
+   "distance": 20
+  },
+  {
+   "joint": "upper_arm",
+   "deg": -30,
+   "cutpoint": -20,
+   "distance": 10
+  },
+  {
+   "joint": "upper_arm",
+   "deg": -20,
+   "cutpoint": -20,
+   "distance": 0
+  },
+  {
+   "joint": "upper_arm",
+   "deg": 0,
+   "cutpoint": -20,
+   "distance": 20
+  },
+  {
+   "joint": "upper_arm",
+   "deg": 20,
+   "cutpoint": 20,
+   "distance": 0
+  },
+  {
+   "joint": "upper_arm",
+   "deg": 30,
+   "cutpoint": 20,
+   "distance": 10
+  },
+  {
+   "joint": "upper_arm",
+   "deg": 45,
+   "cutpoint": 45,
+   "distance": 0
+  },
+  {
+   "joint": "upper_arm",
+   "deg": 80,
+   "cutpoint": 90,
+   "distance": 10
+  },
+  {
+   "joint": "upper_arm",
+   "deg": 90,
+   "cutpoint": 90,
+   "distance": 0
+  },
+  {
+   "joint": "upper_arm",
+   "deg": 120,
+   "cutpoint": 90,
+   "distance": 30
+  },
+  {
+   "joint": "lower_arm",
+   "deg": 0,
+   "cutpoint": 60,
+   "distance": 60
+  },
+  {
+   "joint": "lower_arm",
+   "deg": 60,
+   "cutpoint": 60,
+   "distance": 0
+  },
+  {
+   "joint": "lower_arm",
+   "deg": 80,
+   "cutpoint": 60,
+   "distance": 20
+  },
+  {
+   "joint": "lower_arm",
+   "deg": 100,
+   "cutpoint": 100,
+   "distance": 0
+  },
+  {
+   "joint": "lower_arm",
+   "deg": 130,
+   "cutpoint": 100,
+   "distance": 30
+  },
+  {
+   "joint": "wrist",
+   "deg": -20,
+   "cutpoint": -15,
+   "distance": 5
+  },
+  {
+   "joint": "wrist",
+   "deg": -15,
+   "cutpoint": -15,
+   "distance": 0
+  },
+  {
+   "joint": "wrist",
+   "deg": 0,
+   "cutpoint": -15,
+   "distance": 15
+  },
+  {
+   "joint": "wrist",
+   "deg": 14,
+   "cutpoint": 15,
+   "distance": 1
+  },
+  {
+   "joint": "wrist",
+   "deg": 15,
+   "cutpoint": 15,
+   "distance": 0
+  },
+  {
+   "joint": "wrist",
+   "deg": 25,
+   "cutpoint": 15,
+   "distance": 10
+  }
+ ]
+}

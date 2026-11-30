@@ -30,7 +30,7 @@ ground truth in `bench/xsens_gt.py`):
   <side>_upper_arm_abduction   angle of the arm out of the sagittal plane, + away from the body
   <side>_upper_arm_signed      REBA upper-arm angle: the elevation, negative when the arm is behind the trunk
   <side>_shoulder_raise        tilt of the shoulder line towards that side, + when that shoulder is higher
-  <side>_elbow         interior angle shoulder-elbow-wrist (180 = straight), as the 2D path measures it
+  <side>_elbow         flexion = 180 - interior angle shoulder-elbow-wrist (0 = straight), as the 2D path measures it
   <side>_wrist         angle between the forearm and the hand (wrist -> middle of index/pinky), magnitude
   <side>_knee          180 - interior angle hip-knee-ankle (0 = straight)
 
@@ -333,7 +333,7 @@ def anatomical_angles(points3d: np.ndarray, conf: np.ndarray, view_deg=None) -> 
         put(f"{side}_upper_arm_flexion", np.degrees(np.arcsin(np.clip(az_, -1, 1))), arm_j, "sagittal")
         put(f"{side}_upper_arm_abduction", np.degrees(np.arcsin(np.clip(lat, -1, 1))), arm_j, "frontal")
         put(f"{side}_shoulder_raise", sgn * tilt, [L_SH, R_SH, L_HIP, R_HIP], "frontal")
-        put(f"{side}_elbow", _interior(p[:, sh], p[:, el], p[:, wr]), [sh, el, wr], "none")
+        put(f"{side}_elbow", 180.0 - _interior(p[:, sh], p[:, el], p[:, wr]), [sh, el, wr], "none")
         hand = _mid(p[:, ix], p[:, pk]) - p[:, wr]
         fore = p[:, wr] - p[:, el]
         wrist_dev = np.degrees(np.arccos(np.clip(_dot(_unit(fore), _unit(hand)), -1, 1)))
