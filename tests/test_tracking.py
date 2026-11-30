@@ -8,7 +8,9 @@ from ergocheck.tracking import (
     build_tracks,
     detect_cuts,
     is_plausible,
+    distinct_people,
     nms_detections,
+    same_person,
     select_subject,
 )
 
@@ -101,8 +103,8 @@ def test_gap_tolerated_but_long_gap_splits():
     assert len(build_tracks(dets, ts)) == 1  # fragments of one person are stitched
 
     def scen_huge(f):
-        return [] if 20 <= f < 50 else [person(0.5, 0.5, swing=0.05, phase=f)]  # 3.0 s gap
-    tracks, _ = run(scen_huge, 80)
+        return [] if 20 <= f < 130 else [person(0.5, 0.5, swing=0.05, phase=f)]  # 11 s gap
+    tracks, _ = run(scen_huge, 160)
     assert len(tracks) == 2
 
 
@@ -312,3 +314,36 @@ def test_cut_detector_matches_detect_cuts():
         det.update(f)
     assert (det.cuts, det.hard) == detect_cuts(iter(frames))
     assert det.cuts == {2, 4}
+
+
+def test_long_gap_bridged_only_when_alone():
+    # worker hidden behind a shelf for 4 s and back at the same spot: one person
+    def alone(f):
+        return [] if 30 <= f < 70 else [person(0.5, 0.5, swing=0.05, phase=f)]
+    ts = [i / FPS for i in range(110)]
+    dets = [alone(f) for f in range(110)]
+    assert len(build_tracks(dets, ts, stitch=False)) == 2
+    assert len(build_tracks(dets, ts)) == 1
+
+    # somebody else walks through the gap: do not guess
+    def crowded(f):
+        out = alone(f)
+        if 35 <= f < 65:
+            out.append(person(0.8, 0.5, swing=0.05, phase=f))
+        return out
+    dets = [crowded(f) for f in range(110)]
+    assert len(build_tracks(dets, ts)) == 3
+
+
+def test_ghost_skeleton_is_the_same_person():
+    real = person(0.5, 0.5, h=0.5)
+    ghost = person(0.51, 0.5, h=0.3)  # smaller duplicate on the same spot
+    assert same_person(real, ghost)
+    assert len(distinct_people([real, ghost])) == 1
+    # a neighbour two torso widths away is a different person
+    assert len(distinct_people([real, person(0.75, 0.5, h=0.5)])) == 2
+    # a tiny fragment or a low-visibility ghost is not a second person
+    assert len(distinct_people([real, person(0.8, 0.5, h=0.1)])) == 1
+    faint = person(0.8, 0.5, h=0.5)
+    faint.kp[:, 2] = 0.3
+    assert len(distinct_people([real, Detection(kp=faint.kp)])) == 1

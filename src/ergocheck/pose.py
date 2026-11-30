@@ -19,6 +19,7 @@ from ergocheck.tracking import (
     Track,
     CutDetector,
     build_tracks,
+    distinct_people,
     select_subject,
 )
 
@@ -28,7 +29,10 @@ DEFAULT_NUM_POSES = 4
 DETECTORS = ("topdown", "multipose")
 DEFAULT_DETECTOR = "topdown"
 SCAN_INTERVAL_S = 0.5  # pre-scan sampling interval
-SCAN_MIN_SAMPLES = 2  # samples with 2+ people needed to switch to the multi-pose pass
+SCAN_MIN_SAMPLES = 2  # samples with 2+ distinct people needed to switch to the multi-pose pass
+FALLBACK_MAX_MULTI = 0.05  # share of frames with 2+ distinct people below which a clip is single-person
+FALLBACK_MAX_COVERAGE = 0.6  # ... and the chosen track covers less than this of the frames
+FALLBACK_MIN_GAIN = 0.15  # single-pose pass must cover this much more to replace the tracked subject
 
 # MediaPipe landmark names for the 33-point BlazePose model
 LANDMARK_NAMES: list[str] = [
@@ -152,15 +156,43 @@ def _scan_multi_person(
     num_poses: int,
     interval_s: float = SCAN_INTERVAL_S,
 ) -> int:
-    """Cheap pre-scan: detect on ~1 frame per interval_s; count samples with 2+ people."""
+    """Cheap pre-scan: detect on ~1 frame per interval_s; count samples with 2+ distinct people.
+
+    MediaPipe multi-pose often adds a ghost skeleton on top of the real person, so the raw
+    count is not enough: duplicates, low-visibility and tiny fragments are dropped first.
+    """
     options = _make_options(model_path, num_poses, mp.tasks.vision.RunningMode.IMAGE)
     multi = 0
     with mp.tasks.vision.PoseLandmarker.create_from_options(options) as landmarker:
         for frame, _ts in iter_frames(path, meta, min_interval_s=interval_s):
             result = landmarker.detect(mp.Image(image_format=mp.ImageFormat.SRGB, data=frame))
-            if len(result.pose_landmarks) >= 2:
+            if len(result.pose_landmarks) < 2:
+                continue
+            aspect = frame.shape[1] / frame.shape[0]
+            dets = [
+                Detection(kp=np.array([[p.x, p.y, p.visibility] for p in lms]), aspect=aspect)
+                for lms in result.pose_landmarks
+            ]
+            if len(distinct_people(dets)) >= 2:
                 multi += 1
     return multi
+
+
+def _single_track(detections: list[list[Detection]]) -> list[Track]:
+    """One person by construction: a single track over every detected frame."""
+    t = Track(id=0)
+    for f, dets in enumerate(detections):
+        if dets:
+            t.frames.append(f)
+            t.dets.append(dets[0])
+    return [t] if t.frames else []
+
+
+def _multi_fraction(detections: list[list[Detection]]) -> float:
+    """Share of frames showing 2+ distinct, reasonably visible people."""
+    if not detections:
+        return 0.0
+    return sum(1 for dets in detections if len(dets) >= 2 and len(distinct_people(dets)) >= 2) / len(detections)
 
 
 def estimate_subject_poses(
@@ -208,37 +240,53 @@ def estimate_subject_poses(
             "Person scan: %d sample(s) with 2+ people -> %s pass",
             multi_samples, "single-pose" if single else f"multi-pose ({num_poses})",
         )
-    topdown = not single and detector == "topdown"
-    if topdown and not default_person_model_path().exists():
-        logger.warning(
-            "Person detector model missing (%s); falling back to multipose. "
-            "Run: uv run python scripts/download_model.py", default_person_model_path(),
-        )
-        topdown = False
-    cut_detector = None if single else CutDetector()
     face_detector = FaceDetector(face_model_path) if faces_path is not None else None
-    face_dets: list[list[list[float]]] = []
-    detections, timestamps_s, aspect = _detect_all(
-        path, meta, model_path, 1 if single else num_poses, cut_detector,
-        face_detector=face_detector, face_out=face_dets,
-        topdown=topdown,
-    )
-    if not detections:
-        raise RuntimeError("no frames read from video")
 
-    if single:
-        # one person by construction: a single track over every detected frame
-        t = Track(id=0)
-        for f, dets in enumerate(detections):
-            if dets:
-                t.frames.append(f)
-                t.dets.append(dets[0])
-        tracks = [t] if t.frames else []
-    else:
-        tracks = build_tracks(
-            detections, timestamps_s, aspect=aspect,
-            cuts=cut_detector.cuts, hard_cuts=cut_detector.hard,
+    def run_pass(single_pass: bool):
+        topdown = not single_pass and detector == "topdown"
+        if topdown and not default_person_model_path().exists():
+            logger.warning(
+                "Person detector model missing (%s); falling back to multipose. "
+                "Run: uv run python scripts/download_model.py", default_person_model_path(),
+            )
+            topdown = False
+        cut_detector = None if single_pass else CutDetector()
+        face_dets: list[list[list[float]]] = []
+        detections, timestamps_s, aspect = _detect_all(
+            path, meta, model_path, 1 if single_pass else num_poses, cut_detector,
+            face_detector=face_detector, face_out=face_dets, topdown=topdown,
         )
+        if not detections:
+            raise RuntimeError("no frames read from video")
+        if single_pass:
+            tracks = _single_track(detections)
+        else:
+            tracks = build_tracks(
+                detections, timestamps_s, aspect=aspect,
+                cuts=cut_detector.cuts, hard_cuts=cut_detector.hard,
+            )
+        return detections, timestamps_s, aspect, face_dets, tracks
+
+    detections, timestamps_s, aspect, face_dets, tracks = run_pass(single)
+    fallback = ""
+    if not single and subject == "auto" and subject_point is None:
+        # Safety net: the tracked pass can lose a lone worker (small or occluded person the
+        # detector misses, fragmented tracks). When nobody else is ever really there and the
+        # subject covers little of the clip, the classic single-pose pass is the better bet.
+        multi_frac = _multi_fraction(detections)
+        sel0 = select_subject(tracks, len(timestamps_s), timestamps_s, subject=subject, aspect=aspect)
+        cov0 = sel0.chosen.coverage if sel0.chosen else 0.0
+        if multi_frac < FALLBACK_MAX_MULTI and cov0 < FALLBACK_MAX_COVERAGE:
+            alt = run_pass(True)
+            cov1 = sum(1 for dets in alt[0] if dets) / len(alt[0])
+            logger.info(
+                "Single-person check: 2+ people in %.1f%% of frames, tracked subject %.0f%%, "
+                "single-pose pass %.0f%%", 100 * multi_frac, 100 * cov0, 100 * cov1,
+            )
+            if cov1 >= cov0 + FALLBACK_MIN_GAIN:
+                detections, timestamps_s, aspect, face_dets, tracks = alt
+                fallback = (f"single-pose pass: only one person in view, {100 * cov1:.0f}% of frames "
+                            f"(tracking found {100 * cov0:.0f}%)")
     if faces_path is not None:
         pose_heads = [[b for b in (head_box(d.payload[0], aspect) for d in dets) if b is not None]
                       for dets in detections]
@@ -256,6 +304,8 @@ def estimate_subject_poses(
         tracks, len(timestamps_s), timestamps_s,
         subject=subject, point=subject_point, point_time=subject_time, aspect=aspect,
     )
+    if fallback and selection.chosen is not None:
+        selection.reason = fallback
     chosen = selection.chosen
     by_frame = dict(zip(chosen.frames, chosen.dets)) if chosen else {}
     logger.info("%s (%d track(s))", selection.note(), len(tracks))
