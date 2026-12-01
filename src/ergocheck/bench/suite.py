@@ -16,6 +16,7 @@ from ergocheck.bench import report, runner
 from ergocheck.bench.clip import Clip
 
 DATASETS = ("synthetic", "andy", "hand")
+EXTERNAL_DATASETS = ("comfi",)  # second, independent lab (J0c); only run with --suite ext2
 DATA_DIR = Path(__file__).parent / "data"
 
 
@@ -60,18 +61,18 @@ ANDY_WINDOWS["full"] = [(t, s, 45) for t, s, _ in ANDY_WINDOWS["quick"]] + [
 # One 45 s window per trial, same trials fetched for both cameras. Windows are fixed here, before any
 # engine result was looked at; they are not tuned.
 ANDY_WINDOWS["heldout"] = [(t, 30, 45) for t in andy_trials("heldout")]
-SUITES = {"tuning": None, "heldout": "heldout"}
+SUITES = {"tuning": None, "heldout": "heldout", "ext2": "ext2"}
 
 
 def resolve_subset(suite: str, subset: str) -> str:
     """`--suite heldout` selects the held-out trials; `--suite tuning` keeps the --subset choice."""
     if suite not in SUITES:
-        raise ValueError(f"unknown suite {suite!r} (tuning | heldout)")
+        raise ValueError(f"unknown suite {suite!r} (tuning | heldout | ext2)")
     return SUITES[suite] or subset
 
 
 def clip_suite(subset: str) -> str:
-    return "heldout" if subset == "heldout" else "tuning"
+    return subset if subset in ("heldout", "ext2") else "tuning"
 
 
 def _sync_key(trial: str, camera: str) -> str:
@@ -123,7 +124,34 @@ def load_clips(dataset: str, subset: str, pose: str, log=print, camera: str = "a
             clip.view_deg = hv
             clips.append(clip)
         return clips
+    if dataset == "comfi":
+        return _comfi_clips(subset, pose, log, camera)
     raise ValueError(dataset)
+
+
+def _comfi_cameras(subset: str, camera: str = "all") -> tuple[str, ...]:
+    from ergocheck.bench import comfi
+    cams = comfi.SUBSET_CAMERAS[subset]
+    return cams if camera == "all" else tuple(c for c in cams if c == camera)
+
+
+def _comfi_clips(subset: str, pose: str, log=print, camera: str = "all") -> list[Clip]:
+    """COMFI clips: the first 30 s of each trial; mocap is hardware-aligned to the video, so offset 0."""
+    from ergocheck.bench import comfi, view
+    root = comfi.dataset_root()
+    start, dur = comfi.SUBSET_WINDOWS[subset]
+    clips = []
+    for pid, task in comfi.SUBSETS[subset]:
+        for cam in _comfi_cameras(subset, camera):
+            if not comfi.gt_path(root, pid, task).exists() or not comfi.video_path(root, pid, task, cam).exists():
+                log(f"comfi: {pid} {task} {cam} not downloaded, run `bench fetch --subset {subset}`")
+                continue
+            clip = comfi.load_clip(pid, task, cam, root, start_s=start, dur_s=dur)
+            lm, meta = runner.landmarks_for(clip, pose)
+            clip.view_deg = view.estimate_view(lm, clip.gt["heading_deg"].to_numpy(),
+                                               meta.get("aspect") or clip.width / clip.height)
+            clips.append(clip)
+    return clips
 
 
 def run_suite(datasets: list[str], subset: str = "quick", pipelines: list[str] | None = None,
@@ -258,3 +286,27 @@ def sync_subset(subset: str = "heldout", search=(-30.0, 40.0), log=print, full_t
 def _andy_quality_known() -> dict:
     p = DATA_DIR / "andy_sync_quality.json"
     return json.loads(p.read_text()) if p.exists() else {}
+
+
+def sync_check_comfi(subset: str = "ext2", search=(-3.0, 3.0), log=print) -> dict:
+    """Independent check of the dataset's own video/mocap alignment: cross-correlate the detected shoulder-centre
+    height with the mocap shoulder-centre height over the scored window (same estimator as `sync`). The aligned
+    mocap should give offset ~0; the result is stored in comfi_sync_check.json and is NOT used to shift the GT."""
+    from ergocheck.bench import comfi, view
+    root = comfi.dataset_root()
+    start, dur = comfi.SUBSET_WINDOWS[subset]
+    out = {}
+    for pid, task in comfi.SUBSETS[subset]:
+        for cam in _comfi_cameras(subset):
+            if not comfi.video_path(root, pid, task, cam).exists():
+                continue
+            clip = comfi.load_clip(pid, task, cam, root, start_s=start, dur_s=dur)
+            lm, _ = runner.landmarks_for(clip, "default")
+            tbl = comfi.gt_frame_table(pd.read_parquet(comfi.gt_path(root, pid, task)))
+            est = view.estimate_offset(lm, clip.fps, tbl["t"].to_numpy(), tbl["sh_c_z"].to_numpy(),
+                                       start_s=start, search=search)
+            key = comfi.clip_id(pid, task, cam)
+            log(f"sync-check {key}: {est}")
+            out[key] = {k: (round(v, 3) if isinstance(v, float) else v) for k, v in est.items()}
+    (DATA_DIR / "comfi_sync_check.json").write_text(json.dumps(out, indent=1, sort_keys=True) + "\n")
+    return out
