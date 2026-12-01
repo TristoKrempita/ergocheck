@@ -189,6 +189,15 @@ def pipeline_plaus_hybrid_fit_worse(lm: pd.DataFrame, aspect: float):
     return cleaned, score_all_frames(cleaned, aspect=aspect, angles="hybrid_fit", gap_fill="worse")
 
 
+def pipeline_plaus_hybrid_fit_deep(lm: pd.DataFrame, aspect: float):
+    """plaus_hybrid_fit with deep bends scored (J10)."""
+    from ergocheck.ergo import score_all_frames
+    from ergocheck.plausibility import apply_plausibility
+
+    cleaned = apply_plausibility(lm, aspect).df
+    return cleaned, score_all_frames(cleaned, aspect=aspect, angles="hybrid_fit", deep_bends=True)
+
+
 def pipeline_plaus_lifter(lm: pd.DataFrame, aspect: float):
     """Plausibility layer + hybrid angles on the learned 3D lifter (J6)."""
     from ergocheck.plausibility import apply_plausibility
@@ -209,6 +218,7 @@ PIPELINES = {
     "plaus_fit3d": pipeline_plaus_fit3d,
     "plaus_hybrid_fit": pipeline_plaus_hybrid_fit,
     "plaus_hybrid_fit_worse": pipeline_plaus_hybrid_fit_worse,
+    "plaus_hybrid_fit_deep": pipeline_plaus_hybrid_fit_deep,
     "plaus_default": pipeline_plaus_default,
     "plaus_3d": pipeline_plaus_3d,
     "plaus_hybrid": pipeline_plaus_hybrid,

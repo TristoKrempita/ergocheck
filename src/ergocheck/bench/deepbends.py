@@ -27,8 +27,8 @@ JOINTS = ("trunk", "upper_arm", "lower_arm", "wrist", "knee")
 HIGH = 8
 
 
-def replay(clip, pose: str = "default"):
-    """Run the plaus_hybrid_fit pipeline on a clip and keep the intermediates: (scores, info, ctx)."""
+def replay(clip, pose: str = "default", deep: bool = False):
+    """Run the plaus_hybrid_fit pipeline on a clip and keep the intermediates: (scores, info)."""
     from ergocheck.bench import runner
     from ergocheck.ergo import score_all_frames
     from ergocheck.plausibility import apply_plausibility
@@ -41,8 +41,9 @@ def replay(clip, pose: str = "default"):
     ts = df.drop_duplicates("frame_idx").sort_values("frame_idx")["timestamp_s"].to_numpy(float)
     dt = np.diff(ts)
     fps = float(1.0 / np.median(dt)) if len(dt) and np.median(dt) > 0 else 25.0
-    fit = F.fit_sequence_full(df, aspect=aspect, fps=fps, n_frames=int(frames.max()) + 1)
-    scores = score_all_frames(df, aspect=aspect, angles="hybrid_fit", fit=fit)
+    fit = F.fit_sequence_full(df, aspect=aspect, fps=fps, n_frames=int(frames.max()) + 1,
+                              cfg=F.FitConfig(deep_bends=deep))
+    scores = score_all_frames(df, aspect=aspect, angles="hybrid_fit", fit=fit, deep_bends=deep)
     return scores, {"fit": fit, "plaus": plaus, "raw": lm, "frames": frames, "aspect": aspect}
 
 
@@ -73,7 +74,14 @@ def classify(scores: pd.DataFrame, info: dict, n: int) -> pd.Series:
         tr = cam[:, F.V_SHC] - cam[:, F.V_HIPC]
         with np.errstate(all="ignore"):
             incl[:T] = np.degrees(np.arccos(np.clip(-tr[:, 1] / np.linalg.norm(tr, axis=1), -1, 1)))[:n]
-    upside = np.nan_to_num(incl, nan=0.0) > F.FitConfig().max_trunk_inclination_deg
+    cfg = F.FitConfig(deep_bends=bool(fit.deep_bends))
+    if fit.deep_bends:
+        fit_ok = np.zeros(n, bool)
+        fit_ok[:T] = F.trunk_continuity(incl[:T], fit.fitted, cfg.max_trunk_inclination_deg, cfg.deep_max_inclination_deg,
+                                        cfg.deep_max_step_deg, cfg.max_gap_frames)[:n]
+        upside = np.isfinite(incl) & ~fit_ok
+    else:
+        upside = np.nan_to_num(incl, nan=0.0) > cfg.max_trunk_inclination_deg
     pts = fit.points3d
     torso = np.zeros(n, bool)
     torso[:T] = np.all(np.isfinite(pts[:, [F.L_SH, F.R_SH, F.L_HIP, F.R_HIP]]), axis=(1, 2))[:n]
@@ -103,16 +111,16 @@ def classify(scores: pd.DataFrame, info: dict, n: int) -> pd.Series:
             out[t] = "fit_inclination"
         elif not torso[t]:
             out[t] = "fit_torso_conf"
-        elif np.isfinite(flex[t]) and abs(flex[t]) > ergo3d.TRUNK_MAX_DEG:
+        elif np.isfinite(flex[t]) and abs(flex[t]) > (ergo3d.TRUNK_MAX_DEEP_DEG if fit.deep_bends else ergo3d.TRUNK_MAX_DEG):
             out[t] = "trunk_limit"
         elif not np.isfinite(flex[t]):
             out[t] = "trunk_unmeasured"
     return pd.Series(out, index=np.arange(n))
 
 
-def frame_table(clip, pose: str = "default") -> pd.DataFrame:
+def frame_table(clip, pose: str = "default", deep: bool = False) -> pd.DataFrame:
     """One row per GT-valid frame: reason, scored, engine / GT REBA and angles (engine side), GT trunk."""
-    scores, info, = replay(clip, pose)[:2]
+    scores, info = replay(clip, pose, deep)
     gt = clip.gt.set_index("frame_idx")
     n = len(gt)
     reasons = classify(scores, info, n)
@@ -145,13 +153,13 @@ def frame_table(clip, pose: str = "default") -> pd.DataFrame:
 
 
 def suite_table(suite: str, camera: str = "all", subset: str = "full", pose: str = "default",
-                dataset: str | None = None) -> pd.DataFrame:
+                dataset: str | None = None, deep: bool = False) -> pd.DataFrame:
     from ergocheck.bench import suite as S
 
     sub = S.resolve_subset(suite, subset)
     ds = dataset or ("comfi" if suite == "ext2" else "andy")
     clips = S.load_clips(ds, sub, "default", lambda *_: None, camera)
-    return pd.concat([frame_table(c, pose) for c in clips], ignore_index=True)
+    return pd.concat([frame_table(c, pose, deep) for c in clips], ignore_index=True)
 
 
 def reasons_table(df: pd.DataFrame) -> dict:
@@ -200,9 +208,10 @@ def main(argv=None) -> int:
     p.add_argument("--pose", default="default")
     p.add_argument("--out", default=None, help="write the per-frame table (pickle) here")
     p.add_argument("--from-pkl", default=None)
+    p.add_argument("--deep", action="store_true", help="fit with FitConfig.deep_bends")
     p.add_argument("--compare", default=None, help="a baseline per-frame pickle: measure the frames only this run scores")
     a = p.parse_args(argv)
-    df = pd.read_pickle(a.from_pkl) if a.from_pkl else suite_table(a.suite, a.camera, a.subset, a.pose)
+    df = pd.read_pickle(a.from_pkl) if a.from_pkl else suite_table(a.suite, a.camera, a.subset, a.pose, deep=a.deep)
     if a.out and not a.from_pkl:
         df.to_pickle(a.out)
     if a.cmd == "reasons":

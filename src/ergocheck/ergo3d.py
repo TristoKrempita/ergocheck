@@ -35,6 +35,8 @@ ADJ_MIN_CONF = 0.5
 MEASURED_MIN_CONF = 0.2
 # A trunk more than this far from vertical means an upside-down detection, not a posture
 TRUNK_MAX_DEG = 110.0
+# J10 deep bends (fit with FitConfig.deep_bends): the head below the hips is a posture, up to this
+TRUNK_MAX_DEEP_DEG = 135.0
 # hybrid neck: the 2D angle from side-ish views (benchmark: 13-14 deg MAE vs 26-38 for the 3D head pitch)
 HYBRID_NECK_2D_MIN_VIEW = 60.0
 # J7: on the kinematic-fit path the neck is NOT MEASURED. Against Xsens the fitted (and the 2D side-view) neck is
@@ -88,6 +90,7 @@ def score_all_frames_3d(
     source: str = "world",
     fit=None,
     gap_fill: str = "nearest",
+    deep_bends: bool = False,
 ) -> pd.DataFrame:
     """Per-frame REBA from 3D anatomical angles. Same contract as ergo.score_all_frames (one row per
     frame, NaN-free, gap frames filled from the nearest scored frame with interpolated=True), plus the
@@ -123,9 +126,10 @@ def score_all_frames_3d(
             ts = landmarks_df.drop_duplicates("frame_idx").sort_values("frame_idx")["timestamp_s"].to_numpy(float)
             dt = np.diff(ts)
             fps = float(1.0 / np.median(dt)) if len(dt) and np.median(dt) > 0 else 25.0
-            from ergocheck.fit3d import fit_sequence_full
+            from ergocheck.fit3d import FitConfig, fit_sequence_full
 
-            fit = fit_sequence_full(landmarks_df, aspect=aspect, fps=fps, n_frames=int(frames.max()) + 1)
+            fit = fit_sequence_full(landmarks_df, aspect=aspect, fps=fps, n_frames=int(frames.max()) + 1,
+                                  cfg=FitConfig(deep_bends=deep_bends))
         fp, fc = fit.points3d, fit.conf  # (the caller may pass a fit it computed once and exports for the player)
         pts, conf = fp[frames], np.nan_to_num(fc[frames], nan=0.0)
     res = A.anatomical_angles(pts, conf, view)
@@ -146,7 +150,8 @@ def score_all_frames_3d(
     neck_unmeasured = source == "fit" and not FIT_NECK_MEASURED
 
     trunk_flex = ang["trunk_flexion"]
-    ok_trunk = np.isfinite(trunk_flex) & (np.abs(trunk_flex) <= TRUNK_MAX_DEG)
+    trunk_max = TRUNK_MAX_DEEP_DEG if (deep_bends or getattr(fit, "deep_bends", False)) else TRUNK_MAX_DEG
+    ok_trunk = np.isfinite(trunk_flex) & (np.abs(trunk_flex) <= trunk_max)
     a2 = _angles_2d(landmarks_df, frames, aspect) if hybrid else None
     use2d = (view >= HYBRID_NECK_2D_MIN_VIEW) if hybrid else np.zeros(T, bool)  # neck source per frame
 
