@@ -1,0 +1,375 @@
+{
+ "suite": "val",
+ "camera": "camera1",
+ "pipeline": "plaus_hybrid_fit",
+ "budget": {
+  "baseline": {
+   "n": 967,
+   "score_exact": 0.3154084798345398,
+   "score_within1": 0.7145811789038262,
+   "score_mae": 1.172699069286453,
+   "score_bias": -0.12202688728024819,
+   "level_exact": 0.5687693898655636,
+   "kappa_lin": 0.4604210916085103,
+   "kappa_quad": 0.5942861036204028
+  },
+  "check_engine_final_matches": 0.718717683557394,
+  "trunk": {
+   "n": 967,
+   "score_exact": 0.32574974146845914,
+   "score_within1": 0.717683557394002,
+   "score_mae": 1.1913133402275078,
+   "score_bias": 0.08479834539813857,
+   "level_exact": 0.5346432264736298,
+   "kappa_lin": 0.4714183212557983,
+   "kappa_quad": 0.6198132759731521
+  },
+  "neck": {
+   "n": 967,
+   "score_exact": 0.35470527404343327,
+   "score_within1": 0.7931747673216132,
+   "score_mae": 0.9751809720785936,
+   "score_bias": -0.46845915201654603,
+   "level_exact": 0.609100310237849,
+   "kappa_lin": 0.48325936692592764,
+   "kappa_quad": 0.5939687505319521
+  },
+  "legs": {
+   "n": 967,
+   "score_exact": 0.3081695966907963,
+   "score_within1": 0.8076525336091003,
+   "score_mae": 0.9307135470527405,
+   "score_bias": 0.028955532574974147,
+   "level_exact": 0.6277145811789038,
+   "kappa_lin": 0.5237464113108277,
+   "kappa_quad": 0.6421994139103082
+  },
+  "upper_arm": {
+   "n": 967,
+   "score_exact": 0.3185108583247156,
+   "score_within1": 0.6122026887280249,
+   "score_mae": 1.2316442605997933,
+   "score_bias": -0.2512926577042399,
+   "level_exact": 0.5201654601861427,
+   "kappa_lin": 0.44728162314431863,
+   "kappa_quad": 0.6061577519313144
+  },
+  "lower_arm": {
+   "n": 967,
+   "score_exact": 0.2823164426059979,
+   "score_within1": 0.7052740434332989,
+   "score_mae": 1.1820062047569804,
+   "score_bias": -0.2202688728024819,
+   "level_exact": 0.5873836608066184,
+   "kappa_lin": 0.489379842565117,
+   "kappa_quad": 0.6253860529515789
+  },
+  "wrist": {
+   "n": 967,
+   "score_exact": 0.28955532574974147,
+   "score_within1": 0.703205791106515,
+   "score_mae": 1.18717683557394,
+   "score_bias": 0.09100310237849017,
+   "level_exact": 0.5842812823164426,
+   "kappa_lin": 0.4854881743537026,
+   "kappa_quad": 0.6212278649729347
+  },
+  "trunk twist/side-bend": {
+   "n": 967,
+   "score_exact": 0.32368148914167527,
+   "score_within1": 0.7197518097207859,
+   "score_mae": 1.1478800413650465,
+   "score_bias": -0.1592554291623578,
+   "level_exact": 0.5687693898655636,
+   "kappa_lin": 0.4605808330480077,
+   "kappa_quad": 0.5931839598415456
+  },
+  "shoulder raised": {
+   "n": 967,
+   "score_exact": 0.3154084798345398,
+   "score_within1": 0.7145811789038262,
+   "score_mae": 1.172699069286453,
+   "score_bias": -0.12202688728024819,
+   "level_exact": 0.5687693898655636,
+   "kappa_lin": 0.4604210916085103,
+   "kappa_quad": 0.5942861036204028
+  },
+  "arm abducted": {
+   "n": 967,
+   "score_exact": 0.2905894519131334,
+   "score_within1": 0.7011375387797312,
+   "score_mae": 1.2244053774560497,
+   "score_bias": -0.12202688728024819,
+   "level_exact": 0.5677352637021716,
+   "kappa_lin": 0.4603926166618988,
+   "kappa_quad": 0.5946782659365586
+  },
+  "neck twist/side-bend": {
+   "n": 967,
+   "score_exact": 0.3154084798345398,
+   "score_within1": 0.7145811789038262,
+   "score_mae": 1.172699069286453,
+   "score_bias": -0.12202688728024819,
+   "level_exact": 0.5687693898655636,
+   "kappa_lin": 0.4604210916085103,
+   "kappa_quad": 0.5942861036204028
+  },
+  "all angles": {
+   "n": 967,
+   "score_exact": 0.8655635987590486,
+   "score_within1": 0.9813857290589452,
+   "score_mae": 0.15408479834539815,
+   "score_bias": -0.009307135470527405,
+   "level_exact": 0.9203722854188211,
+   "kappa_lin": 0.894556248043968,
+   "kappa_quad": 0.9251655555924071
+  },
+  "all adjustments": {
+   "n": 967,
+   "score_exact": 0.2957600827300931,
+   "score_within1": 0.7063081695966908,
+   "score_mae": 1.202688728024819,
+   "score_bias": -0.15822130299896586,
+   "level_exact": 0.5667011375387797,
+   "kappa_lin": 0.45912864955912824,
+   "kappa_quad": 0.5925708182682227
+  },
+  "only trunk": {
+   "n": 967,
+   "score_exact": 0.6308169596690796,
+   "score_within1": 0.7859358841778697,
+   "score_mae": 0.5842812823164426,
+   "score_bias": -0.1954498448810755,
+   "level_exact": 0.7549120992761117,
+   "kappa_lin": 0.7061638361383269,
+   "kappa_quad": 0.7977280135545239
+  },
+  "only neck": {
+   "n": 967,
+   "score_exact": 0.7714581178903827,
+   "score_within1": 0.890382626680455,
+   "score_mae": 0.33815925542916236,
+   "score_bias": 0.33815925542916236,
+   "level_exact": 0.8965873836608066,
+   "kappa_lin": 0.8684335841303963,
+   "kappa_quad": 0.9069940118378252
+  },
+  "only legs": {
+   "n": 967,
+   "score_exact": 0.7269906928645294,
+   "score_within1": 0.8945191313340227,
+   "score_mae": 0.4270941054808687,
+   "score_bias": -0.30713547052740436,
+   "level_exact": 0.7528438469493278,
+   "kappa_lin": 0.6973119611858151,
+   "kappa_quad": 0.7866918245873098
+  },
+  "only upper_arm": {
+   "n": 967,
+   "score_exact": 0.8014477766287487,
+   "score_within1": 0.9586349534643226,
+   "score_mae": 0.23991726990692863,
+   "score_bias": -0.08479834539813857,
+   "level_exact": 0.9141675284384695,
+   "kappa_lin": 0.8853982383018704,
+   "kappa_quad": 0.9169258604111011
+  },
+  "only lower_arm": {
+   "n": 967,
+   "score_exact": 0.8045501551189245,
+   "score_within1": 1.0,
+   "score_mae": 0.1954498448810755,
+   "score_bias": 0.03619441571871768,
+   "level_exact": 0.9048603929679421,
+   "kappa_lin": 0.8733370540799126,
+   "kappa_quad": 0.9081705539659536
+  },
+  "only wrist": {
+   "n": 967,
+   "score_exact": 0.6463288521199586,
+   "score_within1": 1.0,
+   "score_mae": 0.3536711478800414,
+   "score_bias": -0.20889348500517063,
+   "level_exact": 0.8045501551189245,
+   "kappa_lin": 0.7450623733248896,
+   "kappa_quad": 0.8174668092871076
+  },
+  "only trunk twist/side-bend": {
+   "n": 967,
+   "score_exact": 0.9658738366080661,
+   "score_within1": 0.9917269906928645,
+   "score_mae": 0.04239917269906929,
+   "score_bias": 0.04239917269906929,
+   "level_exact": 0.9782833505687694,
+   "kappa_lin": 0.9716367232293379,
+   "kappa_quad": 0.9799671100334129
+  },
+  "only shoulder raised": {
+   "n": 967,
+   "score_exact": 1.0,
+   "score_within1": 1.0,
+   "score_mae": 0.0,
+   "score_bias": 0.0,
+   "level_exact": 1.0,
+   "kappa_lin": 1.0,
+   "kappa_quad": 1.0
+  },
+  "only arm abducted": {
+   "n": 967,
+   "score_exact": 0.8986556359875905,
+   "score_within1": 0.9896587383660806,
+   "score_mae": 0.11168562564632885,
+   "score_bias": -0.05170630816959669,
+   "level_exact": 0.9420889348500517,
+   "kappa_lin": 0.9225612337120042,
+   "kappa_quad": 0.9448919861761844
+  },
+  "only neck twist/side-bend": {
+   "n": 967,
+   "score_exact": 1.0,
+   "score_within1": 1.0,
+   "score_mae": 0.0,
+   "score_bias": 0.0,
+   "level_exact": 1.0,
+   "kappa_lin": 1.0,
+   "kappa_quad": 1.0
+  },
+  "component_scores": {
+   "trunk": {
+    "score_exact": 0.5915201654601862,
+    "bias": -0.1623578076525336
+   },
+   "neck": {
+    "score_exact": 0.7569803516028956,
+    "bias": 0.24301964839710444
+   },
+   "legs": {
+    "score_exact": 0.766804550155119,
+    "bias": -0.1592554291623578
+   },
+   "upper_arm": {
+    "score_exact": 0.5056876938986556,
+    "bias": -0.1266804550155119
+   },
+   "lower_arm": {
+    "score_exact": 0.43795243019648394,
+    "bias": -0.16804550155118925
+   },
+   "wrist": {
+    "score_exact": 0.374870734229576,
+    "bias": -0.4048603929679421
+   }
+  },
+  "adjustment_rates": {
+   "trunk_twisted": {
+    "engine": 0.002068252326783868,
+    "gt": 0.0
+   },
+   "trunk_side_bent": {
+    "engine": 0.03412616339193381,
+    "gt": 0.0
+   },
+   "shoulder_raised": {
+    "engine": 0.0,
+    "gt": 0.0
+   },
+   "upper_arm_abducted": {
+    "engine": 0.05377456049638056,
+    "gt": 0.06618407445708377
+   }
+  }
+ },
+ "refs": {
+  "full ref (worse side, twist/side-bend/abduction)": {
+   "n": 967,
+   "score_exact": 0.3154084798345398,
+   "score_within1": 0.7145811789038262,
+   "score_mae": 1.172699069286453,
+   "score_bias": -0.12202688728024819,
+   "level_exact": 0.5687693898655636,
+   "kappa_lin": 0.4604210916085103,
+   "kappa_quad": 0.5942861036204028
+  },
+  "no adjustments, worse side": {
+   "n": 967,
+   "score_exact": 0.30093071354705275,
+   "score_within1": 0.688728024819028,
+   "score_mae": 1.2409513960703207,
+   "score_bias": 0.010341261633919338,
+   "level_exact": 0.5191313340227508,
+   "kappa_lin": 0.3791830511194928,
+   "kappa_quad": 0.5030054398184395
+  },
+  "no adjustments, engine's side": {
+   "n": 967,
+   "score_exact": 0.2905894519131334,
+   "score_within1": 0.6670113753877973,
+   "score_mae": 1.3040330920372285,
+   "score_bias": 0.29265770423991727,
+   "level_exact": 0.5253360910031024,
+   "kappa_lin": 0.3984137298756776,
+   "kappa_quad": 0.5179972850294831
+  },
+  "engine w/o adjustments vs no-adj ref": {
+   "n": 967,
+   "score_exact": 0.28955532574974147,
+   "score_within1": 0.7114788004136504,
+   "score_mae": 1.2140641158221304,
+   "score_bias": -0.08479834539813857,
+   "level_exact": 0.5191313340227508,
+   "kappa_lin": 0.38044704332367774,
+   "kappa_quad": 0.5029899193862397
+  },
+  "ref upright tol 5, engine strict": {
+   "n": 967,
+   "score_exact": 0.3154084798345398,
+   "score_within1": 0.7145811789038262,
+   "score_mae": 1.172699069286453,
+   "score_bias": -0.12202688728024819,
+   "level_exact": 0.5687693898655636,
+   "kappa_lin": 0.4604210916085103,
+   "kappa_quad": 0.5942861036204028
+  },
+  "both upright tol 5": {
+   "n": 967,
+   "score_exact": 0.3154084798345398,
+   "score_within1": 0.7145811789038262,
+   "score_mae": 1.172699069286453,
+   "score_bias": -0.12202688728024819,
+   "level_exact": 0.5687693898655636,
+   "kappa_lin": 0.4604210916085103,
+   "kappa_quad": 0.5942861036204028
+  },
+  "engine upright tol 5, ref strict": {
+   "n": 967,
+   "score_exact": 0.3154084798345398,
+   "score_within1": 0.7145811789038262,
+   "score_mae": 1.172699069286453,
+   "score_bias": -0.12202688728024819,
+   "level_exact": 0.5687693898655636,
+   "kappa_lin": 0.4604210916085103,
+   "kappa_quad": 0.5942861036204028
+  }
+ },
+ "coverage": {
+  "gt_frames": 2250,
+  "scored": 967,
+  "unscored_gt_valid": 1283,
+  "scored_frac": 0.42977777777777776,
+  "gt_reba_mean_scored": 3.31540847983454,
+  "gt_reba_mean_unscored": 3.563522992985191,
+  "gt_high_frac_scored": 0.047569803516028956,
+  "gt_high_frac_unscored": 0.0,
+  "filled_frames": 1283,
+  "filled_exact": 0.16679657053780203,
+  "filled_bias": -1.053780202650039,
+  "filled_kappa_lin": 0.07149682299058169,
+  "all_frames_exact": 0.24355555555555555,
+  "all_frames_kappa_lin": 0.16980882662464003,
+  "all_frames_bias": -0.5142222222222222,
+  "gt_high_frac_all": 0.020444444444444446,
+  "engine_high_frac_all": 0.008888888888888889,
+  "engine_high_frac_scored": 0.020682523267838676
+ },
+ "upright_tol_deg": 5.0
+}
