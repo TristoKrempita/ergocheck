@@ -268,9 +268,47 @@ _FOOT = {"heel": (0.0, -0.080, -0.060), "toe": (0.0, -0.070, 0.150)}  # from the
 _NECK_REST_ANGLE = 12 * D2R  # head centre sits slightly forward of the shoulder centre
 
 
-def _mm(R, v):
-    """Batched matrix @ fixed vector -> (..., 3)."""
-    return np.einsum("...ij,j->...i", R, np.asarray(v, float))
+_HEAD_IDS = np.array(list(_HEAD))
+_HEAD_OFF = np.array([_HEAD[i] for i in _HEAD_IDS], float)  # (11, 3)
+_HAND_OFF = np.array([_HAND[k] for k in ("pinky", "index", "thumb")], float)  # (3, 3)
+_ARM_IDS = np.array([[L_EL, L_WR, L_PINKY, L_INDEX, L_THUMB], [R_EL, R_WR, R_PINKY, R_INDEX, R_THUMB]])
+_LEG_IDS = np.array([[L_KNEE, L_ANK, L_HEEL, L_FOOT], [R_KNEE, R_ANK, R_HEEL, R_FOOT]])
+_SIDE_SGN = np.array([1.0, -1.0])
+_ARM_O = np.array([P_ARM["L"], P_ARM["R"]])
+_LEG_O = np.array([P_LEG["L"], P_LEG["R"]])
+# parameter index grids: (side, 7) for the arms, (side, 6) for the legs
+_ARM_IX = _ARM_O[:, None] + np.arange(7)
+_LEG_IX = _LEG_O[:, None] + np.arange(6)
+_FOOT_OFF = np.array([_FOOT["heel"], _FOOT["toe"]], float)  # (2, 3)
+
+
+class _FkConsts:
+    """Per-skeleton constants of the forward kinematics (lengths and scaled fixed offsets), built
+    once instead of on every evaluation."""
+
+    def __init__(self, sk: Skeleton):
+        L, s = sk.lengths, sk.s
+        self.hw2, self.sw2 = L["hip_w"] / 2, L["sh_w"] / 2
+        self.trunk = L["trunk"]
+        self.neck_v = np.array([0.0, L["neck"] * np.cos(_NECK_REST_ANGLE), L["neck"] * np.sin(_NECK_REST_ANGLE)])
+        self.head_off = (_HEAD_OFF * s).T  # (3, 11)
+        self.ua, self.fa = L["upper_arm"], L["forearm"]
+        self.th, self.sh = L["thigh"], L["shank"]
+        # hand points per side: (2, 3 xyz, 3 points), the x offset mirrored for the right hand
+        ho = np.empty((2, 3, 3))
+        for i, sgn in enumerate(_SIDE_SGN):
+            ho[i] = (_HAND_OFF * np.array([sgn, 1.0, 1.0]) * s).T
+        self.hand_off = ho
+        self.foot_off = (_FOOT_OFF * s).T  # (3, 2)
+
+
+def _fk_consts(sk: Skeleton) -> _FkConsts:
+    key = (tuple(sk.lengths.items()), sk.scale)
+    c = getattr(sk, "_fk_cache", None)
+    if c is None or c[0] != key:
+        c = (key, _FkConsts(sk))
+        sk._fk_cache = c
+    return c[1]
 
 
 def forward_kinematics(P: np.ndarray, sk: Skeleton) -> tuple[np.ndarray, dict]:
@@ -278,59 +316,49 @@ def forward_kinematics(P: np.ndarray, sk: Skeleton) -> tuple[np.ndarray, dict]:
     ear centres) and aux quantities for the joint-limit terms."""
     P = np.atleast_2d(P)
     B = P.shape[0]
-    L = sk.lengths
-    s = sk.s
+    k = _fk_consts(sk)
     out = np.zeros((B, 36, 3))
     t = P[:, P_T]
     Rr = R0 @ _ry(P[:, P_YAW]) @ _rz(P[:, P_ROLL]) @ _rx(P[:, P_PITCH])
-    hw, sw = L["hip_w"], L["sh_w"]
-    out[:, L_HIP] = t + _mm(Rr, (hw / 2, 0, 0))
-    out[:, R_HIP] = t + _mm(Rr, (-hw / 2, 0, 0))
+    out[:, L_HIP] = t + k.hw2 * Rr[:, :, 0]
+    out[:, R_HIP] = t - k.hw2 * Rr[:, :, 0]
     out[:, V_HIPC] = t
     tr = P[:, P_TRUNK]
     Rt = Rr @ _ry(tr[:, 2]) @ _rz(tr[:, 1]) @ _rx(tr[:, 0])
-    shc = t + _mm(Rt, (0, L["trunk"], 0))
+    shc = t + k.trunk * Rt[:, :, 1]
     out[:, V_SHC] = shc
-    out[:, L_SH] = shc + _mm(Rt, (sw / 2, 0, 0))
-    out[:, R_SH] = shc + _mm(Rt, (-sw / 2, 0, 0))
+    out[:, L_SH] = shc + k.sw2 * Rt[:, :, 0]
+    out[:, R_SH] = shc - k.sw2 * Rt[:, :, 0]
     nk = P[:, P_NECK]
     Rn = Rt @ _ry(nk[:, 2]) @ _rz(nk[:, 1]) @ _rx(nk[:, 0])
-    ang = _NECK_REST_ANGLE
-    head = shc + _mm(Rn, (0, L["neck"] * np.cos(ang), L["neck"] * np.sin(ang)))
+    head = shc + Rn @ k.neck_v
     out[:, V_EARC] = head
-    for lm, off in _HEAD.items():
-        out[:, lm] = head + _mm(Rn, np.asarray(off) * s)
-    aux = {}
-    for side, sgn in (("L", 1.0), ("R", -1.0)):
-        o = P_ARM[side]
-        sh = out[:, L_SH if side == "L" else R_SH]
-        Rs = Rt @ _expmap(P[:, o:o + 3])
-        aux[f"arm_{side}"] = -Rs[:, :, 1]  # unit upper-arm direction in the camera frame
-        aux[f"arm_{side}_loc"] = -_expmap(P[:, o:o + 3])[:, :, 1]  # in the thorax frame
-        el = sh + _mm(Rs, (0, -L["upper_arm"], 0))
-        Rf = Rs @ _rx(-P[:, o + 3])
-        wr = el + _mm(Rf, (0, -L["forearm"], 0))
-        Rh = Rf @ _ry(P[:, o + 4]) @ _rx(P[:, o + 5]) @ _rz(P[:, o + 6])
-        ids = (L_EL, L_WR, L_PINKY, L_INDEX, L_THUMB) if side == "L" else (R_EL, R_WR, R_PINKY, R_INDEX, R_THUMB)
-        out[:, ids[0]] = el
-        out[:, ids[1]] = wr
-        for lmid, key in zip(ids[2:], ("pinky", "index", "thumb")):
-            x, y, z = _HAND[key]
-            out[:, lmid] = wr + _mm(Rh, (x * sgn * s, y * s, z * s))
-        # legs
-        o = P_LEG[side]
-        hip = out[:, L_HIP if side == "L" else R_HIP]
-        Rhp = Rr @ _expmap(P[:, o:o + 3])
-        aux[f"leg_{side}_loc"] = -_expmap(P[:, o:o + 3])[:, :, 1]  # in the pelvis frame
-        kn = hip + _mm(Rhp, (0, -L["thigh"], 0))
-        Rk = Rhp @ _rx(P[:, o + 3])
-        an = kn + _mm(Rk, (0, -L["shank"], 0))
-        Rf2 = Rk @ _rx(P[:, o + 4]) @ _rz(P[:, o + 5])
-        ids = (L_KNEE, L_ANK, L_HEEL, L_FOOT) if side == "L" else (R_KNEE, R_ANK, R_HEEL, R_FOOT)
-        out[:, ids[0]] = kn
-        out[:, ids[1]] = an
-        out[:, ids[2]] = an + _mm(Rf2, np.asarray(_FOOT["heel"]) * s)
-        out[:, ids[3]] = an + _mm(Rf2, np.asarray(_FOOT["toe"]) * s)
+    out[:, _HEAD_IDS] = (head[:, None, :] + (Rn @ k.head_off).transpose(0, 2, 1))
+    # limbs, both sides at once on a leading side axis: (2, B, ...)
+    AP = P[:, _ARM_IX].transpose(1, 0, 2)  # (2, B, 7)
+    LP = P[:, _LEG_IX].transpose(1, 0, 2)  # (2, B, 6)
+    E = _expmap(np.concatenate([AP[..., :3], LP[..., :3]], axis=0))  # (4, B, 3, 3)
+    Ea, El = E[:2], E[2:]
+    sh = out[:, [L_SH, R_SH]].transpose(1, 0, 2)  # (2, B, 3)
+    Rs = Rt[None] @ Ea
+    el = sh - k.ua * Rs[..., :, 1]
+    Rf = Rs @ _rx(-AP[..., 3])
+    wr = el - k.fa * Rf[..., :, 1]
+    Rh = Rf @ _ry(AP[..., 4]) @ _rx(AP[..., 5]) @ _rz(AP[..., 6])
+    hand = wr[:, :, None, :] + (Rh @ k.hand_off[:, None]).transpose(0, 1, 3, 2)  # (2, B, 3, 3)
+    arm_pts = np.concatenate([el[:, :, None], wr[:, :, None], hand], axis=2)  # (2, B, 5, 3)
+    out[:, _ARM_IDS] = arm_pts.transpose(1, 0, 2, 3)
+    hip = out[:, [L_HIP, R_HIP]].transpose(1, 0, 2)
+    Rhp = Rr[None] @ El
+    kn = hip - k.th * Rhp[..., :, 1]
+    Rk = Rhp @ _rx(LP[..., 3])
+    an = kn - k.sh * Rk[..., :, 1]
+    Rf2 = Rk @ _rx(LP[..., 4]) @ _rz(LP[..., 5])
+    foot = an[:, :, None, :] + (Rf2 @ k.foot_off).transpose(0, 1, 3, 2)  # (2, B, 2, 3)
+    leg_pts = np.concatenate([kn[:, :, None], an[:, :, None], foot], axis=2)  # (2, B, 4, 3)
+    out[:, _LEG_IDS] = leg_pts.transpose(1, 0, 2, 3)
+    # unit-direction columns (thorax / pelvis frame) for the joint-limit terms
+    aux = {"arm_loc": -Ea[..., :, 1], "leg_loc": -El[..., :, 1]}  # (2, B, 3) each
     return out, aux
 
 
@@ -383,60 +411,102 @@ def _gate(vis: np.ndarray) -> np.ndarray:
     return np.clip((np.nan_to_num(vis) - VIS_LO) / (VIS_HI - VIS_LO), 0.0, 1.0)
 
 
+_SGN_COL = _SIDE_SGN[:, None]  # (2, 1)
+
+
 def _limit_terms(aux: dict) -> np.ndarray:
-    """Anatomical range penalties (radians of violation / 0.05), shape (B, 8)."""
-    cols = []
-    for side, sgn in (("L", 1.0), ("R", -1.0)):
-        d = aux[f"arm_{side}_loc"]  # thorax frame; (x_left, y_up, z_fwd)
-        flex = np.arctan2(d[:, 2], -d[:, 1])  # + forward, 0 hanging
-        out = sgn * d[:, 0]  # + away from the body
-        cols.append(np.maximum(0.0, -60 * D2R - flex) * (d[:, 1] < 0.7))  # shoulder extension
-        cols.append(np.maximum(0.0, -np.sin(30 * D2R) - out))  # arm across the chest
-        h = aux[f"leg_{side}_loc"]
-        hflex = np.arctan2(h[:, 2], -h[:, 1])
-        hout = sgn * h[:, 0]
-        cols.append(np.maximum(0.0, hflex - 130 * D2R) + np.maximum(0.0, -25 * D2R - hflex))
-        cols.append(np.maximum(0.0, hout - np.sin(50 * D2R)) + np.maximum(0.0, -np.sin(30 * D2R) - hout))
-    return np.stack(cols, axis=1) / 0.05
+    """Anatomical range penalties (radians of violation / 0.05), shape (B, 8): per side (left,
+    right) shoulder extension, arm across the chest, hip flexion, hip abduction."""
+    d = aux["arm_loc"]  # (2, B, 3) thorax frame; (x_left, y_up, z_fwd)
+    flex = np.arctan2(d[..., 2], -d[..., 1])  # + forward, 0 hanging
+    out = _SGN_COL * d[..., 0]  # + away from the body
+    h = aux["leg_loc"]
+    hflex = np.arctan2(h[..., 2], -h[..., 1])
+    hout = _SGN_COL * h[..., 0]
+    cols = np.stack([
+        np.maximum(0.0, -60 * D2R - flex) * (d[..., 1] < 0.7),  # shoulder extension
+        np.maximum(0.0, -np.sin(30 * D2R) - out),  # arm across the chest
+        np.maximum(0.0, hflex - 130 * D2R) + np.maximum(0.0, -25 * D2R - hflex),
+        np.maximum(0.0, hout - np.sin(50 * D2R)) + np.maximum(0.0, -np.sin(30 * D2R) - hout),
+    ], axis=-1)  # (2, B, 4)
+    return cols.transpose(1, 0, 2).reshape(cols.shape[1], 8) / 0.05
+
+
+_TMP_SCALE = np.ones(N_P)
+_TMP_SCALE[P_T] = 0.2
+_TMP_SCALE[P_YAW] = 0.2
 
 
 def residuals(P: np.ndarray, obs: FrameObs, sk: Skeleton, f: float) -> np.ndarray:
     """Batched residual vector, shape (B, N_RES)."""
     P = np.atleast_2d(P)
+    B = P.shape[0]
     pts, aux = forward_kinematics(P, sk)
     pc = pts[:, :N_LM] @ obs.Rcam.T  # gravity frame -> camera frame
     z = np.maximum(pc[:, :, 2], 1e-3)
-    u = f * pc[:, :, 0] / z
-    v = f * pc[:, :, 1] / z
-    w = obs.w_img
-    r_img = np.concatenate([
-        ((u - obs.uv[:, 0]) * w) / SIGMA_IMG,
-        ((v - obs.uv[:, 1]) * w) / SIGMA_IMG,
-    ], axis=1)
+    r = np.empty((B, N_RES))
+    r[:, :N_LM] = (f * pc[:, :, 0] / z - obs.uv[:, 0]) * obs.w_img / SIGMA_IMG
+    r[:, N_LM:2 * N_LM] = (f * pc[:, :, 1] / z - obs.uv[:, 1]) * obs.w_img / SIGMA_IMG
     d = pts[:, _BB] - pts[:, _BA]
     d = d / np.maximum(np.linalg.norm(d, axis=-1, keepdims=True), 1e-9)
     wd = np.nan_to_num(obs.wdir)
-    r_dir = ((d - wd[None]) * (obs.w_dir[None, :, None])).reshape(P.shape[0], -1) / SIGMA_DIR
-    r_lim = _limit_terms(aux)
+    c0 = 2 * N_LM
+    c1 = c0 + 3 * len(DIR_BONES)
+    r[:, c0:c1] = ((d - wd[None]) * (obs.w_dir[None, :, None])).reshape(B, -1) / SIGMA_DIR
+    r[:, c1:c1 + 8] = _limit_terms(aux)
     # gravity prior: the trunk is never upside down (shoulders below the hips)
     tr = pts[:, V_SHC] - pts[:, V_HIPC]
     incl = np.arccos(np.clip(-tr[:, 1] / np.maximum(np.linalg.norm(tr, axis=1), 1e-9), -1, 1))
-    r_lim = np.concatenate([r_lim, (np.maximum(0.0, incl - MAX_TRUNK_INCLINATION) / 0.05)[:, None]], axis=1)
-    r_pri = P / PRIOR_SD
+    r[:, c1 + 8] = np.maximum(0.0, incl - MAX_TRUNK_INCLINATION) / 0.05
+    c2 = c1 + 9
+    r[:, c2:c2 + N_P] = P / PRIOR_SD
     if obs.prev is not None:
-        r_tmp = (P - obs.prev) * obs.w_prev / SIGMA_TEMPORAL
-        r_tmp[:, P_T] *= 0.2
-        r_tmp[:, P_YAW] *= 0.2
+        r[:, c2 + N_P:] = (P - obs.prev) * obs.w_prev / SIGMA_TEMPORAL * _TMP_SCALE
     else:
-        r_tmp = np.zeros_like(P)
-    return np.concatenate([r_img, r_dir, r_lim, r_pri, r_tmp], axis=1)
+        r[:, c2 + N_P:] = 0.0
+    return r
+
+
+_EPS_FD = 1e-6
+_FD_STEPS = _EPS_FD * np.eye(N_P)
+
+
+class _Problem:
+    """Residual and finite-difference Jacobian of one frame's fit for scipy. The solver asks for the
+    residual at a trial point and then, if the step is accepted, for the Jacobian at that same point:
+    both come out of one batched evaluation of the point and its 38 perturbations (the evaluation
+    cost is dominated by numpy call overhead, not by the batch size)."""
+
+    def __init__(self, obs: FrameObs, sk: Skeleton, f: float):
+        self.obs, self.sk, self.f = obs, sk, f
+        self._x = None
+        self._R = None
+
+    def _eval(self, x: np.ndarray) -> np.ndarray:
+        if self._x is None or not np.array_equal(self._x, x):
+            R = residuals(np.vstack([x[None], x[None] + _FD_STEPS]), self.obs, self.sk, self.f)
+            self._x, self._R = x.copy(), R
+        return self._R
+
+    def fun(self, x: np.ndarray) -> np.ndarray:
+        return self._eval(x)[0]
+
+    def jac(self, x: np.ndarray) -> np.ndarray:
+        R = self._eval(x)
+        return ((R[1:] - R[0][None]) / _EPS_FD).T
 
 
 def _jacobian(x: np.ndarray, r0: np.ndarray, obs: FrameObs, sk: Skeleton, f: float) -> np.ndarray:
-    eps = 1e-6
-    X = np.repeat(x[None], N_P, axis=0) + eps * np.eye(N_P)
+    X = np.repeat(x[None], N_P, axis=0) + _FD_STEPS
     R = residuals(X, obs, sk, f)
-    return ((R - r0[None]) / eps).T
+    return ((R - r0[None]) / _EPS_FD).T
+
+
+def _solve(x0: np.ndarray, obs: FrameObs, sk: Skeleton, f: float, max_nfev: int):
+    """Robust (soft-L1) bounded trust-region least squares of one frame from x0."""
+    prob = _Problem(obs, sk, f)
+    return least_squares(prob.fun, x0, jac=prob.jac, bounds=(LOWER, UPPER), method="trf",
+                         loss="soft_l1", f_scale=2.0, max_nfev=max_nfev, x_scale=1.0)
 
 
 # ---------------------------------------------------------------------------
@@ -702,13 +772,7 @@ def fit_sequence_full(landmarks: pd.DataFrame | tuple, aspect: float = 16 / 9, f
         best = None
         for x0 in starts:
             x0 = np.clip(x0, LOWER + 1e-9, UPPER - 1e-9)
-            sol = least_squares(
-                lambda x: residuals(x, obs, sk, f)[0],
-                x0,
-                jac=lambda x: _jacobian(x, residuals(x, obs, sk, f)[0], obs, sk, f),
-                bounds=(LOWER, UPPER), method="trf", loss="soft_l1", f_scale=2.0,
-                max_nfev=cfg.max_nfev, x_scale=1.0,
-            )
+            sol = _solve(x0, obs, sk, f, cfg.max_nfev)
             if best is None or sol.cost < best.cost:
                 best = sol
             if use_prev and sol.cost < 25.0 + 2.0 * w.sum():  # warm start fits: skip the cold start
@@ -778,10 +842,7 @@ def estimate_cam_pitch(img, world, wvis, aspect, f, sk, cfg: FitConfig) -> float
             obs = FrameObs(uv=uv, w_img=w, wdir=wdir, w_dir=wd, prev=None, Rcam=Rc)
             x0 = np.clip(initial_params(np.where(w[:, None] > 0, uv, np.nan), img[t, :, 2], world[t], f, sk, Rc),
                          LOWER + 1e-9, UPPER - 1e-9)
-            sol = least_squares(lambda x: residuals(x, obs, sk, f)[0], x0,
-                                jac=lambda x: _jacobian(x, residuals(x, obs, sk, f)[0], obs, sk, f),
-                                bounds=(LOWER, UPPER), method="trf", loss="soft_l1", f_scale=2.0,
-                                max_nfev=15)
+            sol = _solve(x0, obs, sk, f, 15)
             costs[gi] += sol.cost
     k = int(np.argmin(costs))
     if 0 < k < len(grid) - 1:
