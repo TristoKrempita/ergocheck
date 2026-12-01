@@ -44,7 +44,10 @@ def replay(clip, pose: str = "default", deep: bool = False):
     fit = F.fit_sequence_full(df, aspect=aspect, fps=fps, n_frames=int(frames.max()) + 1,
                               cfg=F.FitConfig(deep_bends=deep))
     scores = score_all_frames(df, aspect=aspect, angles="hybrid_fit", fit=fit, deep_bends=deep)
-    return scores, {"fit": fit, "plaus": plaus, "raw": lm, "frames": frames, "aspect": aspect}
+    from ergocheck.seeded_retry import mark_predicted
+
+    scores = mark_predicted(scores, lm)  # J12 predicted frames are relabelled interpolated (not scored)
+    return scores, {"fit": fit, "plaus": plaus, "raw": lm, "frames": frames, "aspect": aspect, "meta": meta}
 
 
 def _core_valid(df: pd.DataFrame, n: int, vis_min: float = 0.5) -> np.ndarray:
@@ -118,13 +121,20 @@ def classify(scores: pd.DataFrame, info: dict, n: int) -> pd.Series:
     return pd.Series(out, index=np.arange(n))
 
 
-def frame_table(clip, pose: str = "default", deep: bool = False) -> pd.DataFrame:
+def frame_table(clip, pose: str = "default", deep: bool = False, meta_sink: list | None = None) -> pd.DataFrame:
     """One row per GT-valid frame: reason, scored, engine / GT REBA and angles (engine side), GT trunk."""
     scores, info = replay(clip, pose, deep)
+    if meta_sink is not None:
+        meta_sink.append(info["meta"])
     gt = clip.gt.set_index("frame_idx")
     n = len(gt)
     reasons = classify(scores, info, n)
     real = scores if "interpolated" not in scores else scores[~scores["interpolated"].astype(bool)]
+    pred_ids = set()
+    if "predicted" in scores:  # J12: predicted frames are not scored, but their values are kept for a separate table
+        predrows = scores[scores["predicted"].astype(bool)]
+        pred_ids = set(predrows["frame_idx"].astype(int))
+        real = pd.concat([real, predrows]).drop_duplicates("frame_idx")
     s = real.set_index("frame_idx")
     rows = []
     for fi in gt.index:
@@ -138,6 +148,7 @@ def frame_table(clip, pose: str = "default", deep: bool = False) -> pd.DataFrame
         r = {"clip": clip.id, "frame": int(fi), "gt_reba": B._worse(gts), "gt_trunk": float(g["trunk"]),
              "reason": reasons.get(int(fi), "other")}
         r["scored"] = r["reason"] == "scored"
+        r["predicted"] = int(fi) in pred_ids
         if int(fi) in s.index:
             e = s.loc[int(fi)]
             sd = e["side_used"]

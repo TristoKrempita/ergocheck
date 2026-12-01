@@ -31,6 +31,10 @@ POSE_SETTINGS = {
     "rtm2d": {"num_poses": 4, "detector": "rtmpose-2d"},
     # J9: the default pass + a rotation-augmented retry of the missing / inverted frames (retry.py)
     "retry": {"num_poses": 4, "detector": "topdown", "retry": True},
+    # J12: the same candidates, accepted only when consistent with the prediction from the surrounding good frames
+    "seeded": {"num_poses": 4, "detector": "topdown", "retry": "seeded"},
+    # J12: + gaps nothing verifies are filled from the prediction (flagged `predicted`, reported separately)
+    "seeded_fill": {"num_poses": 4, "detector": "topdown", "retry": "predict"},
 }
 
 
@@ -84,6 +88,8 @@ def _landmarks_retry(clip: Clip, pose: str, refresh: bool) -> tuple[pd.DataFrame
     base_cfg = {k: v for k, v in POSE_SETTINGS[pose].items() if k != "retry"}
     base = next(n for n, c in POSE_SETTINGS.items() if c == base_cfg and not c.get("retry"))
     df0, meta0 = landmarks_for(clip, base, refresh)
+    if POSE_SETTINGS[pose]["retry"] in ("seeded", "predict"):
+        return _landmarks_seeded(clip, pose, df0, meta0, refresh)
     key = f"{Path(clip.video).stem}.{file_key(clip.video)}.{pose}.m{pose_model_key()}"
     pq, mj = cache_dir() / f"{key}.landmarks.parquet", cache_dir() / f"{key}.json"
     if pq.exists() and mj.exists() and not refresh:
@@ -102,6 +108,33 @@ def _landmarks_retry(clip: Clip, pose: str, refresh: bool) -> tuple[pd.DataFrame
     mj.write_text(json.dumps(meta))
     meta["cached"] = False
     return df, meta
+
+
+def _landmarks_seeded(clip: Clip, pose: str, df0: pd.DataFrame, meta0: dict, refresh: bool):
+    """J12: detector candidates of every rotation are cached once (`.cands.pkl`); the verification / fill is redone on
+    every call (seconds), so its thresholds can change without new detector calls."""
+    import pickle
+    from types import SimpleNamespace
+
+    from ergocheck import seeded_retry as SR
+
+    key = f"{Path(clip.video).stem}.{file_key(clip.video)}.seeded.m{pose_model_key()}"
+    pk = cache_dir() / f"{key}.cands.pkl"
+    if pk.exists() and not refresh:
+        cands, cst = pickle.load(open(pk, "rb"))
+    else:
+        from ergocheck.ingest import prepare_video
+
+        usable, vmeta = prepare_video(clip.video, cache_dir() / "_work")
+        cands, cst = SR.collect_candidates(df0, usable, vmeta)
+        pickle.dump((cands, cst), open(pk, "wb"))
+    meta = SimpleNamespace(aspect=meta0.get("aspect") or clip.width / clip.height)
+    df, st = SR.apply_selection(df0, cands, meta, predict=POSE_SETTINGS[pose]["retry"] == "predict")
+    meta_out = {**meta0, "cached": True, "retry": {"bad": st.bad, "candidates": st.candidates, "verified": st.verified,
+                                                    "rejected": st.rejected, "predicted": st.predicted,
+                                                    "by_rotation": {str(k): v for k, v in st.by_rotation.items()},
+                                                    "calls": cst.calls, "retry_s": cst.collect_s + st.select_s}}
+    return df, meta_out
 
 
 # ---------------------------------------------------------------------------
@@ -176,8 +209,10 @@ def pipeline_plaus_fit3d(lm: pd.DataFrame, aspect: float):
 def pipeline_plaus_hybrid_fit(lm: pd.DataFrame, aspect: float):
     """Plausibility layer + hybrid angles with the fitted 3D points."""
     from ergocheck.plausibility import apply_plausibility
+    from ergocheck.seeded_retry import mark_predicted
 
-    return _score(apply_plausibility(lm, aspect).df, aspect, "hybrid_fit")
+    cleaned, scores = _score(apply_plausibility(lm, aspect).df, aspect, "hybrid_fit")
+    return cleaned, mark_predicted(scores, lm)  # J12: no-op unless the pose pass filled predicted frames
 
 
 def pipeline_plaus_hybrid_fit_worse(lm: pd.DataFrame, aspect: float):

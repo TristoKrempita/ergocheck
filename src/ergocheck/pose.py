@@ -218,7 +218,7 @@ def estimate_subject_poses(
     face_model_path: Path | None = None,
     detector: str = DEFAULT_DETECTOR,
     timings: dict | None = None,
-    retry: bool = False,
+    retry: bool | str = False,
 ) -> tuple[pd.DataFrame, SubjectSelection, list[float]]:
     """Detect up to num_poses people, track them and return the chosen subject's landmarks.
 
@@ -233,7 +233,9 @@ def estimate_subject_poses(
     several people; single-person clips always use the classic single-pose pass.
 
     retry: re-detect the subject's missing and upside-down frames on rotated square crops (retry.py, J9); a
-    second pass over the video that touches only those frames.
+    second pass over the video that touches only those frames. "seeded" (J12, seeded_retry.py) keeps every
+    rotation's candidate and accepts one only if it agrees with the prediction from the surrounding good frames;
+    "predict" also fills the gaps nothing verifies from that prediction (rows flagged `predicted`).
 
     If faces_path is given, a head box for EVERY detected person (not only the chosen
     subject) is written there for every frame (see faces.write_faces).
@@ -365,10 +367,15 @@ def estimate_subject_poses(
                 "world_x", "world_y", "world_z", "world_visibility"]:
         df[col] = df[col].astype("float32")
     if retry:
-        from ergocheck.retry import augment_landmarks
-
         t0 = time.time()
-        df, st = augment_landmarks(df, path, meta, model_path)
+        if retry in ("seeded", "predict"):  # J12: candidates verified against a prediction from the good frames
+            from ergocheck.seeded_retry import augment_landmarks_seeded
+
+            df, st = augment_landmarks_seeded(df, path, meta, model_path, predict=retry == "predict")
+        else:
+            from ergocheck.retry import augment_landmarks
+
+            df, st = augment_landmarks(df, path, meta, model_path)
         if timings is not None:
             timings["retry_s"] = time.time() - t0
             timings["retry_recovered"] = st.recovered
