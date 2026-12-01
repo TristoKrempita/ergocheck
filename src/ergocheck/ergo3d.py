@@ -15,6 +15,7 @@ import logging
 import numpy as np
 import pandas as pd
 
+from ergocheck import ambiguity as AM
 from ergocheck import angles3d as A
 from ergocheck.reba import compute_reba
 
@@ -36,6 +37,13 @@ MEASURED_MIN_CONF = 0.2
 TRUNK_MAX_DEG = 110.0
 # hybrid neck: the 2D angle from side-ish views (benchmark: 13-14 deg MAE vs 26-38 for the 3D head pitch)
 HYBRID_NECK_2D_MIN_VIEW = 60.0
+# J7: on the kinematic-fit path the neck is NOT MEASURED. Against Xsens the fitted (and the 2D side-view) neck is
+# worse than a constant in every view and set (research_notes/j7-ambiguity.md), and within a clip it does not track
+# the true neck motion at all, so it is scored at its neutral default and flagged instead of passed off as measured.
+FIT_NECK_MEASURED = False
+# The angle an unmeasured neck is scored at: a stated assumption (a typical working forward head, REBA neck score 2),
+# chosen on the tuning suite where it beats both 0 and the fitted neck on REBA agreement; it is not a measurement.
+FIT_NECK_NEUTRAL_DEG = 21.0
 
 DEFAULTS = {"neck": 0.0, "knee": 0.0, "upper_arm": 0.0, "lower_arm": 80.0, "wrist": 0.0}
 SIDES = ("left", "right")
@@ -113,12 +121,27 @@ def score_all_frames_3d(
             ts = landmarks_df.drop_duplicates("frame_idx").sort_values("frame_idx")["timestamp_s"].to_numpy(float)
             dt = np.diff(ts)
             fps = float(1.0 / np.median(dt)) if len(dt) and np.median(dt) > 0 else 25.0
-            fp, fc = fit_sequence(landmarks_df, aspect=aspect, fps=fps, n_frames=int(frames.max()) + 1)
-        else:  # computed once by the caller, which also exports it for the player
-            fp, fc = fit.points3d, fit.conf
+            from ergocheck.fit3d import fit_sequence_full
+
+            fit = fit_sequence_full(landmarks_df, aspect=aspect, fps=fps, n_frames=int(frames.max()) + 1)
+        fp, fc = fit.points3d, fit.conf  # (the caller may pass a fit it computed once and exports for the player)
         pts, conf = fp[frames], np.nan_to_num(fc[frames], nan=0.0)
     res = A.anatomical_angles(pts, conf, view)
     ang, cf = res["angles"], res["conf"]
+    amb = None
+    if source == "fit" and fit is not None and getattr(fit, "g_points", None) is not None:
+        # J7: where the camera cannot see the arm's depth (frontal views) the fitted arm / elbow / trunk angle is not
+        # really measured: veto impossible sign flips, cap the confidence and flag the frame (see ambiguity.py)
+        from ergocheck.fit3d import landmarks_to_arrays as fit_arrays
+
+        img_fit, _w, _v = fit_arrays(landmarks_df, int(frames.max()) + 1)
+        amb = AM.analyze(fit, frames, view, ang, img_fit, aspect)
+        for s_ in SIDES:
+            ang[f"{s_}_upper_arm_signed"] = amb.upper_arm[s_]
+            cf[f"{s_}_upper_arm_signed"] = np.where(amb.arm[s_], np.minimum(cf[f"{s_}_upper_arm_signed"], AM.CONF_CAP),
+                                                    cf[f"{s_}_upper_arm_signed"])
+        cf["trunk_flexion"] = np.where(amb.trunk, np.minimum(cf["trunk_flexion"], AM.CONF_CAP), cf["trunk_flexion"])
+    neck_unmeasured = source == "fit" and not FIT_NECK_MEASURED
 
     trunk_flex = ang["trunk_flexion"]
     ok_trunk = np.isfinite(trunk_flex) & (np.abs(trunk_flex) <= TRUNK_MAX_DEG)
@@ -148,7 +171,7 @@ def score_all_frames_3d(
             for k in ("knee", "wrist"):
                 d[k] = np.where(np.isfinite(a2[s][k]), a2[s][k], d[k])
         c = {
-            "neck": cf["neck_flexion"], "knee": cf[f"{s}_knee"], "upper_arm": cf[f"{s}_upper_arm_signed"],
+            "neck": np.zeros(T) if neck_unmeasured else cf["neck_flexion"], "knee": cf[f"{s}_knee"], "upper_arm": cf[f"{s}_upper_arm_signed"],
             "lower_arm": cf[f"{s}_elbow"], "wrist": cf[f"{s}_wrist"],
         }
         if hybrid and source in ("lift", "lift_fit"):
@@ -168,7 +191,8 @@ def score_all_frames_3d(
         for k in DEFAULTED_ANGLES:
             vals = d[k][idx]
             meas = np.isfinite(vals) & (c[k][idx] >= MEASURED_MIN_CONF)
-            v, st = _hold(np.where(meas, vals, DEFAULTS[k]), meas, frames[idx])
+            dflt = FIT_NECK_NEUTRAL_DEG if (k == "neck" and neck_unmeasured) else DEFAULTS[k]
+            v, st = _hold(np.where(meas, vals, dflt), meas, frames[idx])
             filled[s][k], state[s][k] = v, st
 
     def at(arr, i, default=0.0):
@@ -184,8 +208,8 @@ def score_all_frames_3d(
         adj_common = {
             "trunk_twisted": abs(tw) > TRUNK_TWIST_DEG and cf["trunk_twist"][i] >= ADJ_MIN_CONF,
             "trunk_side_bent": abs(sb) > TRUNK_SIDE_BEND_DEG and cf["trunk_side_bend"][i] >= ADJ_MIN_CONF,
-            "neck_twisted": abs(ntw) > NECK_TWIST_DEG and cf["neck_twist"][i] >= ADJ_MIN_CONF,
-            "neck_side_bent": abs(nsb) > NECK_SIDE_BEND_DEG and cf["neck_side_bend"][i] >= ADJ_MIN_CONF,
+            "neck_twisted": not neck_unmeasured and abs(ntw) > NECK_TWIST_DEG and cf["neck_twist"][i] >= ADJ_MIN_CONF,
+            "neck_side_bent": not neck_unmeasured and abs(nsb) > NECK_SIDE_BEND_DEG and cf["neck_side_bend"][i] >= ADJ_MIN_CONF,
         }
         rows = {}
         for s in SIDES:
@@ -243,6 +267,10 @@ def score_all_frames_3d(
             "conf_wrist": float(c_sel["wrist"][i]), "conf_knee": float(c_sel["knee"][i]),
             "conf_trunk_side_bend": float(cf["trunk_side_bend"][i]), "conf_trunk_twist": float(cf["trunk_twist"][i]),
             "conf_neck_side_bend": float(cf["neck_side_bend"][i]), "conf_neck_twist": float(cf["neck_twist"][i]),
+            "ambiguity_flags": 0 if amb is None else (
+                (AM.FLAG_ARM if amb.arm[used][i] else 0)
+                | (AM.FLAG_NECK if neck_unmeasured else 0)
+                | (AM.FLAG_TRUNK if amb.trunk[i] else 0)),
             "angles_low_conf": ",".join(
                 k for k, v in (("trunk", cf["trunk_flexion"][i]), ("neck", c_sel["neck"][i]),
                                ("upper_arm", c_sel["upper_arm"][i]), ("lower_arm", c_sel["lower_arm"][i]),

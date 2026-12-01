@@ -380,6 +380,11 @@ def ergo(
 
     frames_total = len(timestamps)
     frames_scored = count_scored_frames(scores_df)
+    if plaus is not None and "ambiguity_flags" in scores_df.columns:
+        from ergocheck.ambiguity import merge_into_suspicious
+
+        merge_into_suspicious(suspicious, scores_df, meta.fps)
+        (run_dir / "suspicious.json").write_text(json.dumps(suspicious, separators=(",", ":")))
 
     # Save scores (every frame has a row; gap frames are filled from the nearest scored
     # frame and flagged interpolated=True -- see README)
