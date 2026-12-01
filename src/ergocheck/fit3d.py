@@ -643,6 +643,13 @@ class FitConfig:
     pitch_grid_deg: tuple = (0.0, 10.0, 20.0, 30.0, 40.0)  # camera looks level or down
     pitch_frames: int = 24  # frames used for the pitch search
     max_trunk_inclination_deg: float = 100.0  # frames beyond this are returned as unknown
+    # J10: score deep bends. Beyond max_trunk_inclination_deg a frame is still kept (up to deep_max_inclination_deg)
+    # when the trunk got there continuously (a bend ramps in; a detector inversion jumps), see trunk_continuity.
+    # Only the veto changes: the fit itself (bounds, gravity prior) is untouched, because loosening those let
+    # badly detected frames settle on false 70-120 deg bends (held-out, see research_notes/j10-deep-bends.md)
+    deep_bends: bool = False
+    deep_max_inclination_deg: float = 120.0
+    deep_max_step_deg: float = 25.0  # largest frame-to-frame trunk inclination change of a continuous ramp
 
 
 @dataclass
@@ -658,6 +665,7 @@ class FitResult:
     seconds: float = 0.0
     cam_pitch_deg: float = 0.0
     g_points: np.ndarray | None = None  # (T, 36, 3) gravity-aligned camera-axes frame
+    deep_bends: bool = False  # fitted with cfg.deep_bends (the trunk may be beyond 100 deg)
 
 
 def landmarks_to_arrays(df: pd.DataFrame, n_frames: int | None = None):
@@ -803,7 +811,12 @@ def fit_sequence_full(landmarks: pd.DataFrame | tuple, aspect: float = 16 / 9, f
     tr = cam[:, V_SHC] - cam[:, V_HIPC]
     with np.errstate(all="ignore"):
         incl = np.degrees(np.arccos(np.clip(-tr[:, 1] / np.linalg.norm(tr, axis=1), -1, 1)))
-    upside_down = incl > cfg.max_trunk_inclination_deg
+    if cfg.deep_bends:
+        upside_down = ~trunk_continuity(incl, fitted, cfg.max_trunk_inclination_deg, cfg.deep_max_inclination_deg,
+                                        cfg.deep_max_step_deg, cfg.max_gap_frames)
+        upside_down &= np.isfinite(incl)
+    else:
+        upside_down = incl > cfg.max_trunk_inclination_deg
     pts_body = pts_body[:, :N_LM]
 
     # confidence: visibility x residual; mid joints inherit support from their neighbours
@@ -817,7 +830,28 @@ def fit_sequence_full(landmarks: pd.DataFrame | tuple, aspect: float = 16 / 9, f
     conf = np.where(np.all(np.isfinite(pts_body), axis=-1), conf, 0.0)
     return FitResult(points3d=pts_body, conf=np.clip(conf, 0, 1), params=params, raw_params=raw,
                      fitted=fitted, cost=cost, skeleton=sk, focal=f, seconds=time.time() - t0,
-                     cam_pitch_deg=float(np.degrees(pitch)), g_points=cam)
+                     cam_pitch_deg=float(np.degrees(pitch)), g_points=cam, deep_bends=cfg.deep_bends)
+
+
+def trunk_continuity(incl: np.ndarray, fitted: np.ndarray, limit: float, hard: float, max_step: float,
+                     max_gap: int) -> np.ndarray:
+    """(T,) True where the trunk inclination (deg from vertical) is acceptable: at most `limit`, or up to `hard`
+    when it is reached continuously, i.e. the previous fitted frame (within max_gap frames) was acceptable and the
+    inclination moved by at most max_step deg. A genuine deep bend ramps in over several frames; a detector
+    inversion flips from upright to upside down in one."""
+    T = len(incl)
+    ok = np.zeros(T, bool)
+    last = None
+    for t in range(T):
+        if not fitted[t] or not np.isfinite(incl[t]):
+            continue
+        if incl[t] <= limit:
+            ok[t] = True
+        elif incl[t] <= hard and last is not None and t - last <= max_gap and ok[last] \
+                and abs(incl[t] - incl[last]) <= max_step:
+            ok[t] = True
+        last = t
+    return ok
 
 
 def estimate_cam_pitch(img, world, wvis, aspect, f, sk, cfg: FitConfig) -> float:
