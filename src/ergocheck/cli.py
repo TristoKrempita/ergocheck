@@ -398,6 +398,15 @@ def ergo(
     scores_path = run_dir / "reba_scores.csv"
     scores_df.to_csv(scores_path, index=False)
 
+    # Per-joint uncertainty and the REBA range it implies (J4a); a separate file, reba_scores.csv is untouched
+    from ergocheck import uncertainty
+
+    unc_summary = None
+    if uncertainty.applicable(scores_df):
+        unc = uncertainty.build(scores_df, meta.fps, len(timestamps), load_kg=load_kg, grip=grip)
+        uncertainty.write_json(unc, run_dir / "uncertainty.json")
+        unc_summary = unc["summary"]
+
     # Report
     report_meta = {
         "date": date_str,
@@ -452,6 +461,7 @@ def ergo(
         "plausibility": (
             {"enabled": True, **suspicious["summary"]} if plaus is not None else {"enabled": False}
         ),
+        **({"uncertainty": unc_summary} if unc_summary is not None else {}),
         "reba_mean": round(float(scores_df["reba_final"].mean()), 1),
         "reba_max": int(scores_df["reba_final"].max()),
         "reba_p95": int(np.percentile(scores_df["reba_final"], 95)),
@@ -470,5 +480,6 @@ def ergo(
     typer.echo(f"  Risk at p95: {summary['risk_level_at_p95']}")
     typer.echo("  report.html, annotated.mp4, reba_scores.csv, landmarks.parquet, subjects.json, faces.json"
                + (", landmarks_corrected.parquet, suspicious.json" if plaus is not None else "")
+               + (", uncertainty.json" if unc_summary is not None else "")
                + (", fit3d.npz" if fit is not None else "")
                + (", landmarks_fit3d.parquet" if fit3d else ""))
