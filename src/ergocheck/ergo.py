@@ -323,7 +323,7 @@ def score_all_frames(
             angles, "fit" if angles.endswith("fit3d") or angles == "hybrid_fit" else "world")
         return score_all_frames_3d(landmarks_df, load_kg, grip, aspect,
                                    hybrid=angles.startswith(("hybrid", "lifter")), source=source,
-                                   fit=fit if source == "fit" else None)
+                                   fit=fit if source in ("fit", "lift_fit") else None)
     return _score_all_frames_2d(landmarks_df, load_kg, grip, aspect)
 
 

@@ -356,9 +356,12 @@ def ergo(
         cleaned_df = clean_landmarks(landmarks_df, smoother=smoother)
 
     fit = None
-    if fit3d or angles.endswith("fit3d") or angles == "hybrid_fit":
+    if fit3d or angles.endswith("fit3d") or angles in ("hybrid_fit", "lifter_fit"):
         # the plausibility-corrected landmarks (outliers replaced) when available, else the raw ones
         fit_input = cleaned_df
+        if angles == "lifter_fit":  # the lifter's 3D (+ confidence) is the fit's direction prior
+            from ergocheck.lift.api import lifter_fit_input
+            fit_input, _ = lifter_fit_input(cleaned_df, meta.aspect)
         from ergocheck.fit3d import fit_sequence_full, to_long_table
         from ergocheck.fit3d_export import save_fit_export
         logger.info("Fitting 3D kinematic body model...")
