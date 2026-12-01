@@ -98,16 +98,15 @@ def score_all_frames_3d(
     if source in ("lift", "lift_fit"):
         # learned 2D -> 3D lifter (lift/): its output replaces MediaPipe's world landmarks; it is already
         # gravity aligned, so no gravity estimate is needed
-        from ergocheck.lift.api import lift_world
+        from ergocheck.lift.api import lift_world, lifter_fit_input
 
-        world = lift_world(img, vis, world, aspect, fill_from_raw=source == "lift_fit")
         gravity = None
         if source == "lift_fit":
-            landmarks_df = landmarks_df.copy()
-            fi = np.searchsorted(frames, landmarks_df["frame_idx"].to_numpy())
-            li = landmarks_df["landmark_id"].to_numpy()
-            for k, c in enumerate(("world_x", "world_y", "world_z")):
-                landmarks_df[c] = world[fi, li, k]
+            # the fit's input: the lifter's 3D (and its confidence) in place of MediaPipe's world landmarks;
+            # a fit passed in by the caller (cli, which also exports it) was built from the same input
+            landmarks_df, world = lifter_fit_input(landmarks_df, aspect)
+        else:
+            world = lift_world(img, vis, world, aspect)
     else:
         gravity = A.estimate_gravity(world, vis)
     pts, conf, view3 = A.landmarks_to_body(world, vis, gravity=gravity)

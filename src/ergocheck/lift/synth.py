@@ -241,6 +241,7 @@ class MocapSet:
     starts: np.ndarray     # (S,)
     lens: np.ndarray       # (S,)
     subject: np.ndarray    # (S,)
+    weight: np.ndarray | None = None  # (S,) sampling multiplier per sequence (default 1)
 
     @classmethod
     def load(cls, path) -> MocapSet:
@@ -248,9 +249,20 @@ class MocapSet:
         lens = d["lens"]
         return cls(d["joints"], np.concatenate([[0], np.cumsum(lens)[:-1]]), lens, d["subject"])
 
+    @classmethod
+    def concat(cls, parts: list[tuple[MocapSet, float]]) -> MocapSet:
+        """Concatenate sets; each set's sequences are sampled with `weight` x their length."""
+        joints = np.concatenate([p.joints for p, _ in parts])
+        offs = np.cumsum([0] + [len(p.joints) for p, _ in parts[:-1]])
+        starts = np.concatenate([p.starts + o for (p, _), o in zip(parts, offs)])
+        w = np.concatenate([np.full(len(p.lens), wt) * (1 if p.weight is None else p.weight) for p, wt in parts])
+        return cls(joints, starts, np.concatenate([p.lens for p, _ in parts]),
+                   np.concatenate([p.subject for p, _ in parts]), w)
+
     def subset(self, mask: np.ndarray) -> MocapSet:
         idx = np.flatnonzero(mask)
-        return MocapSet(self.joints, self.starts[idx], self.lens[idx], self.subject[idx])
+        return MocapSet(self.joints, self.starts[idx], self.lens[idx], self.subject[idx],
+                        None if self.weight is None else self.weight[idx])
 
 
 def sample_windows(ms: MocapSet, rng: np.random.Generator, B: int, T: int, speed=(0.8, 1.25),
@@ -258,7 +270,7 @@ def sample_windows(ms: MocapSet, rng: np.random.Generator, B: int, T: int, speed
     """B windows of T frames of mocap joints (B,T,NJ,3), speed-augmented, left/right mirrored at random.
     Windows may run up to 20% past a sequence end (clamped), like the edge padding at inference."""
     ok = np.flatnonzero(ms.lens >= min_len)
-    w = ms.lens[ok].astype(float)
+    w = ms.lens[ok].astype(float) * (1.0 if ms.weight is None else ms.weight[ok])
     pick = rng.choice(ok, B, p=w / w.sum())
     out = np.empty((B, T, NJ, 3), np.float32)
     for k, s in enumerate(pick):
