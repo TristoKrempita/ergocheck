@@ -1,0 +1,54 @@
+{
+ "unscored": {
+  "fit_inclination": {
+   "n": 1,
+   "gt_reba_mean": 6.0,
+   "gt_trunk_mean": 88.67901565306028,
+   "high_frac": 0.0
+  },
+  "fit_torso_conf": {
+   "n": 5,
+   "gt_reba_mean": 8.4,
+   "gt_trunk_mean": 86.20515198169443,
+   "high_frac": 1.0
+  },
+  "no_detection": {
+   "n": 32,
+   "gt_reba_mean": 7.96875,
+   "gt_trunk_mean": 87.49073714640551,
+   "high_frac": 0.9375
+  },
+  "plaus_gap": {
+   "n": 3,
+   "gt_reba_mean": 7.333333333333333,
+   "gt_trunk_mean": 88.64850481572653,
+   "high_frac": 0.6666666666666666
+  }
+ },
+ "unscored_high": {
+  "fit_torso_conf": {
+   "n": 5,
+   "gt_reba_mean": 8.4,
+   "gt_trunk_mean": 86.20515198169443,
+   "high_frac": 1.0
+  },
+  "no_detection": {
+   "n": 30,
+   "gt_reba_mean": 8.066666666666666,
+   "gt_trunk_mean": 87.41023878667367,
+   "high_frac": 1.0
+  },
+  "plaus_gap": {
+   "n": 2,
+   "gt_reba_mean": 8.0,
+   "gt_trunk_mean": 88.61522244365352,
+   "high_frac": 1.0
+  }
+ },
+ "coverage": {
+  "frames": 40152,
+  "scored": 40111,
+  "high": 4858,
+  "high_scored": 4821
+ }
+}

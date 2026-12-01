@@ -96,9 +96,6 @@ for _s, _o in P_LEG.items():
     _setb(_o + 5, -25 * D2R, 25 * D2R)  # inversion
 LOWER = _LO
 UPPER = _HI
-# J10 deep bends: trunk flexion up to 130 deg (the head below the hips: picking from the floor)
-UPPER_DEEP = _HI.copy()
-UPPER_DEEP[P_TRUNK.start] = 130 * D2R
 
 # per-parameter prior standard deviations (rad) pulling towards the neutral pose; joint
 # angles that are poorly observed (twist, wrist) get the tightest priors
@@ -394,7 +391,6 @@ _BA = np.array([b[0] for b in DIR_BONES])
 _BB = np.array([b[1] for b in DIR_BONES])
 _BW = np.array([b[2] for b in DIR_BONES])
 MAX_TRUNK_INCLINATION = 105 * D2R  # trunk axis vs gravity
-MAX_TRUNK_INCLINATION_DEEP = 130 * D2R
 N_RES = 2 * N_LM + 3 * len(DIR_BONES) + 9 + N_P + N_P  # reproj, dirs, limits, prior, temporal
 
 
@@ -409,7 +405,6 @@ class FrameObs:
     prev: np.ndarray | None  # previous-frame params for the temporal term
     w_prev: float = 1.0
     Rcam: np.ndarray = field(default_factory=lambda: np.eye(3))  # camera <- gravity frame (pitch)
-    deep: bool = False  # J10: allow trunk inclinations up to 130 deg
 
 
 def _gate(vis: np.ndarray) -> np.ndarray:
@@ -462,7 +457,7 @@ def residuals(P: np.ndarray, obs: FrameObs, sk: Skeleton, f: float) -> np.ndarra
     # gravity prior: the trunk is never upside down (shoulders below the hips)
     tr = pts[:, V_SHC] - pts[:, V_HIPC]
     incl = np.arccos(np.clip(-tr[:, 1] / np.maximum(np.linalg.norm(tr, axis=1), 1e-9), -1, 1))
-    r[:, c1 + 8] = np.maximum(0.0, incl - (MAX_TRUNK_INCLINATION_DEEP if obs.deep else MAX_TRUNK_INCLINATION)) / 0.05
+    r[:, c1 + 8] = np.maximum(0.0, incl - MAX_TRUNK_INCLINATION) / 0.05
     c2 = c1 + 9
     r[:, c2:c2 + N_P] = P / PRIOR_SD
     if obs.prev is not None:
@@ -510,7 +505,7 @@ def _jacobian(x: np.ndarray, r0: np.ndarray, obs: FrameObs, sk: Skeleton, f: flo
 def _solve(x0: np.ndarray, obs: FrameObs, sk: Skeleton, f: float, max_nfev: int):
     """Robust (soft-L1) bounded trust-region least squares of one frame from x0."""
     prob = _Problem(obs, sk, f)
-    return least_squares(prob.fun, x0, jac=prob.jac, bounds=(LOWER, UPPER_DEEP if obs.deep else UPPER), method="trf",
+    return least_squares(prob.fun, x0, jac=prob.jac, bounds=(LOWER, UPPER), method="trf",
                          loss="soft_l1", f_scale=2.0, max_nfev=max_nfev, x_scale=1.0)
 
 
@@ -649,9 +644,11 @@ class FitConfig:
     pitch_frames: int = 24  # frames used for the pitch search
     max_trunk_inclination_deg: float = 100.0  # frames beyond this are returned as unknown
     # J10: score deep bends. Beyond max_trunk_inclination_deg a frame is still kept (up to deep_max_inclination_deg)
-    # when the trunk got there continuously (a bend ramps in; a detector inversion jumps), see trunk_continuity
+    # when the trunk got there continuously (a bend ramps in; a detector inversion jumps), see trunk_continuity.
+    # Only the veto changes: the fit itself (bounds, gravity prior) is untouched, because loosening those let
+    # badly detected frames settle on false 70-120 deg bends (held-out, see research_notes/j10-deep-bends.md)
     deep_bends: bool = False
-    deep_max_inclination_deg: float = 130.0
+    deep_max_inclination_deg: float = 120.0
     deep_max_step_deg: float = 25.0  # largest frame-to-frame trunk inclination change of a continuous ramp
 
 
@@ -775,7 +772,7 @@ def fit_sequence_full(landmarks: pd.DataFrame | tuple, aspect: float = 16 / 9, f
             continue
         use_prev = prev is not None and (t - prev_t) <= cfg.max_gap_frames
         obs = FrameObs(uv=uv, w_img=w, wdir=wdir, w_dir=wd, prev=prev if use_prev else None,
-                       w_prev=1.0, Rcam=Rcam, deep=cfg.deep_bends)
+                       w_prev=1.0, Rcam=Rcam)
         starts = []
         if use_prev:
             starts.append(prev)
@@ -930,7 +927,7 @@ def _smooth_params(raw, fitted, cost, fps, cfg: FitConfig) -> np.ndarray:
         sm = rts_smooth(y[seg], fitted[seg], sigma, accel, dt, mult[seg])
         out[seg] = sm
     out[~fitted] = np.nan
-    out = np.where(fitted[:, None], np.clip(out, LOWER, UPPER_DEEP if cfg.deep_bends else UPPER), np.nan)
+    out = np.where(fitted[:, None], np.clip(out, LOWER, UPPER), np.nan)
     return out
 
 

@@ -36,7 +36,7 @@ MEASURED_MIN_CONF = 0.2
 # A trunk more than this far from vertical means an upside-down detection, not a posture
 TRUNK_MAX_DEG = 110.0
 # J10 deep bends (fit with FitConfig.deep_bends): the head below the hips is a posture, up to this
-TRUNK_MAX_DEEP_DEG = 135.0
+TRUNK_MAX_DEEP_DEG = 125.0
 # hybrid neck: the 2D angle from side-ish views (benchmark: 13-14 deg MAE vs 26-38 for the 3D head pitch)
 HYBRID_NECK_2D_MIN_VIEW = 60.0
 # J7: on the kinematic-fit path the neck is NOT MEASURED. Against Xsens the fitted (and the 2D side-view) neck is

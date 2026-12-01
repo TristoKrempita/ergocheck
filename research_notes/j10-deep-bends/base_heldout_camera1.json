@@ -1,0 +1,78 @@
+{
+ "unscored": {
+  "fit_inclination": {
+   "n": 10,
+   "gt_reba_mean": 3.2,
+   "gt_trunk_mean": 2.46432291900737,
+   "high_frac": 0.0
+  },
+  "fit_not_fitted": {
+   "n": 48,
+   "gt_reba_mean": 4.125,
+   "gt_trunk_mean": 5.391758186146049,
+   "high_frac": 0.020833333333333332
+  },
+  "fit_torso_conf": {
+   "n": 8,
+   "gt_reba_mean": 3.125,
+   "gt_trunk_mean": 4.1382597348008625,
+   "high_frac": 0.0
+  },
+  "no_detection": {
+   "n": 1356,
+   "gt_reba_mean": 5.730088495575221,
+   "gt_trunk_mean": 51.88666689546195,
+   "high_frac": 0.2153392330383481
+  },
+  "plaus_gap": {
+   "n": 119,
+   "gt_reba_mean": 5.336134453781512,
+   "gt_trunk_mean": 35.21020022078759,
+   "high_frac": 0.1092436974789916
+  },
+  "plaus_inverted": {
+   "n": 1313,
+   "gt_reba_mean": 4.926123381568926,
+   "gt_trunk_mean": 46.52650626174342,
+   "high_frac": 0.19040365575019041
+  },
+  "trunk_limit": {
+   "n": 1,
+   "gt_reba_mean": 3.0,
+   "gt_trunk_mean": 1.7969743652225245,
+   "high_frac": 0.0
+  }
+ },
+ "unscored_high": {
+  "fit_not_fitted": {
+   "n": 1,
+   "gt_reba_mean": 8.0,
+   "gt_trunk_mean": 77.10798466119529,
+   "high_frac": 1.0
+  },
+  "no_detection": {
+   "n": 292,
+   "gt_reba_mean": 8.301369863013699,
+   "gt_trunk_mean": 74.264709519209,
+   "high_frac": 1.0
+  },
+  "plaus_gap": {
+   "n": 13,
+   "gt_reba_mean": 8.0,
+   "gt_trunk_mean": 71.47541778716528,
+   "high_frac": 1.0
+  },
+  "plaus_inverted": {
+   "n": 250,
+   "gt_reba_mean": 8.292,
+   "gt_trunk_mean": 76.20508249239093,
+   "high_frac": 1.0
+  }
+ },
+ "coverage": {
+  "frames": 9000,
+  "scored": 6145,
+  "high": 1209,
+  "high_scored": 653
+ }
+}
