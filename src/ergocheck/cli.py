@@ -282,6 +282,7 @@ def ergo(
     subject_time: Annotated[float | None, typer.Option(help="Time (s) for --subject-point; default first visible frame")] = None,
     num_poses: Annotated[int, typer.Option(min=1, max=4, help="Max people detected per frame (1-4)")] = 4,
     detector: Annotated[str, typer.Option(help="Multi-person detection: topdown (person detector + pose per crop), multipose, or rtmpose / rtmpose-2d (GPU YOLOX + RTMPose, evaluation only; needs onnxruntime)")] = "topdown",
+    pose_retry: Annotated[bool, typer.Option("--pose-retry/--no-pose-retry", help="Re-detect missing / upside-down pose frames on rotated crops of the subject (deep bends, crouches)")] = False,
     max_duration: Annotated[float, typer.Option(help="Reject videos longer than this many seconds")] = DEFAULT_MAX_DURATION_S,
     plausibility: Annotated[bool, typer.Option("--plausibility/--no-plausibility", help="Temporal plausibility layer: outlier rejection, Kalman smoother, suspicious.json (replaces --smoother)")] = True,
     fit3d: Annotated[bool, typer.Option("--fit3d/--no-fit3d", help="Experimental: fit a 3D kinematic body model and write landmarks_fit3d.parquet (metres, y up; conf column)")] = False,
@@ -333,7 +334,7 @@ def ergo(
         landmarks_df, selection, timestamps = estimate_subject_poses(
             usable_path, meta, num_poses=num_poses,
             subject=subject, subject_point=subject_pt, subject_time=subject_time,
-            faces_path=run_dir / "faces.json", detector=detector,
+            faces_path=run_dir / "faces.json", detector=detector, retry=pose_retry,
         )
     except RuntimeError as e:
         typer.echo(f"Error: {e}", err=True)
