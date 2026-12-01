@@ -25,8 +25,9 @@ bench unless marked otherwise.
   wrist and 2D neck in side views, exactly like `hybrid_fit`) and `--angles lifter_fit` (the lifter's 3D replaces
   MediaPipe's world landmarks as the direction prior of the existing kinematic fit). Default stays `hybrid_fit`.
   The ML runtime is numpy only (no torch / onnxruntime needed; `onnxruntime` is not installed in the main venv).
-  Weights are looked up at `$ERGOCHECK_LIFTER` (default `C:/Users/Tristan/projects/datasets/lifter/lifter_v1.npz`);
-  a missing file raises a clear error.
+  Weights are looked up at `$ERGOCHECK_LIFTER` (default `C:/Users/Tristan/projects/datasets/lifter/lifter_v1b.npz`,
+  the 24 000 + 8 000-step weights every number below was measured with; `lifter_v1.npz` next to it is a different,
+  later 40 000-step run that was never benchmarked); a missing file raises a clear error.
 - Bench: pipelines `plaus_lifter`, `plaus_lifter_fit`; one new metric key `gross45` (share of |error| > 45 deg).
 
 ## Data (licence-clean)
