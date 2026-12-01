@@ -219,6 +219,7 @@ def estimate_subject_poses(
     detector: str = DEFAULT_DETECTOR,
     timings: dict | None = None,
     retry: bool = False,
+    fallback_detector: str | None = None,
 ) -> tuple[pd.DataFrame, SubjectSelection, list[float]]:
     """Detect up to num_poses people, track them and return the chosen subject's landmarks.
 
@@ -234,6 +235,10 @@ def estimate_subject_poses(
 
     retry: re-detect the subject's missing and upside-down frames on rotated square crops (retry.py, J9); a
     second pass over the video that touches only those frames.
+
+    fallback_detector: "rtmpose" fills those frames with a second, occlusion-robust detector on a crop around the
+    subject's interpolated track box (fallback.py, J11); frames the first detector scored are never replaced and
+    fallback frames are marked in a `provenance` column (1).
 
     If faces_path is given, a head box for EVERY detected person (not only the chosen
     subject) is written there for every frame (see faces.write_faces).
@@ -372,6 +377,16 @@ def estimate_subject_poses(
         if timings is not None:
             timings["retry_s"] = time.time() - t0
             timings["retry_recovered"] = st.recovered
+        df = _restore_dtypes(df)
+    if fallback_detector:
+        from ergocheck.fallback import augment_landmarks as fallback_landmarks
+
+        t0 = time.time()
+        df, fst = fallback_landmarks(df, path, meta, fallback_detector)
+        if timings is not None:
+            timings["fallback_s"] = time.time() - t0
+            timings["fallback_recovered"] = fst.recovered
+            timings["fallback_bad"] = fst.bad
         df = _restore_dtypes(df)
     return df, selection, timestamps_s
 

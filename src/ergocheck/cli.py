@@ -103,6 +103,8 @@ def analyze(
     subject, subject_pt = _parse_subject(subject, subject_point, subject_time)
     if detector not in ("topdown", "multipose", "rtmpose", "rtmpose-2d"):
         raise typer.BadParameter("--detector must be topdown, multipose, rtmpose or rtmpose-2d")
+    if fallback_detector not in (None, "rtmpose"):
+        raise typer.BadParameter("--fallback-detector must be rtmpose")
 
     from ergocheck.annotate import render_annotated_video
     from ergocheck.faces import read_faces
@@ -283,6 +285,7 @@ def ergo(
     num_poses: Annotated[int, typer.Option(min=1, max=4, help="Max people detected per frame (1-4)")] = 4,
     detector: Annotated[str, typer.Option(help="Multi-person detection: topdown (person detector + pose per crop), multipose, or rtmpose / rtmpose-2d (GPU YOLOX + RTMPose, evaluation only; needs onnxruntime)")] = "topdown",
     pose_retry: Annotated[bool, typer.Option("--pose-retry/--no-pose-retry", help="Re-detect missing / upside-down pose frames on rotated crops of the subject (deep bends, crouches)")] = False,
+    fallback_detector: Annotated[str | None, typer.Option("--fallback-detector", help="Second detector for frames the first one lost or turned upside down (crouched / occluded worker): rtmpose (GPU RTMPose on the subject's track box; evaluation weights, needs onnxruntime). Default off")] = None,
     max_duration: Annotated[float, typer.Option(help="Reject videos longer than this many seconds")] = DEFAULT_MAX_DURATION_S,
     plausibility: Annotated[bool, typer.Option("--plausibility/--no-plausibility", help="Temporal plausibility layer: outlier rejection, Kalman smoother, suspicious.json (replaces --smoother)")] = True,
     fit3d: Annotated[bool, typer.Option("--fit3d/--no-fit3d", help="Experimental: fit a 3D kinematic body model and write landmarks_fit3d.parquet (metres, y up; conf column)")] = False,
@@ -337,6 +340,7 @@ def ergo(
             usable_path, meta, num_poses=num_poses,
             subject=subject, subject_point=subject_pt, subject_time=subject_time,
             faces_path=run_dir / "faces.json", detector=detector, retry=pose_retry,
+            fallback_detector=fallback_detector,
         )
     except RuntimeError as e:
         typer.echo(f"Error: {e}", err=True)

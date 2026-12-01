@@ -69,3 +69,30 @@ trained on them may be shipped, and the downloaded files are not committed to th
    annotations; plus our own labelled data), or get written confirmation of the Body7 sub-dataset terms.
 2. Use the Megvii COCO YOLOX (or a detector we train) for boxes.
 3. Keep attribution for Apache-2.0 / CC BY artefacts.
+
+## J11 follow-up: is there a licence-clean RTMPose / RTMO? (checked 2026-12-01)
+
+Question: a COCO-only top-down model (Apache-2.0 code, COCO annotations CC BY 4.0) to use as the occlusion fallback
+(`--fallback-detector`). Sources: the MMPose model-zoo pages `projects/rtmpose/README.md`,
+`configs/body_2d_keypoint/rtmpose/coco/rtmpose_coco.md`, `projects/rtmo/README.md`,
+`configs/body_2d_keypoint/rtmo/coco/rtmo_coco.md` and the RTMO config `rtmo-s_8xb32-600e_coco-640x640.py`.
+
+| Model | Trained on (per the zoo) | ONNX published | Verdict |
+|---|---|---|---|
+| RTMPose-t/s/m/l "coco" (`rtmpose-m_simcc-coco_pt-aic-coco_...`) | COCO, **pretrained on AI Challenger + COCO** (`pt-aic-coco`) | no (.pth only) | Not clean: AI Challenger terms are research-only (from memory, unverified) |
+| RTMPose "aic-coco" | AI Challenger + COCO | no | Not clean (same) |
+| RTMPose body7 / halpe26 | 7 datasets incl. AIC, CrowdPose, Halpe, PoseTrack | yes | Unclear (evaluation only, as before) |
+| RTMPose humanart | Human-Art (non-commercial on request) | yes | Reject |
+| RTMO-s/m/l **coco** (`rtmo-*_coco-640x640-*.pth`, AP 67.7 / 70.9 / 72.4) | COCO `person_keypoints_train2017` only; backbone initialised from the mmdet YOLOX-s **COCO detection** checkpoint (no ImageNet init in the config) | **no** (.pth only; ONNX zips exist for body7 only) | Plausibly clean (COCO annotations CC BY 4.0, images under Flickr terms, code Apache-2.0, zoo states no weight licence) |
+| RTMO body7 / crowdpose | multi-dataset | yes (body7) | Unclear |
+
+What the zoo does and does not say: no weight licence is stated anywhere (the repo's Apache-2.0 applies by default),
+and no training-data terms are given. "COCO-only RTMPose" does not exist: every RTMPose body checkpoint, including the
+ones named `coco`, is pretrained on AI Challenger (`pt-aic-coco`), so none can be called licence-clean.
+
+The one candidate that is COCO-only end to end is **RTMO-coco**, a one-stage whole-image model (640x640, no top-down
+crop, lower AP than RTMPose). It has no published ONNX; exporting needs torch + mmpose + mmcv (compiled ops, no wheel
+for the torch in use) + mmdeploy, and RTMO's decode would have to be re-implemented for our crop use. I did not
+export it. **Verdict: nothing licence-clean is usable today.** The J11 fallback therefore runs on the existing
+body7/halpe26 RTMPose weights (evaluation only), is off by default, and must not be shipped as a default until a
+clean weight set exists (RTMO-coco export, or RTMPose trained by us on COCO only).

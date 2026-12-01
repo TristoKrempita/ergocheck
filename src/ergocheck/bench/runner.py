@@ -31,6 +31,8 @@ POSE_SETTINGS = {
     "rtm2d": {"num_poses": 4, "detector": "rtmpose-2d"},
     # J9: the default pass + a rotation-augmented retry of the missing / inverted frames (retry.py)
     "retry": {"num_poses": 4, "detector": "topdown", "retry": True},
+    # J11: the default pass + RTMPose on the track box for the missing / inverted frames (fallback.py)
+    "fallback": {"num_poses": 4, "detector": "topdown", "fallback": "rtmpose"},
 }
 
 
@@ -52,7 +54,7 @@ def landmarks_for(clip: Clip, pose: str = "default", refresh: bool = False) -> t
     if clip.landmarks is not None:
         return clip.landmarks, {"pose_s": 0.0, "cached": True, "aspect": clip.width / clip.height, "fps": clip.fps}
     cfg = POSE_SETTINGS[pose]
-    if cfg.get("retry"):
+    if cfg.get("retry") or cfg.get("fallback"):
         return _landmarks_retry(clip, pose, refresh)
     key = f"{Path(clip.video).stem}.{file_key(clip.video)}.{pose}.m{pose_model_key()}"
     pq = cache_dir() / f"{key}.landmarks.parquet"
@@ -81,8 +83,8 @@ def landmarks_for(clip: Clip, pose: str = "default", refresh: bool = False) -> t
 
 def _landmarks_retry(clip: Clip, pose: str, refresh: bool) -> tuple[pd.DataFrame, dict]:
     """Cached landmarks of the plain pass with the missing / inverted frames re-detected (retry.augment_landmarks)."""
-    base_cfg = {k: v for k, v in POSE_SETTINGS[pose].items() if k != "retry"}
-    base = next(n for n, c in POSE_SETTINGS.items() if c == base_cfg and not c.get("retry"))
+    base_cfg = {k: v for k, v in POSE_SETTINGS[pose].items() if k not in ("retry", "fallback")}
+    base = next(n for n, c in POSE_SETTINGS.items() if c == base_cfg and not c.get("retry") and not c.get("fallback"))
     df0, meta0 = landmarks_for(clip, base, refresh)
     key = f"{Path(clip.video).stem}.{file_key(clip.video)}.{pose}.m{pose_model_key()}"
     pq, mj = cache_dir() / f"{key}.landmarks.parquet", cache_dir() / f"{key}.json"
@@ -91,9 +93,20 @@ def _landmarks_retry(clip: Clip, pose: str, refresh: bool) -> tuple[pd.DataFrame
         meta["cached"] = True
         return pd.read_parquet(pq), meta
     from ergocheck.ingest import prepare_video
+    usable, vmeta = prepare_video(clip.video, cache_dir() / "_work")
+    if POSE_SETTINGS[pose].get("fallback"):
+        from ergocheck.fallback import augment_landmarks as fallback_landmarks
+
+        df, fst = fallback_landmarks(df0, usable, vmeta, POSE_SETTINGS[pose]["fallback"])
+        meta = {**meta0, "fallback": {"bad": fst.bad, "missing": fst.missing, "inverted": fst.inverted,
+                                      "boxed": fst.boxed, "recovered": fst.recovered, "batches": fst.batches,
+                                      "fallback_s": fst.seconds}}
+        df.to_parquet(pq, index=False)
+        mj.write_text(json.dumps(meta))
+        meta["cached"] = False
+        return df, meta
     from ergocheck.retry import augment_landmarks
 
-    usable, vmeta = prepare_video(clip.video, cache_dir() / "_work")
     df, st = augment_landmarks(df0, usable, vmeta)
     meta = {**meta0, "retry": {"bad": st.bad, "missing": st.missing, "inverted": st.inverted, "recovered": st.recovered,
                                "by_rotation": {str(k): v for k, v in st.by_rotation.items()}, "calls": st.calls,
