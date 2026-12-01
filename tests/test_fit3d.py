@@ -193,3 +193,41 @@ def test_long_table_roundtrip():
     conf = np.ones((3, 33))
     df = F.to_long_table(pts, conf)
     assert len(df) == 99 and set(df.columns) >= {"frame_idx", "landmark_id", "x", "y", "z", "conf"}
+
+
+def test_pinned_real_clip_frames():
+    """Regression pin on 36 real frames (warehouse lift): the fitted parameters, smoothed parameters and
+    body-frame points must stay what the original (finite-difference, per-limb) implementation produced.
+    Expected values come from that implementation; the tolerance only allows float rounding and solver
+    noise (about 1e-6 rad was observed), far below the 0.05 deg an angle may move."""
+    from pathlib import Path
+
+    d = np.load(Path(__file__).parent / "fixtures" / "fit3d_pin.npz")
+    data = tuple(d[k].astype(float) for k in ("img", "world", "wvis"))
+    r = F.fit_sequence_full(data, aspect=float(d["aspect"]), fps=float(d["fps"]))
+    rows = d["rows"]
+    assert r.fitted.all()
+    assert r.cam_pitch_deg == pytest.approx(float(d["pitch_deg"]), abs=1e-6)
+    np.testing.assert_allclose(list(r.skeleton.lengths.values()), d["lengths"], atol=1e-9)
+    tol = np.radians(0.01)
+    np.testing.assert_allclose(r.raw_params[rows], d["raw"], atol=tol)
+    np.testing.assert_allclose(r.params[rows], d["params"], atol=tol)
+    np.testing.assert_allclose(r.points3d[rows], d["points3d"], atol=1e-4, equal_nan=True)
+    np.testing.assert_allclose(r.conf[rows], d["conf"], atol=1e-3)
+
+
+def test_fk_and_jacobian_batch_consistent():
+    """The fused residual + finite-difference Jacobian equals evaluating the residuals one row at a time."""
+    sk = _skeleton()
+    P = _params(1)[0]
+    img, world, wv, _ = _data(_params(1), sk, pix_noise=0.001)
+    uv, w, wdir, wd = F._frame_obs(img[0], world[0], wv[0], ASPECT)
+    obs = F.FrameObs(uv=uv, w_img=w, wdir=wdir, w_dir=wd, prev=P * 0.9, Rcam=np.eye(3))
+    prob = F._Problem(obs, sk, FOCAL)
+    r0 = F.residuals(P, obs, sk, FOCAL)[0]
+    np.testing.assert_allclose(prob.fun(P), r0, atol=1e-12)
+    J = prob.jac(P)
+    for i in (0, 5, 8, 15, 30, 37):
+        x = P.copy()
+        x[i] += 1e-6
+        np.testing.assert_allclose(J[:, i], (F.residuals(x, obs, sk, FOCAL)[0] - r0) / 1e-6, atol=1e-6)
