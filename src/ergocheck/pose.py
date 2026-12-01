@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import logging
+import time
 from pathlib import Path
 
 import mediapipe as mp
@@ -217,6 +218,7 @@ def estimate_subject_poses(
     face_model_path: Path | None = None,
     detector: str = DEFAULT_DETECTOR,
     timings: dict | None = None,
+    retry: bool = False,
 ) -> tuple[pd.DataFrame, SubjectSelection, list[float]]:
     """Detect up to num_poses people, track them and return the chosen subject's landmarks.
 
@@ -229,6 +231,9 @@ def estimate_subject_poses(
     detector: "topdown" (person detector + pose per crop, avoids merged skeletons) or
     "multipose" (MediaPipe multi-pose on the full frame). Only used when the pre-scan finds
     several people; single-person clips always use the classic single-pose pass.
+
+    retry: re-detect the subject's missing and upside-down frames on rotated square crops (retry.py, J9); a
+    second pass over the video that touches only those frames.
 
     If faces_path is given, a head box for EVERY detected person (not only the chosen
     subject) is written there for every frame (see faces.write_faces).
@@ -359,7 +364,23 @@ def estimate_subject_poses(
     for col in ["img_x", "img_y", "img_z", "img_visibility",
                 "world_x", "world_y", "world_z", "world_visibility"]:
         df[col] = df[col].astype("float32")
+    if retry:
+        from ergocheck.retry import augment_landmarks
+
+        t0 = time.time()
+        df, st = augment_landmarks(df, path, meta, model_path)
+        if timings is not None:
+            timings["retry_s"] = time.time() - t0
+            timings["retry_recovered"] = st.recovered
+        df = _restore_dtypes(df)
     return df, selection, timestamps_s
+
+
+def _restore_dtypes(df: pd.DataFrame) -> pd.DataFrame:
+    df["frame_idx"] = df["frame_idx"].astype("int32")
+    df["landmark_id"] = df["landmark_id"].astype("int8")
+    df["landmark_name"] = df["landmark_name"].astype("category")
+    return df
 
 
 def estimate_poses(

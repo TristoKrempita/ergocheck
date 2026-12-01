@@ -29,6 +29,8 @@ POSE_SETTINGS = {
     "rtm": {"num_poses": 4, "detector": "rtmpose"},
     # same, 2D only (no world landmarks: only meaningful with --angles 2d)
     "rtm2d": {"num_poses": 4, "detector": "rtmpose-2d"},
+    # J9: the default pass + a rotation-augmented retry of the missing / inverted frames (retry.py)
+    "retry": {"num_poses": 4, "detector": "topdown", "retry": True},
 }
 
 
@@ -50,6 +52,8 @@ def landmarks_for(clip: Clip, pose: str = "default", refresh: bool = False) -> t
     if clip.landmarks is not None:
         return clip.landmarks, {"pose_s": 0.0, "cached": True, "aspect": clip.width / clip.height, "fps": clip.fps}
     cfg = POSE_SETTINGS[pose]
+    if cfg.get("retry"):
+        return _landmarks_retry(clip, pose, refresh)
     key = f"{Path(clip.video).stem}.{file_key(clip.video)}.{pose}.m{pose_model_key()}"
     pq = cache_dir() / f"{key}.landmarks.parquet"
     mj = cache_dir() / f"{key}.json"
@@ -69,6 +73,31 @@ def landmarks_for(clip: Clip, pose: str = "default", refresh: bool = False) -> t
     dt = time.time() - t0
     meta = {"stages": stage, "pose_s": dt, "aspect": vmeta.aspect, "fps": vmeta.fps, "frames": len(ts),
             "subject": sel.note(), "width": vmeta.width, "height": vmeta.height}
+    df.to_parquet(pq, index=False)
+    mj.write_text(json.dumps(meta))
+    meta["cached"] = False
+    return df, meta
+
+
+def _landmarks_retry(clip: Clip, pose: str, refresh: bool) -> tuple[pd.DataFrame, dict]:
+    """Cached landmarks of the plain pass with the missing / inverted frames re-detected (retry.augment_landmarks)."""
+    base_cfg = {k: v for k, v in POSE_SETTINGS[pose].items() if k != "retry"}
+    base = next(n for n, c in POSE_SETTINGS.items() if c == base_cfg and not c.get("retry"))
+    df0, meta0 = landmarks_for(clip, base, refresh)
+    key = f"{Path(clip.video).stem}.{file_key(clip.video)}.{pose}.m{pose_model_key()}"
+    pq, mj = cache_dir() / f"{key}.landmarks.parquet", cache_dir() / f"{key}.json"
+    if pq.exists() and mj.exists() and not refresh:
+        meta = json.loads(mj.read_text())
+        meta["cached"] = True
+        return pd.read_parquet(pq), meta
+    from ergocheck.ingest import prepare_video
+    from ergocheck.retry import augment_landmarks
+
+    usable, vmeta = prepare_video(clip.video, cache_dir() / "_work")
+    df, st = augment_landmarks(df0, usable, vmeta)
+    meta = {**meta0, "retry": {"bad": st.bad, "missing": st.missing, "inverted": st.inverted, "recovered": st.recovered,
+                               "by_rotation": {str(k): v for k, v in st.by_rotation.items()}, "calls": st.calls,
+                               "retry_s": st.seconds}}
     df.to_parquet(pq, index=False)
     mj.write_text(json.dumps(meta))
     meta["cached"] = False
