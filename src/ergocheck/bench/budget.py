@@ -266,7 +266,7 @@ def coverage(df: pd.DataFrame, miss, n_gt: int) -> dict:
 
 
 def run_suite_budget(suite: str, camera: str = "all", subset: str = "full", pipeline: str = "plaus_hybrid_fit",
-                     dataset: str | None = None, pkl: str | None = None) -> dict:
+                     dataset: str | None = None, pkl: str | None = None, pose: str = "default") -> dict:
     from ergocheck.bench import suite as S
 
     sub = S.resolve_subset(suite, subset)
@@ -274,7 +274,7 @@ def run_suite_budget(suite: str, camera: str = "all", subset: str = "full", pipe
     clips = S.load_clips(ds, sub, "default", lambda *_: None, camera)
     frames, miss, n_gt = [], [], 0
     for c in clips:
-        d, n, m = collect_clip(c, pipeline)
+        d, n, m = collect_clip(c, pipeline, pose)
         n_gt += n
         if len(d):
             frames.append(d)
@@ -295,6 +295,7 @@ def main(argv=None) -> int:
     p.add_argument("--camera", default="all")
     p.add_argument("--subset", default="full")
     p.add_argument("--pipeline", default="plaus_hybrid_fit")
+    p.add_argument("--pose", default="default", help="pose-pass setting (bench.runner.POSE_SETTINGS; retry = J9)")
     p.add_argument("--out", default=None)
     p.add_argument("--pkl", default=None, help="also dump the per-frame table here")
     p.add_argument("--upright-tol", type=float, default=0.0, help="trunk 'upright' band in deg for engine and reference (default 1 = REBA's strict rule)")
@@ -317,7 +318,7 @@ def _main_res(a):
         res = {"suite": a.suite, "camera": a.camera, "pipeline": a.pipeline, "budget": budget(df),
                "refs": reference_variants(df), "coverage": coverage(df, miss, n_gt)}
     else:
-        res = run_suite_budget(a.suite, a.camera, a.subset, a.pipeline, pkl=a.pkl)
+        res = run_suite_budget(a.suite, a.camera, a.subset, a.pipeline, pkl=a.pkl, pose=a.pose)
     res["upright_tol_deg"] = a.upright_tol or 1.0
     return res
 
