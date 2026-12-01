@@ -93,7 +93,7 @@ def analyze(
     subject_point: Annotated[str | None, typer.Option(help="Pick the person at X,Y (normalised 0-1 image coords)")] = None,
     subject_time: Annotated[float | None, typer.Option(help="Time (s) for --subject-point; default first visible frame")] = None,
     num_poses: Annotated[int, typer.Option(min=1, max=4, help="Max people detected per frame (1-4)")] = 4,
-    detector: Annotated[str, typer.Option(help="Multi-person detection: topdown (person detector + pose per crop) or multipose")] = "topdown",
+    detector: Annotated[str, typer.Option(help="Multi-person detection: topdown (person detector + pose per crop), multipose, or rtmpose / rtmpose-2d (GPU YOLOX + RTMPose, evaluation only; needs onnxruntime)")] = "topdown",
     max_duration: Annotated[float, typer.Option(help="Reject videos longer than this many seconds")] = DEFAULT_MAX_DURATION_S,
     verbose: Annotated[bool, typer.Option("--verbose", "-v")] = False,
 ) -> None:
@@ -101,8 +101,8 @@ def analyze(
     _setup_logging(verbose)
     logger = logging.getLogger("ergocheck")
     subject, subject_pt = _parse_subject(subject, subject_point, subject_time)
-    if detector not in ("topdown", "multipose"):
-        raise typer.BadParameter("--detector must be topdown or multipose")
+    if detector not in ("topdown", "multipose", "rtmpose", "rtmpose-2d"):
+        raise typer.BadParameter("--detector must be topdown, multipose, rtmpose or rtmpose-2d")
 
     from ergocheck.annotate import render_annotated_video
     from ergocheck.faces import read_faces
@@ -281,7 +281,7 @@ def ergo(
     subject_point: Annotated[str | None, typer.Option(help="Pick the person at X,Y (normalised 0-1 image coords)")] = None,
     subject_time: Annotated[float | None, typer.Option(help="Time (s) for --subject-point; default first visible frame")] = None,
     num_poses: Annotated[int, typer.Option(min=1, max=4, help="Max people detected per frame (1-4)")] = 4,
-    detector: Annotated[str, typer.Option(help="Multi-person detection: topdown (person detector + pose per crop) or multipose")] = "topdown",
+    detector: Annotated[str, typer.Option(help="Multi-person detection: topdown (person detector + pose per crop), multipose, or rtmpose / rtmpose-2d (GPU YOLOX + RTMPose, evaluation only; needs onnxruntime)")] = "topdown",
     max_duration: Annotated[float, typer.Option(help="Reject videos longer than this many seconds")] = DEFAULT_MAX_DURATION_S,
     plausibility: Annotated[bool, typer.Option("--plausibility/--no-plausibility", help="Temporal plausibility layer: outlier rejection, Kalman smoother, suspicious.json (replaces --smoother)")] = True,
     fit3d: Annotated[bool, typer.Option("--fit3d/--no-fit3d", help="Experimental: fit a 3D kinematic body model and write landmarks_fit3d.parquet (metres, y up; conf column)")] = False,
@@ -292,8 +292,8 @@ def ergo(
     _setup_logging(verbose)
     logger = logging.getLogger("ergocheck")
     subject, subject_pt = _parse_subject(subject, subject_point, subject_time)
-    if detector not in ("topdown", "multipose"):
-        raise typer.BadParameter("--detector must be topdown or multipose")
+    if detector not in ("topdown", "multipose", "rtmpose", "rtmpose-2d"):
+        raise typer.BadParameter("--detector must be topdown, multipose, rtmpose or rtmpose-2d")
 
     grip = _check_grip(grip)
 
