@@ -63,9 +63,17 @@ SUBSETS = {
         "Participant_3327_Setup_A_Seq_3_Trial_1",
         "Participant_3327_Setup_A_Seq_4_Trial_1",
     ],
+    # validation: participant 8524 only (a lifter-v3 TRAINING-side participant held back for recipe selection;
+    # in neither the tuning nor the held-out suite). First trial of each of its three sequences.
+    "val": [
+        "Participant_8524_Setup_B_Seq_2_Trial_1",
+        "Participant_8524_Setup_B_Seq_4_Trial_1",
+        "Participant_8524_Setup_B_Seq_6_Trial_1",
+    ],
 }
 # Cameras fetched per subset. camera1 is the original benchmark view; camera2 is a second, fixed viewpoint.
-SUBSET_CAMERAS = {"quick": ("camera1",), "full": ("camera1",), "heldout": ("camera1", "camera2")}
+SUBSET_CAMERAS = {"quick": ("camera1",), "full": ("camera1",), "heldout": ("camera1", "camera2"),
+                 "val": ("camera1", "camera2")}
 CAMERAS = ("camera1", "camera2")
 
 

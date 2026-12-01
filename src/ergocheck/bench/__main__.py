@@ -82,7 +82,7 @@ def main(argv=None) -> int:
     r = sub.add_parser("run", help="run the benchmark")
     r.add_argument("--dataset", default="all", help="synthetic | andy | hand | all (comma list)")
     r.add_argument("--subset", default="quick", choices=["quick", "full"])
-    r.add_argument("--suite", default="tuning", choices=["tuning", "heldout", "ext2"],
+    r.add_argument("--suite", default="tuning", choices=["tuning", "heldout", "ext2", "val"],
                    help="tuning = the clips the engine was tuned on (--subset quick|full); heldout = unseen "
                         "participants (reported separately, never pooled with tuning); ext2 = COMFI, a second "
                         "independent lab (dataset comfi, never pooled with the AndyData suites)")
@@ -104,10 +104,10 @@ def main(argv=None) -> int:
     c.add_argument("--b-pipeline", default=None, help="only compare this pipeline of run B")
     c.set_defaults(fn=_compare)
     f = sub.add_parser("fetch", help="download AndyData subset")
-    f.add_argument("--subset", default="quick", choices=["quick", "full", "heldout", "ext2"])
+    f.add_argument("--subset", default="quick", choices=["quick", "full", "heldout", "ext2", "val"])
     f.set_defaults(fn=_fetch)
     sy = sub.add_parser("sync", help="estimate + store video/Xsens time offsets for a subset (andy_sync.json)")
-    sy.add_argument("--subset", default="heldout", choices=["quick", "full", "heldout", "ext2"])
+    sy.add_argument("--subset", default="heldout", choices=["quick", "full", "heldout", "ext2", "val"])
     sy.set_defaults(fn=_sync)
     an = sub.add_parser("annotate", help="hand-label helpers")
     an.add_argument("action", choices=["export", "summary"])

@@ -146,6 +146,18 @@ class NoiseModel:
     h_bias_sd: float = 0.025       # slow smooth landmark offset error, torso units
     h_occl_guess_sd: float = 0.12  # position error of occluded (guessed) joints, torso units
     p_clean: float = 0.4           # share of sequences with the occlusion pattern scaled down (clean scenes)
+    p_core_base: float = 0.06      # whole-body non-detection rate (before the per-sequence scale)
+    core_run: float = 4.0          # ... and its mean run length (frames)
+    run_cap: float = 40.0          # cap of the per-joint low-visibility mean run length (frames)
+
+    @classmethod
+    def from_real(cls, path) -> NoiseModel:
+        """Noise model whose statistics were measured on the lifter's real input (MediaPipe after the plausibility layer,
+        `scripts/lifter_noise_stats_pairs.py`): long occlusion runs, a high share of unseen joints, little jitter."""
+        st = json.loads(Path(path).read_text())
+        core = float(st["p_low"][J["l_hip"]])
+        return cls(stats=st, p_core_base=core, core_run=min(float(st["run_low"][J["l_hip"]]), 100.0), run_cap=100.0, p_clean=0.15,
+                   h_jump_rate=float(st.get("jump_rate_per_joint_frame", 0.004)))
 
     def apply(self, uv: np.ndarray, torso2d: np.ndarray, rng: np.random.Generator,
               in_frame: np.ndarray | None = None) -> tuple[np.ndarray, np.ndarray]:
@@ -166,14 +178,14 @@ class NoiseModel:
         vis = np.clip(vis_hi[None, None, :] + rng.normal(0, 0.06, (B, T, NJ)), 0.5, 1.0)
         low = np.zeros((B, T, NJ), bool)
         p_low = np.array(st["p_low"])
-        run_low = np.minimum(np.array(st["run_low"]), 40.0)
+        run_low = np.minimum(np.array(st["run_low"]), self.run_cap)
         scale = np.where(rng.random(B) < self.p_clean, rng.uniform(0.0, 0.5, B), rng.uniform(0.5, 1.3, B))
-        p_core = 0.06 * scale  # whole-body non-detection (measured 12% on the tuning set incl. desk occlusion)
+        p_core = self.p_core_base * scale  # whole-body non-detection (measured 12% on the tuning set incl. desk occlusion)
         extra = np.maximum(p_low - p_low[J["l_hip"]], 0.0)  # extremity occlusion beyond the whole-body drop
         for j in range(NJ):
             p = np.clip(extra[j] * scale, 0, 0.9)
             low[:, :, j] = _markov(rng, B, T, p, run_low[j])
-        body = _markov(rng, B, T, p_core, 4.0)
+        body = _markov(rng, B, T, p_core, self.core_run)
         low |= body[:, :, None]
         if in_frame is not None:
             low |= ~in_frame & (rng.random((B, T, NJ)) < 0.7)

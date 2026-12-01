@@ -61,18 +61,19 @@ ANDY_WINDOWS["full"] = [(t, s, 45) for t, s, _ in ANDY_WINDOWS["quick"]] + [
 # One 45 s window per trial, same trials fetched for both cameras. Windows are fixed here, before any
 # engine result was looked at; they are not tuned.
 ANDY_WINDOWS["heldout"] = [(t, 30, 45) for t in andy_trials("heldout")]
-SUITES = {"tuning": None, "heldout": "heldout", "ext2": "ext2"}
+ANDY_WINDOWS["val"] = [(t, 30, 45) for t in andy_trials("val")]  # participant 8524 (lifter-v3 recipe selection)
+SUITES = {"tuning": None, "heldout": "heldout", "ext2": "ext2", "val": "val"}
 
 
 def resolve_subset(suite: str, subset: str) -> str:
     """`--suite heldout` selects the held-out trials; `--suite tuning` keeps the --subset choice."""
     if suite not in SUITES:
-        raise ValueError(f"unknown suite {suite!r} (tuning | heldout | ext2)")
+        raise ValueError(f"unknown suite {suite!r} (tuning | heldout | ext2 | val)")
     return SUITES[suite] or subset
 
 
 def clip_suite(subset: str) -> str:
-    return subset if subset in ("heldout", "ext2") else "tuning"
+    return subset if subset in ("heldout", "ext2", "val") else "tuning"
 
 
 def _sync_key(trial: str, camera: str) -> str:
@@ -104,6 +105,9 @@ def load_clips(dataset: str, subset: str, pose: str, log=print, camera: str = "a
                 log(f"andy: {trial} {cam} not downloaded, run `bench fetch --subset {subset}`")
                 continue
             key = _sync_key(trial, cam)
+            if _andy_quality_known().get(key, {}).get("ok") is False:  # a stored sync verdict (val suite) fails: not scored
+                log(f"andy: {key} skipped, its video/Xsens sync failed the quality rule")
+                continue
             off = known.get(key)
             clip = andy.load_clip(trial, root, start_s=start, dur_s=dur, offset_s=off if off is not None else 0.0, camera=cam)
             lm, meta = runner.landmarks_for(clip, pose)

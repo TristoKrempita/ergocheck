@@ -55,12 +55,18 @@ def robust_sd(chunks):
     return float(1.4826 * np.median(np.abs(v - np.median(v))) / np.sqrt(6))
 
 
-def main(cache, out):
+def tuning_clips(cache):
     files = []
     for tag in ("s20_d45", "s80_d45", "s30_d45", "s90_d45"):
         for pid in ("5124", "909"):
             files += glob.glob(f"{cache}/Participant_{pid}_*.{tag}.*.default.*.landmarks.parquet")
     print(len(files), "tuning clips")
+    for fn in files:
+        yield clip_arrays(pd.read_parquet(fn))
+
+
+def compute(clips):
+    """clips: iterable of (xy (T,NJ,2) image-height units with aspect applied, NaN = missing; vis (T,NJ)) -> stats dict."""
     nj = M.NJ
     d2_hi = [[] for _ in range(nj)]
     d2_lo = [[] for _ in range(nj)]
@@ -70,8 +76,8 @@ def main(cache, out):
     vis_hi = [[] for _ in range(nj)]
     swaps = jumps = frames = 0
     swap_runs = []
-    for fn in files:
-        xy, vis = clip_arrays(pd.read_parquet(fn))
+    n_clips = 0
+    for xy, vis in clips:
         sh_c = 0.5 * (xy[:, M.J["l_shoulder"]] + xy[:, M.J["r_shoulder"]])
         hp_c = 0.5 * (xy[:, M.J["l_hip"]] + xy[:, M.J["r_hip"]])
         torso = np.nanmedian(np.linalg.norm(sh_c - hp_c, axis=1))
@@ -80,6 +86,7 @@ def main(cache, out):
         xy = xy / torso
         T = len(xy)
         frames += T
+        n_clips += 1
         d2 = xy[2:] - 2 * xy[1:-1] + xy[:-2]
         for j in range(nj):
             lo = vis[:, j] < 0.5
@@ -114,8 +121,13 @@ def main(cache, out):
         "swap_rate": float(swaps / max(frames, 1)),
         "swap_run": float(np.mean(swap_runs)) if swap_runs else 3.0,
         "jump_rate_per_joint_frame": float(jumps / max(frames * nj, 1)),
-        "n_frames": int(frames), "n_clips": len(files),
+        "n_frames": int(frames), "n_clips": n_clips,
     }
+    return stats
+
+
+def main(cache, out):
+    stats = compute(tuning_clips(cache))
     with open(out, "w") as f:
         json.dump(stats, f, indent=1)
     print(json.dumps(stats))
