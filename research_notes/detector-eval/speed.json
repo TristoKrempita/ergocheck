@@ -1,0 +1,32 @@
+{
+ "mediapipe_default": {
+  "frames": 300,
+  "wall_s": 21.338007999991532,
+  "fps": 14.059419229766858,
+  "stages": {}
+ },
+ "rtmpose_2d": {
+  "frames": 300,
+  "wall_s": 17.84303820002242,
+  "fps": 16.813280150889497,
+  "stages": {
+   "detect_s": 13.83428369963076,
+   "pose_s": 2.1338258000614587,
+   "mediapipe_s": 0.0,
+   "frames": 300,
+   "people": 250
+  }
+ },
+ "rtmpose_hybrid_world": {
+  "frames": 300,
+  "wall_s": 32.59240470000077,
+  "fps": 9.204598518009716,
+  "stages": {
+   "detect_s": 15.990274899959331,
+   "pose_s": 2.4108691998117138,
+   "mediapipe_s": 12.411938099830877,
+   "frames": 300,
+   "people": 250
+  }
+ }
+}
