@@ -197,3 +197,35 @@ def test_count_scored_frames():
     assert count_scored_frames(pd.DataFrame({"frame_idx": [0, 1, 2]})) == 3
     df = pd.DataFrame({"frame_idx": [0, 1, 2, 3], "interpolated": [False, True, False, True]})
     assert count_scored_frames(df) == 2
+
+
+class TestGapFill:
+    def _scores(self):
+        return pd.DataFrame({"frame_idx": [0, 1, 5, 6], "reba_final": [3, 3, 9, 4], "angle_trunk_deg": [1.0, 2.0, 3.0, 4.0]})
+
+    def test_nearest_is_default_behaviour(self):
+        from ergocheck.ergo3d import fill_gaps
+
+        out = fill_gaps(self._scores(), range(8), "nearest").set_index("frame_idx")
+        assert out.loc[2, "reba_final"] == 3 and out.loc[4, "reba_final"] == 9 and out.loc[7, "reba_final"] == 4
+        assert out.loc[[2, 3, 4, 7], "interpolated"].all() and not out.loc[[0, 1, 5, 6], "interpolated"].any()
+
+    def test_worse_takes_the_higher_bracketing_score(self):
+        from ergocheck.ergo3d import fill_gaps
+
+        out = fill_gaps(self._scores(), range(8), "worse").set_index("frame_idx")
+        assert list(out.loc[[2, 3, 4], "reba_final"]) == [9, 9, 9]
+        assert out.loc[3, "angle_trunk_deg"] == 3.0  # the whole row comes from the same frame
+        assert out.loc[7, "reba_final"] == 4  # edge gap: only one neighbour
+
+    def test_no_gaps_untouched(self):
+        from ergocheck.ergo3d import fill_gaps
+
+        s = self._scores()
+        assert fill_gaps(s, [0, 1, 5, 6], "worse").equals(s)
+
+    def test_bad_option(self):
+        from ergocheck.ergo3d import score_all_frames_3d
+
+        with pytest.raises(ValueError):
+            score_all_frames_3d(pd.DataFrame(), gap_fill="max")

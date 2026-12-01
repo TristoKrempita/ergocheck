@@ -306,6 +306,7 @@ def score_all_frames(
     aspect: float = 1.0,
     angles: str = DEFAULT_ANGLES,
     fit=None,
+    gap_fill: str = "nearest",
 ) -> pd.DataFrame:
     """Per-frame REBA scores; `angles` picks the angle path: "2d" (image-plane angles, one side),
     "3d" (anatomical angles from the 3D body geometry, both sides, worse side scored; see angles3d.py)
@@ -323,7 +324,7 @@ def score_all_frames(
             angles, "fit" if angles.endswith("fit3d") or angles == "hybrid_fit" else "world")
         return score_all_frames_3d(landmarks_df, load_kg, grip, aspect,
                                    hybrid=angles.startswith(("hybrid", "lifter")), source=source,
-                                   fit=fit if source in ("fit", "lift_fit") else None)
+                                   fit=fit if source in ("fit", "lift_fit") else None, gap_fill=gap_fill)
     return _score_all_frames_2d(landmarks_df, load_kg, grip, aspect)
 
 

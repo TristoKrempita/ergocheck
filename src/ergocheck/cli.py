@@ -287,6 +287,7 @@ def ergo(
     plausibility: Annotated[bool, typer.Option("--plausibility/--no-plausibility", help="Temporal plausibility layer: outlier rejection, Kalman smoother, suspicious.json (replaces --smoother)")] = True,
     fit3d: Annotated[bool, typer.Option("--fit3d/--no-fit3d", help="Experimental: fit a 3D kinematic body model and write landmarks_fit3d.parquet (metres, y up; conf column)")] = False,
     angles: Annotated[str, typer.Option(help="Angle path: 3d (anatomical 3D angles, both sides), 2d (image-plane angles, one side) hybrid (3D, with 2D knee/wrist and side-view neck), fit3d or hybrid_fit (the same on the kinematic body fit)")] = DEFAULT_ANGLES,
+    gap_fill: Annotated[str, typer.Option(help="Unscored frames: copy the nearest scored frame (nearest) or the higher-scored of the two frames around the gap (worse; unscored frames are mostly deep bends)")] = "nearest",
     verbose: Annotated[bool, typer.Option("--verbose", "-v")] = False,
 ) -> None:
     """Run an ergonomic assessment (REBA) on a workplace task video."""
@@ -376,7 +377,7 @@ def ergo(
 
     # 4. REBA scoring
     logger.info("Step 4/5: Computing REBA scores...")
-    scores_df = score_all_frames(cleaned_df, load_kg=load_kg, grip=grip, aspect=meta.aspect, angles=angles, fit=fit)
+    scores_df = score_all_frames(cleaned_df, load_kg=load_kg, grip=grip, aspect=meta.aspect, angles=angles, fit=fit, gap_fill=gap_fill)
 
     if scores_df.empty:
         typer.echo("Error: could not score any frames (landmark visibility too low?)", err=True)

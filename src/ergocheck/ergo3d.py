@@ -87,12 +87,15 @@ def score_all_frames_3d(
     hybrid: bool = False,
     source: str = "world",
     fit=None,
+    gap_fill: str = "nearest",
 ) -> pd.DataFrame:
     """Per-frame REBA from 3D anatomical angles. Same contract as ergo.score_all_frames (one row per
     frame, NaN-free, gap frames filled from the nearest scored frame with interpolated=True), plus the
     columns documented in the README ("reba_scores.csv")."""
     from ergocheck.ergo import DEFAULTED_ANGLES
 
+    if gap_fill not in ("nearest", "worse"):
+        raise ValueError("gap_fill must be 'nearest' or 'worse'")
     frames, world, vis, img = A.landmarks_to_arrays(landmarks_df)
     T = len(frames)
     if source in ("lift", "lift_fit"):
@@ -291,19 +294,33 @@ def score_all_frames_3d(
         return pd.DataFrame()
     result = pd.DataFrame(records)
 
-    # gap frames: nearest scored frame, flagged interpolated (same contract as the 2D path)
-    scored = set(result["frame_idx"])
-    missing = [int(f) for f in frames if int(f) not in scored]
-    if missing and len(result) >= 2:
-        arr = result["frame_idx"].to_numpy()
-        interp = []
-        for mf in missing:
-            row = result.iloc[int(np.argmin(np.abs(arr - mf)))].to_dict()
-            row["frame_idx"] = mf
-            row["interpolated"] = True
-            interp.append(row)
-        result["interpolated"] = False
-        result = pd.concat([result, pd.DataFrame(interp)], ignore_index=True).sort_values("frame_idx").reset_index(drop=True)
+    result = fill_gaps(result, frames, gap_fill)
     logger.info("3D angles: scored %d/%d frames, REBA mean %.1f, left/right worse side %s",
                 len(records), T, result["reba_final"].mean(), result["side_used"].value_counts().to_dict())
     return result
+
+
+def fill_gaps(result: pd.DataFrame, frames, gap_fill: str = "nearest") -> pd.DataFrame:
+    """Rows for the frames without a score, copied from a scored frame and flagged interpolated=True: the nearest one,
+    or with gap_fill="worse" the higher-scored of the two frames bracketing the gap (the frames the engine cannot
+    measure are mostly deep bends, so a gap is at least as demanding as its worse neighbour; J10). Ties go to the nearer."""
+    scored = set(result["frame_idx"])
+    missing = [int(f) for f in frames if int(f) not in scored]
+    if not missing or len(result) < 2:
+        return result
+    arr = result["frame_idx"].to_numpy()
+    reba = result["reba_final"].to_numpy()
+    interp = []
+    for mf in missing:
+        k = int(np.argmin(np.abs(arr - mf)))
+        if gap_fill == "worse":
+            j = int(np.searchsorted(arr, mf))
+            cands = [c for c in (j - 1, j) if 0 <= c < len(arr)]
+            k = max(cands, key=lambda c: (reba[c], -abs(arr[c] - mf)))
+        row = result.iloc[k].to_dict()
+        row["frame_idx"] = mf
+        row["interpolated"] = True
+        interp.append(row)
+    result = result.copy()
+    result["interpolated"] = False
+    return pd.concat([result, pd.DataFrame(interp)], ignore_index=True).sort_values("frame_idx").reset_index(drop=True)
