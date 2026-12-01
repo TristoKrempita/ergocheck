@@ -26,7 +26,8 @@ from ergocheck.tracking import (
 logger = logging.getLogger(__name__)
 
 DEFAULT_NUM_POSES = 4
-DETECTORS = ("topdown", "multipose")
+DETECTORS = ("topdown", "multipose", "rtmpose", "rtmpose-2d")
+RTM_DETECTORS = ("rtmpose", "rtmpose-2d")  # GPU YOLOX + RTMPose backend (rtm.py)
 DEFAULT_DETECTOR = "topdown"
 SCAN_INTERVAL_S = 0.5  # pre-scan sampling interval
 SCAN_MIN_SAMPLES = 2  # samples with 2+ distinct people needed to switch to the multi-pose pass
@@ -78,6 +79,8 @@ def _detect_all(
     face_detector: FaceDetector | None = None,
     face_out: list | None = None,
     topdown: bool = False,
+    rtm: str | None = None,
+    timings: dict | None = None,
 ) -> tuple[list[list[Detection]], list[float], float]:
     """Stream the video through the landmarker (VIDEO mode), one frame at a time.
 
@@ -87,6 +90,11 @@ def _detect_all(
     """
     options = _make_options(model_path, num_poses, mp.tasks.vision.RunningMode.VIDEO)
     poser = TopDownPoser(model_path or _default_model_path()) if topdown else None
+    if rtm is not None:
+        from ergocheck.rtm import RTMTopDownPoser
+
+        poser = RTMTopDownPoser(world="none" if rtm == "rtmpose-2d" else "mediapipe",
+                                mp_model_path=model_path)
 
     out: list[list[Detection]] = []
     timestamps: list[float] = []
@@ -119,13 +127,15 @@ def _detect_all(
                     for img_lms, world_lms in zip(result.pose_landmarks, result.pose_world_landmarks)
                 ]
             out.append([
-                Detection(kp=img[:, [0, 1, 3]], payload=(img, world), aspect=aspect)
+                Detection(kp=np.nan_to_num(img[:, [0, 1, 3]]), payload=(img, world), aspect=aspect)
                 for img, world in people
             ])
 
             if (frame_idx + 1) % 100 == 0:
                 logger.info("Processed %d frames", frame_idx + 1)
     if poser is not None:
+        if rtm is not None and timings is not None:
+            timings.update(poser.timings)
         poser.close()
     return out, timestamps, aspect
 
@@ -206,6 +216,7 @@ def estimate_subject_poses(
     faces_path: Path | None = None,
     face_model_path: Path | None = None,
     detector: str = DEFAULT_DETECTOR,
+    timings: dict | None = None,
 ) -> tuple[pd.DataFrame, SubjectSelection, list[float]]:
     """Detect up to num_poses people, track them and return the chosen subject's landmarks.
 
@@ -232,8 +243,11 @@ def estimate_subject_poses(
     # Multi-pose mode runs MediaPipe differently from single-pose mode (slower, and landmarks
     # differ slightly). Pre-scan sparsely; if nobody else shows up, use the classic single-pose
     # pass so single-person clips give exactly the same landmarks as before.
-    single = num_poses == 1
-    if not single:
+    rtm = detector if detector in RTM_DETECTORS else None
+    single = num_poses == 1 and rtm is None
+    if rtm is not None:
+        single = False  # the RTM backend is always top-down (YOLOX boxes feed the tracker)
+    elif not single:
         multi_samples = _scan_multi_person(path, meta, model_path, num_poses)
         single = multi_samples < SCAN_MIN_SAMPLES
         logger.info(
@@ -244,6 +258,7 @@ def estimate_subject_poses(
 
     def run_pass(single_pass: bool):
         topdown = not single_pass and detector == "topdown"
+        use_rtm = rtm if not single_pass else None
         if topdown and not default_person_model_path().exists():
             logger.warning(
                 "Person detector model missing (%s); falling back to multipose. "
@@ -255,6 +270,7 @@ def estimate_subject_poses(
         detections, timestamps_s, aspect = _detect_all(
             path, meta, model_path, 1 if single_pass else num_poses, cut_detector,
             face_detector=face_detector, face_out=face_dets, topdown=topdown,
+            rtm=use_rtm, timings=timings,
         )
         if not detections:
             raise RuntimeError("no frames read from video")
@@ -269,7 +285,7 @@ def estimate_subject_poses(
 
     detections, timestamps_s, aspect, face_dets, tracks = run_pass(single)
     fallback = ""
-    if not single and subject == "auto" and subject_point is None:
+    if not single and rtm is None and subject == "auto" and subject_point is None:
         # Safety net: the tracked pass can lose a lone worker (small or occluded person the
         # detector misses, fragmented tracks). When nobody else is ever really there and the
         # subject covers little of the clip, the classic single-pose pass is the better bet.

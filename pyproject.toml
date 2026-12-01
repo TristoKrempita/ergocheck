@@ -46,6 +46,7 @@ select = ["E", "F", "I", "W", "UP"]
 "src/ergocheck/bench/*" = ["E501"]
 "tests/test_bench_*.py" = ["E501"]
 "src/ergocheck/fit3d.py" = ["E501", "E741"]
+"src/ergocheck/rtm.py" = ["E501"]
 "tests/test_fit3d.py" = ["E501"]
 "scripts/*" = ["E501"]
 

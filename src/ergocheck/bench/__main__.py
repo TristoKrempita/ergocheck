@@ -79,7 +79,7 @@ def main(argv=None) -> int:
                    help="andy only: restrict to one camera viewpoint (heldout has both)")
     r.add_argument("--pipelines", default=None, help="comma list: savgol,plausibility,one_euro,raw")
     r.add_argument("--pose", default="default",
-                   help="pose-pass settings, comma list of default,single (default = what "
+                   help="pose-pass settings, comma list of default,single,rtm,rtm2d (default = what "
                         "`ergocheck ergo` does: up to 4 people + tracking; single = one-person pass)")
     r.add_argument("--name", default=None, help="run name (folder under --out)")
     r.add_argument("--out", default="bench_runs")

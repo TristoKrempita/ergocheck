@@ -25,6 +25,10 @@ POSE_SETTINGS = {
     "default": {"num_poses": 4, "detector": "topdown"},
     # one person assumed: classic single-pose pass, no tracking / subject selection
     "single": {"num_poses": 1, "detector": "topdown"},
+    # GPU YOLOX + RTMPose (halpe26) 2D keypoints; world landmarks from MediaPipe on the same box (J3)
+    "rtm": {"num_poses": 4, "detector": "rtmpose"},
+    # same, 2D only (no world landmarks: only meaningful with --angles 2d)
+    "rtm2d": {"num_poses": 4, "detector": "rtmpose-2d"},
 }
 
 
@@ -60,9 +64,10 @@ def landmarks_for(clip: Clip, pose: str = "default", refresh: bool = False) -> t
     work.mkdir(exist_ok=True)
     usable, vmeta = prepare_video(clip.video, work)
     t0 = time.time()
-    df, sel, ts = estimate_subject_poses(usable, vmeta, **cfg)
+    stage: dict = {}
+    df, sel, ts = estimate_subject_poses(usable, vmeta, timings=stage, **cfg)
     dt = time.time() - t0
-    meta = {"pose_s": dt, "aspect": vmeta.aspect, "fps": vmeta.fps, "frames": len(ts),
+    meta = {"stages": stage, "pose_s": dt, "aspect": vmeta.aspect, "fps": vmeta.fps, "frames": len(ts),
             "subject": sel.note(), "width": vmeta.width, "height": vmeta.height}
     df.to_parquet(pq, index=False)
     mj.write_text(json.dumps(meta))
