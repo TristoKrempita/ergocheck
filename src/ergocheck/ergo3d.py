@@ -87,10 +87,24 @@ def score_all_frames_3d(
 
     frames, world, vis, img = A.landmarks_to_arrays(landmarks_df)
     T = len(frames)
-    gravity = A.estimate_gravity(world, vis)
+    if source in ("lift", "lift_fit"):
+        # learned 2D -> 3D lifter (lift/): its output replaces MediaPipe's world landmarks; it is already
+        # gravity aligned, so no gravity estimate is needed
+        from ergocheck.lift.api import lift_world
+
+        world = lift_world(img, vis, world, aspect, fill_from_raw=source == "lift_fit")
+        gravity = None
+        if source == "lift_fit":
+            landmarks_df = landmarks_df.copy()
+            fi = np.searchsorted(frames, landmarks_df["frame_idx"].to_numpy())
+            li = landmarks_df["landmark_id"].to_numpy()
+            for k, c in enumerate(("world_x", "world_y", "world_z")):
+                landmarks_df[c] = world[fi, li, k]
+    else:
+        gravity = A.estimate_gravity(world, vis)
     pts, conf, view3 = A.landmarks_to_body(world, vis, gravity=gravity)
     view = estimate_view(view3, A.view_from_2d(img, pts, aspect))
-    if source == "fit":
+    if source in ("fit", "lift_fit"):
         # the kinematic fit (stage 2b) replaces the raw world landmarks as the 3D input; the camera view
         # still comes from the raw world heading, which the body-centred fit no longer carries
         if fit is None:
@@ -137,6 +151,12 @@ def score_all_frames_3d(
             "neck": cf["neck_flexion"], "knee": cf[f"{s}_knee"], "upper_arm": cf[f"{s}_upper_arm_signed"],
             "lower_arm": cf[f"{s}_elbow"], "wrist": cf[f"{s}_wrist"],
         }
+        if hybrid and source in ("lift", "lift_fit"):
+            # the lifter has no hand points, so the 3D wrist confidence is 0: take it from the 2D wrist's own
+            # landmarks (same cap as angles3d gives the wrist)
+            ids = (13, 15, 19, 17) if s == "left" else (14, 16, 20, 18)
+            c2 = np.minimum(vis[:, list(ids)].min(axis=1), A.WRIST_CONF_CAP)
+            c["wrist"] = np.where(np.isfinite(a2[s]["wrist"]) & (c["wrist"] < c2), c2, c["wrist"])
         per_side[s] = (d, c)
 
     idx = np.flatnonzero(ok_trunk)
@@ -209,7 +229,7 @@ def score_all_frames_3d(
             "angles_not_measured": ",".join(k for k in DEFAULTED_ANGLES if state[used][k][n] == "not_measured"),
             "angles_held": ",".join(k for k in DEFAULTED_ANGLES if state[used][k][n] == "held"),
             # --- 3D path, append-only ---
-            "angle_source": ("hybrid" if hybrid else "3d") + ("_fit" if source == "fit" else ""),
+            "angle_source": ("hybrid" if hybrid else "3d") + {"fit": "_fit", "lift": "_lift", "lift_fit": "_lift_fit"}.get(source, ""),
             "view_deg": float(view[i]) if np.isfinite(view[i]) else np.nan,
             "angle_trunk_flexion_deg": float(trunk_flex[i]),
             "angle_trunk_side_bend_deg": sb, "angle_trunk_twist_deg": tw,
