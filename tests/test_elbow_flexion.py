@@ -94,6 +94,6 @@ def test_3d_knee_is_flexion(flexion, score):
     assert s["legs_score"].iloc[0] == score
 
 
-def test_every_angle_path_reports_method_5():
+def test_every_angle_path_reports_the_current_method():
     for path in ANGLE_PATHS:
-        assert angle_method_for(path) == 5
+        assert angle_method_for(path) == 6  # 6: the fit paths no longer pass off the neck as measured (J7)

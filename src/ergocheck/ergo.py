@@ -41,6 +41,10 @@ SIDE_LANDMARKS = {
 
 
 # Version of the angle maths, written to summary.json so results can be told apart.
+# 6: on the kinematic-fit paths (fit3d / hybrid_fit, the default) the neck is NOT MEASURED: it is scored at an assumed
+#    21 deg (REBA neck score 2) and flagged (angles_not_measured, ambiguity_flags bit 64), an upper arm fitted behind
+#    the trunk in a frontal view is read as in front, and frames where the depth sign of the arm / the torso lean is
+#    not observable carry ambiguity_flags bits 32 / 128 with a capped confidence (ambiguity.py). Other paths: as 5.
 # 5: the lower arm (elbow) angle is FLEXION, 180 - the interior angle (0 = straight arm), the convention REBA
 #    scores (1 for 60-100 deg, else 2). Methods 1-4 wrote and scored the interior angle (180 = straight) against
 #    that band, so flexion 60 scored 2 and flexion 120 scored 1. 2D and 3D paths both say 5.
@@ -51,7 +55,7 @@ SIDE_LANDMARKS = {
 #    unsigned arm angle, so a bent trunk with a hanging arm read as extension.
 # 2: angles measured in pixel-proportional space (x scaled by width/height).
 # 1: angles on raw normalised image coordinates (distorted on non-square video).
-ANGLE_METHOD_VERSION = 5
+ANGLE_METHOD_VERSION = 6
 ANGLE_PATHS = ("2d", "3d", "hybrid", "fit3d", "hybrid_fit", "lifter", "lifter_fit")
 DEFAULT_ANGLES = "hybrid_fit"  # best overall on the benchmark (PR J2a); "2d" restores the old path
 
