@@ -4,6 +4,7 @@
   compare  diff two result folders
   fetch    download an evaluation subset of AndyData-lab-onePerson or COMFI (both CC BY 4.0)
   annotate export frames for hand labelling / show the stored hand-label summary
+  budget   REBA error budget (J8): which component drives the frame-level REBA disagreement (see bench/budget.py)
 """
 
 from __future__ import annotations
@@ -115,6 +116,9 @@ def main(argv=None) -> int:
     an.add_argument("--out", default="bench_labels")
     an.add_argument("--n", type=int, default=30)
     an.set_defaults(fn=_annotate)
+    b = sub.add_parser("budget", help="REBA error budget: per-component substitution of GT into the engine's REBA")
+    b.add_argument("rest", nargs=argparse.REMAINDER, help="arguments of ergocheck.bench.budget (--suite, --camera, ...)")
+    b.set_defaults(fn=lambda a: __import__("ergocheck.bench.budget", fromlist=["main"]).main(a.rest))
     a = p.parse_args(argv)
     return a.fn(a)
 
