@@ -85,19 +85,59 @@ def dataset_root() -> Path:
 # ---------------------------------------------------------------------------
 # Remote zip access by HTTP range (no third-party deps)
 # ---------------------------------------------------------------------------
-def _urlopen_retry(req, tries: int = 12):
-    """urlopen with backoff: Zenodo answers 429 when many range requests arrive quickly."""
+RETRY_CODES = (429, 500, 502, 503, 504)
+
+
+class FetchError(RuntimeError):
+    """Download failed after retries; the message names the URL."""
+
+
+def _urlopen_retry(req, tries: int = 8, sleep=None):
+    """urlopen with exponential backoff.
+
+    Zenodo answers 429 under bursts of range requests and intermittently 500/502/503/504; network
+    errors and timeouts are retried too. Raises FetchError naming the URL when retries run out.
+    """
     import time
     import urllib.error
 
+    sleep = sleep or time.sleep
+    url = req.full_url if hasattr(req, "full_url") else str(req)
+    last = None
     for i in range(tries):
         try:
             return urllib.request.urlopen(req, timeout=120)
         except urllib.error.HTTPError as e:
-            if e.code not in (429, 502, 503, 504) or i == tries - 1:
-                raise
-            time.sleep(min(60.0, float(e.headers.get("Retry-After", 2 ** (i + 1)))))
-    raise RuntimeError("unreachable")
+            if e.code not in RETRY_CODES:
+                raise FetchError(f"HTTP {e.code} for {url}") from e
+            last = f"HTTP {e.code}"
+            ra = e.headers.get("Retry-After") if e.headers else None
+            try:
+                wait = float(ra) if ra else 2.0 ** (i + 1)
+            except ValueError:
+                wait = 2.0 ** (i + 1)
+        except (urllib.error.URLError, TimeoutError, ConnectionError, OSError) as e:
+            last = f"{type(e).__name__}: {e}"
+            wait = 2.0 ** (i + 1)
+        if i < tries - 1:
+            sleep(min(60.0, wait))
+    raise FetchError(f"giving up after {tries} tries ({last}) for {url}")
+
+
+def _atomic_write(path: Path, data: bytes) -> None:
+    """Write via a temp file + rename so an interrupted fetch never leaves a truncated file."""
+    tmp = path.with_name(path.name + ".part")
+    tmp.write_bytes(data)
+    tmp.replace(path)
+
+
+def _read_member(z: zipfile.ZipFile, name: str) -> bytes:
+    """Read a zip member; zipfile verifies the CRC32, and the size is checked as well."""
+    info = z.getinfo(name)
+    data = z.read(name)
+    if len(data) != info.file_size:
+        raise FetchError(f"{name}: got {len(data)} bytes, expected {info.file_size}")
+    return data
 
 
 class _HttpFile(io.RawIOBase):
@@ -202,11 +242,11 @@ def fetch_trial(trial: str, root: Path | None = None, log=print, cameras: tuple[
         if not vid.exists():
             z, _ = _open_zip(f"videos_{cam}_mp4.zip")
             log(f"  video {trial} {cam}")
-            vid.write_bytes(z.read(f"videos_{cam}_mp4/Participant_{pid}/{trial}.{cam}.mp4"))
+            _atomic_write(vid, _read_member(z, f"videos_{cam}_mp4/Participant_{pid}/{trial}.{cam}.mp4"))
     lab = root / "raw" / f"{trial}.labels.csv"
     if not lab.exists():
         z, _ = _open_zip("labels_csv.zip")
-        lab.write_bytes(z.read(f"labels_csv/Participant_{pid}/{trial}.labels.csv"))
+        _atomic_write(lab, _read_member(z, f"labels_csv/Participant_{pid}/{trial}.labels.csv"))
     out = root / "processed" / f"{trial}.xsens.parquet"
     if not out.exists():
         log(f"  xsens {trial} (~100 MB compressed, streamed)")
@@ -225,7 +265,9 @@ def fetch_trial(trial: str, root: Path | None = None, log=print, cameras: tuple[
         trim["ja_neck_z"] = (df["jointAngle_jT1C7_z"] + df["jointAngle_jC1Head_z"]).astype("float32")
         trim["ja_spine_z"] = sum(df[f"jointAngle_j{j}_z"] for j in ("L5S1", "L4L3", "L1T12", "T9T8")).astype("float32")
         trim["t0_epoch"] = float(df["timestamp"].iloc[0])
-        trim.to_parquet(out, index=False)
+        tmp = out.with_name(out.name + ".part")
+        trim.to_parquet(tmp, index=False)
+        tmp.replace(out)
 
 
 def fetch(subset: str = "quick", log=print) -> list[str]:
