@@ -48,6 +48,16 @@ def test_windows_cover_every_heldout_trial_once():
     assert not tuned & {t for t, _, _ in w}
 
 
+def test_val_suite_is_the_training_side_participant_only():
+    parts = {andy.trial_participant(t) for t in andy.SUBSETS["val"]}
+    assert parts == {"8524"}
+    bench = {andy.trial_participant(t) for k in ("quick", "full", "heldout") for t in andy.SUBSETS[k]}
+    assert not parts & bench
+    assert suite.resolve_subset("val", "quick") == "val" and suite.clip_suite("val") == "val"
+    assert [t for t, _, _ in suite.ANDY_WINDOWS["val"]] == andy.SUBSETS["val"]
+    assert andy.SUBSET_CAMERAS["val"] == ("camera1", "camera2")
+
+
 def test_camera_filter():
     assert suite._andy_cameras("heldout", "camera2") == ("camera2",)
     assert suite._andy_cameras("heldout") == ("camera1", "camera2")
