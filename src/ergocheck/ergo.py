@@ -52,7 +52,7 @@ SIDE_LANDMARKS = {
 # 2: angles measured in pixel-proportional space (x scaled by width/height).
 # 1: angles on raw normalised image coordinates (distorted on non-square video).
 ANGLE_METHOD_VERSION = 5
-ANGLE_PATHS = ("2d", "3d", "hybrid", "fit3d", "hybrid_fit")
+ANGLE_PATHS = ("2d", "3d", "hybrid", "fit3d", "hybrid_fit", "lifter", "lifter_fit")
 DEFAULT_ANGLES = "hybrid_fit"  # best overall on the benchmark (PR J2a); "2d" restores the old path
 
 
@@ -307,14 +307,19 @@ def score_all_frames(
     "3d" (anatomical angles from the 3D body geometry, both sides, worse side scored; see angles3d.py)
     or "hybrid" (3D, with 2D knee / wrist and the 2D neck in side views). "fit3d" / "hybrid_fit" are the same
     two with the 3D points taken from the kinematic body fit (fit3d.py) instead of the raw MediaPipe world
-    landmarks (`fit`: an already computed fit3d.FitResult to reuse). Same columns either way, plus the 3D path's extra columns."""
+    landmarks (`fit`: an already computed fit3d.FitResult to reuse). "lifter" / "lifter_fit" (experimental, J6):
+    hybrid angles on the output of the learned 2D -> 3D lifter (lift/), alone or as the world-landmark prior of the
+    kinematic fit; need the lifter weights. Same columns either way, plus the 3D path's extra columns."""
     if angles not in ANGLE_PATHS:
         raise ValueError(f"angles must be one of {ANGLE_PATHS}")
     if angles != "2d":
         from ergocheck.ergo3d import score_all_frames_3d
 
-        return score_all_frames_3d(landmarks_df, load_kg, grip, aspect, hybrid=angles.startswith("hybrid"),
-                                   source="fit" if angles.endswith("fit3d") or angles == "hybrid_fit" else "world", fit=fit)
+        source = {"lifter": "lift", "lifter_fit": "lift_fit"}.get(
+            angles, "fit" if angles.endswith("fit3d") or angles == "hybrid_fit" else "world")
+        return score_all_frames_3d(landmarks_df, load_kg, grip, aspect,
+                                   hybrid=angles.startswith(("hybrid", "lifter")), source=source,
+                                   fit=fit if source == "fit" else None)
     return _score_all_frames_2d(landmarks_df, load_kg, grip, aspect)
 
 

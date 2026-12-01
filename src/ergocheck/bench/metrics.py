@@ -51,7 +51,7 @@ def angle_stats(pred, gt, n_frames: int | None = None) -> dict:
     denom = n_frames if n_frames is not None else n_gt
     out = {"n": int(len(p)), "coverage": (len(p) / denom) if denom else float("nan")}
     if len(p) == 0:
-        for k in ("mae", "rmse", "bias", "sd", "loa_lo", "loa_hi", "w5", "w10", "w15", "r"):
+        for k in ("mae", "rmse", "bias", "sd", "loa_lo", "loa_hi", "w5", "w10", "w15", "gross45", "r"):
             out[k] = float("nan")
         return out
     d = p - g
@@ -67,6 +67,7 @@ def angle_stats(pred, gt, n_frames: int | None = None) -> dict:
         w5=float((np.abs(d) <= 5).mean()),
         w10=float((np.abs(d) <= 10).mean()),
         w15=float((np.abs(d) <= 15).mean()),
+        gross45=float((np.abs(d) > 45).mean()),  # gross failures
         r=float(np.corrcoef(p, g)[0, 1]) if len(p) > 2 and p.std() > 0 and g.std() > 0 else float("nan"),
     )
     return out
